@@ -1,0 +1,32 @@
+{
+  "id": "default",
+  "name": "Thermal Neutral",
+  "wordmark": "AI RECEIPT",
+  "tagline": "LOCAL SESSION METERING REGISTER",
+  "fontFamily": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+  "light": {
+    "backdrop": "#e9e5dc",
+    "paper": "#fdfbf7",
+    "ink": "#18181b",
+    "muted": "#52525b",
+    "accent": "#1f2937",
+    "divider": "#a1a1aa",
+    "badgeBg": "#f4f0e8",
+    "warningBg": "#fef3c7",
+    "warningInk": "#78350f",
+    "shadow": "rgba(24, 24, 27, 0.16)"
+  },
+  "dark": {
+    "backdrop": "#0c0d10",
+    "paper": "#17191f",
+    "ink": "#f4f4f5",
+    "muted": "#b4b4be",
+    "accent": "#e4e4e7",
+    "divider": "#44444e",
+    "badgeBg": "#252832",
+    "warningBg": "#3b2608",
+    "warningInk": "#fde68a",
+    "shadow": "rgba(0, 0, 0, 0.6)"
+  },
+  "ansiAccent": "\u001b[1;37m"
+}

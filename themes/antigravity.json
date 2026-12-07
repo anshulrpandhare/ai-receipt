@@ -1,0 +1,32 @@
+{
+  "id": "antigravity",
+  "name": "Antigravity Skin",
+  "wordmark": "ANTIGRAVITY // RECEIPT",
+  "tagline": "LOCAL AGENT WORKSPACE REGISTER",
+  "fontFamily": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+  "light": {
+    "backdrop": "#e0eaf0",
+    "paper": "#f8fcfe",
+    "ink": "#0c1926",
+    "muted": "#455a6e",
+    "accent": "#0369a1",
+    "divider": "#b9cddb",
+    "badgeBg": "#e0f2fe",
+    "warningBg": "#fef3c7",
+    "warningInk": "#78350f",
+    "shadow": "rgba(12, 25, 38, 0.15)"
+  },
+  "dark": {
+    "backdrop": "#070d14",
+    "paper": "#0f1722",
+    "ink": "#f0f9ff",
+    "muted": "#94adc4",
+    "accent": "#38bdf8",
+    "divider": "#23364b",
+    "badgeBg": "#162436",
+    "warningBg": "#3b2608",
+    "warningInk": "#fde68a",
+    "shadow": "rgba(0, 0, 0, 0.6)"
+  },
+  "ansiAccent": "\u001b[1;36m"
+}

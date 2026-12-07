@@ -1,0 +1,39 @@
+{
+  "sessionId": "demo-gemini-001",
+  "messages": [
+    {
+      "id": "g-1",
+      "type": "user",
+      "timestamp": "2026-12-03T10:00:00Z",
+      "content": "Synthetic user query"
+    },
+    {
+      "id": "g-2",
+      "type": "gemini",
+      "model": "gemini-2.5-pro",
+      "timestamp": "2026-12-03T10:00:12Z",
+      "tokens": {
+        "input": 4200,
+        "output": 850,
+        "cached": 12000,
+        "thoughts": 340,
+        "tool": 120,
+        "total": 17510
+      }
+    },
+    {
+      "id": "g-3",
+      "type": "gemini",
+      "model": "gemini-2.5-flash",
+      "timestamp": "2026-12-03T10:03:45Z",
+      "tokens": {
+        "input": 1800,
+        "output": 410,
+        "cached": 0,
+        "thoughts": 90,
+        "tool": 0,
+        "total": 2300
+      }
+    }
+  ]
+}

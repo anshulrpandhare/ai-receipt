@@ -1,0 +1,32 @@
+{
+  "id": "gemini-cli",
+  "name": "Gemini CLI Skin",
+  "wordmark": "GEMINI CLI // RECEIPT",
+  "tagline": "LOCAL TERMINAL SESSION REGISTER",
+  "fontFamily": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+  "light": {
+    "backdrop": "#e3e8f0",
+    "paper": "#f9fbff",
+    "ink": "#0f172a",
+    "muted": "#475569",
+    "accent": "#1d4ed8",
+    "divider": "#cbd5e1",
+    "badgeBg": "#eff6ff",
+    "warningBg": "#fef3c7",
+    "warningInk": "#78350f",
+    "shadow": "rgba(15, 23, 42, 0.14)"
+  },
+  "dark": {
+    "backdrop": "#090d16",
+    "paper": "#111827",
+    "ink": "#f1f5f9",
+    "muted": "#94a3b8",
+    "accent": "#60a5fa",
+    "divider": "#334155",
+    "badgeBg": "#1e293b",
+    "warningBg": "#3b2608",
+    "warningInk": "#fde68a",
+    "shadow": "rgba(0, 0, 0, 0.6)"
+  },
+  "ansiAccent": "\u001b[1;34m"
+}

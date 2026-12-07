@@ -1,0 +1,49 @@
+# Configuration
+
+Receipt reads optional user configuration from `~/.receipt/config.json` (or `~/.receipt/config`).
+
+Run `receipt config init` to write a default configuration file.
+
+---
+
+## Full Schema
+
+```json
+{
+  "trigger": "!receipt",
+  "currency": {
+    "code": "USD",
+    "symbol": "$",
+    "exchangeRate": "1",
+    "decimals": 2
+  },
+  "weekStartsOn": "monday",
+  "defaultTheme": "default",
+  "outputDir": "~/.receipt/output",
+  "priceOverrides": {
+    "custom-model-v1": {
+      "displayName": "Custom Model v1",
+      "provider": "custom",
+      "inputPerMillion": "1.20",
+      "outputPerMillion": "4.80",
+      "cachedReadPerMillion": "0.12"
+    }
+  }
+}
+```
+
+---
+
+## Options
+
+| Key                     | Default             | Description                                                                      |
+| :---------------------- | :------------------ | :------------------------------------------------------------------------------- |
+| `trigger`               | `"!receipt"`        | Default trigger prefix (`!receipt`, `@receipt`, or `#receipt`).                  |
+| `currency.code`         | `"USD"`             | Display currency code (3-letter ISO code or custom label).                       |
+| `currency.symbol`       | `"$"`               | Currency prefix symbol.                                                          |
+| `currency.exchangeRate` | `"1"`               | User-supplied decimal string multiplier relative to USD (no live FX lookups).    |
+| `currency.decimals`     | `2`                 | Minimum decimal places displayed on formatted totals.                            |
+| `weekStartsOn`          | `"monday"`          | `"monday"` (ISO-8601) or `"sunday"` for `audit week`.                            |
+| `defaultTheme`          | _(auto from host)_  | Force a specific theme ID from `themes/` or `~/.receipt/themes/`.                |
+| `outputDir`             | `~/.receipt/output` | Directory where rendered HTML/SVG/PNG/PDF/JSON artifacts are written by default. |
+| `priceOverrides`        | `{}`                | Map of model ID -> manual rate strings per 1M tokens.                            |

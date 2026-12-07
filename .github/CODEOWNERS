@@ -1,0 +1,4 @@
+# Replace @OWNER with your GitHub handle before pushing
+* @OWNER
+/pricing/prices.json @OWNER
+/SECURITY.md @OWNER

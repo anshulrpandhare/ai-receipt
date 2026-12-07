@@ -1,0 +1,55 @@
+# Engineering & Architectural Decisions
+
+All autonomous engineering decisions made while building **Receipt** (`ai-receipt`) are recorded here in chronological order.
+
+---
+
+## ADR-001: TypeScript + Node 20+ ESM Strict Mode
+
+- **Decision**: Use TypeScript 5.8 targeting `NodeNext` ESM with `strict`, `exactOptionalPropertyTypes`, and `noUncheckedIndexedAccess` enabled.
+- **Rationale**: Catches optional property and indexed lookup bugs at compile time and aligns with modern Node 20+ native ESM packages such as `@modelcontextprotocol/sdk`.
+
+## ADR-002: Integer Pico-Dollar (`bigint`) Money Arithmetic
+
+- **Decision**: Represent all USD monetary values internally as `bigint` pico-dollars ($1\text{ USD} = 10^{12}\text{ pico-dollars}$).
+- **Rationale**: Provider prices per million tokens include sub-cent fractional values (e.g., `$0.005 / 1M` or `$0.075 / 1M`). In pico-dollars, `$0.000001 / 1M` equals `1n` pico-dollar per token, eliminating floating-point drift and external decimal library dependencies. Half-up rounding occurs solely during display formatting.
+
+## ADR-003: Zero-Network & Zero-Telemetry Enforcement
+
+- **Decision**: Prohibit all runtime network imports (`http`, `https`, `http2`, `net`, `tls`, `dgram`, `dns`) and `fetch` / `WebSocket` usage via both ESLint `no-restricted-imports` and an automated Vitest isolation suite (`test/network-isolation.test.ts`).
+- **Rationale**: Users point Receipt at sensitive local AI session transcripts; strict offline execution guarantees transcripts never leave the machine.
+
+## ADR-004: Stdio-Only MCP Integration + Host-Specific Trigger Files
+
+- **Decision**: Expose `receipt` and `audit` tools over `StdioServerTransport` in `@modelcontextprotocol/sdk`, paired with an interactive/dry-run installer that patches host MCP configs and writes host-native command/skill/plugin definitions.
+- **Rationale**: MCP stdio is supported across Claude Code, Gemini CLI, Codex CLI, Antigravity, and OpenCode without opening local HTTP ports. Where a host lacks custom slash command macros (e.g., Codex CLI), the installer emits an Agent Skill (`SKILL.md`) instead and documents the difference honestly.
+
+## ADR-005: Offline Rendering Stack (SVG + `@resvg/resvg-js` + `pdfkit`)
+
+- **Decision**: Build a pure-TS vector SVG generator, rasterize PNGs with `@resvg/resvg-js`, and draw vector PDFs with `pdfkit`.
+- **Rationale**: Avoids launching or downloading a headless Chromium binary while still producing crisp, printable thermal-style PNG and PDF receipts offline across Linux, macOS, and Windows.
+
+## ADR-006: `Apache-2.0` License Selection
+
+- **Decision**: License the project under the Apache License, Version 2.0 (`LICENSE`) with accompanying `NOTICE` and `THIRD_PARTY_NOTICES.md`.
+- **Rationale**: Provides permissive open-source reuse alongside an explicit patent grant and clear attribution/trademark separation (`Section 6` trademarks), aligning well with enterprise and OSS AI tooling ecosystems.
+
+## ADR-007: Verified-Only Pricing Table + `PRICE UNKNOWN` Safeguard
+
+- **Decision**: Populate `pricing/prices.json` exclusively with rates observed from official Anthropic, OpenAI, and Google Gemini pricing documentation on `2026-12-07`, carrying `source_url` and `retrieved_on`. Unknown models display `PRICE UNKNOWN`, are excluded from totals, and emit a visible warning.
+- **Rationale**: Silently guessing rates produces misleading financial figures. Users can supply custom rates locally in `~/.receipt/config.json`.
+
+## ADR-008: Streaming JSONL Ingestion
+
+- **Decision**: Parse JSONL logs line-by-line via `fs.createReadStream` + `readline.createInterface` and deduplicate events via stable `dedupeKey`s.
+- **Rationale**: Prevents out-of-memory failures on multi-hundred-MB agent log directories and avoids 2x inflation from streaming duplicate lines in Claude Code or cumulative snapshots in Codex CLI.
+
+## ADR-009: Plain-Text Wordmarks Only in Theme Packs
+
+- **Decision**: Host theme skins customize color palettes, monospace font stacks, and plain-text wordmarks only—never embedding or imitating provider logos.
+- **Rationale**: Respects provider trademarks and avoids shipping binary logo assets.
+
+## ADR-010: Prebuilt `dist/` Committed for Zero-Terminal `npx github:` Execution
+
+- **Decision**: Track compiled `dist/` alongside `src/` and ship a standalone plain-English `docs/INSTALL_GUIDE.pdf`.
+- **Rationale**: When an AI host spawns `npx -y github:<owner>/<repo> mcp`, npm installs only runtime `dependencies` (not `devDependencies` such as `typescript`). Shipping prebuilt `dist/` lets hosts auto-start the stdio MCP server straight from the GitHub URL with zero manual terminal build steps.

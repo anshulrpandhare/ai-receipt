@@ -1,0 +1,317 @@
+import { pathToFileURL } from 'node:url';
+import { discoverAllSessions } from './adapters/registry.js';
+import { getDefaultConfig, loadUserConfig, saveUserConfig } from './config/config.js';
+import { listAvailableThemes } from './core/themes.js';
+import type { HostId, TriggerPrefix } from './core/types.js';
+import { detectInstallableHosts, type InstallableHostId } from './installer/hosts.js';
+import { executeInstallPlan, formatHostDetectionTable } from './installer/installer.js';
+import { startMcpStdioServer } from './mcp/server.js';
+import { generateAuditReport, generateSessionReceipt, renderReceiptFormat } from './service.js';
+import { parseTriggerInput, type OutputFormat } from './triggers/parser.js';
+
+interface ParsedArgs {
+  positional: string[];
+  flags: Record<string, string | boolean>;
+}
+
+function parseCliArgs(argv: string[]): ParsedArgs {
+  const positional: string[] = [];
+  const flags: Record<string, string | boolean> = {};
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]!;
+    if (arg.startsWith('--')) {
+      const eq = arg.indexOf('=');
+      if (eq !== -1) {
+        flags[arg.slice(2, eq)] = arg.slice(eq + 1);
+      } else {
+        const key = arg.slice(2);
+        const next = argv[i + 1];
+        if (
+          next !== undefined &&
+          !next.startsWith('-') &&
+          key !== 'dry-run' &&
+          key !== 'yes' &&
+          key !== 'no-color' &&
+          key !== 'no-commands' &&
+          key !== 'help' &&
+          key !== 'version'
+        ) {
+          flags[key] = next;
+          i++;
+        } else {
+          flags[key] = true;
+        }
+      }
+    } else if (arg === '-h') {
+      flags['help'] = true;
+    } else if (arg === '-v') {
+      flags['version'] = true;
+    } else if (arg === '-y') {
+      flags['yes'] = true;
+    } else if (arg === '-f' && argv[i + 1]) {
+      flags['format'] = argv[i + 1]!;
+      i++;
+    } else {
+      positional.push(arg);
+    }
+  }
+  return { positional, flags };
+}
+
+function printHelp(): void {
+  console.log(`receipt — local-only AI usage receipt CLI & MCP server
+
+Usage:
+  receipt [options]                      Print receipt for latest detected session
+  receipt audit <window> [options]       Bill a time window (today|yesterday|week|month|last N days|YYYY-MM-DD..YYYY-MM-DD)
+  receipt trigger "<text>" [options]     Evaluate a chat trigger (!receipt / @receipt / #receipt)
+  receipt sessions [--host <id>]         List discovered local sessions
+  receipt themes                         List available receipt theme packs
+  receipt install [options]              Register MCP server + commands in detected AI hosts
+  receipt uninstall [options]            Remove MCP server + commands from AI hosts
+  receipt mcp                            Start stdio MCP server (exposes tools: receipt, audit)
+  receipt config init                    Write default ~/.receipt/config.json if absent
+
+Options:
+  -f, --format <fmt>   terminal | html | svg | png | pdf | json (default: terminal)
+  --host <id>          claude-code | gemini-cli | codex-cli | antigravity | opencode | generic | all
+  --file <path>        Explicit transcript file (JSON, JSONL, or Markdown)
+  --session <id>       Specific session ID
+  --project <name>     Override project display name
+  --theme <id>         Theme pack ID (default: auto from host)
+  --mode <m>           auto | light | dark (for html/svg/png)
+  --out <path>         Write rendered output to explicit file path
+  --currency <code>    Currency code (e.g. EUR)
+  --symbol <sym>       Currency symbol (e.g. €)
+  --rate <decimal>     Exchange rate relative to USD (e.g. 0.92)
+  --tz <iana>          IANA timezone override (default: local timezone)
+  --home <dir>         Override home directory (useful for testing/sandboxes)
+  --dry-run            Preview installer diff without modifying files
+  -y, --yes            Skip confirmation prompt in installer
+  --no-commands        Only edit MCP configs during install (skip slash commands/skills)
+  --no-color           Disable ANSI colors in terminal output
+  -h, --help           Show help
+  -v, --version        Show version
+`);
+}
+
+function asString(v: string | boolean | undefined): string | undefined {
+  return typeof v === 'string' ? v : undefined;
+}
+
+function validateFormat(raw: string | undefined): OutputFormat {
+  const fmt = (raw ?? 'terminal').toLowerCase();
+  if (
+    fmt === 'terminal' ||
+    fmt === 'html' ||
+    fmt === 'svg' ||
+    fmt === 'png' ||
+    fmt === 'pdf' ||
+    fmt === 'json'
+  ) {
+    return fmt;
+  }
+  throw new Error(`Unsupported output format "${raw}". Use: terminal, html, svg, png, pdf, json.`);
+}
+
+export async function runCli(argv: string[]): Promise<number> {
+  const { positional, flags } = parseCliArgs(argv);
+
+  if (flags['help']) {
+    printHelp();
+    return 0;
+  }
+  if (flags['version']) {
+    console.log('ai-receipt 0.1.0');
+    return 0;
+  }
+
+  const sub = positional[0]?.toLowerCase();
+  const homeDir = asString(flags['home']);
+  const noColor = Boolean(flags['no-color']) || Boolean(process.env['NO_COLOR']);
+
+  if (sub === 'mcp') {
+    await startMcpStdioServer();
+    return 0;
+  }
+
+  if (sub === 'themes') {
+    for (const t of listAvailableThemes()) {
+      console.log(t);
+    }
+    return 0;
+  }
+
+  if (sub === 'sessions') {
+    const hostArg = (asString(flags['host']) as HostId | 'all' | undefined) ?? 'all';
+    const sessions = await discoverAllSessions(hostArg, homeDir ? { homeDir } : undefined);
+    if (sessions.length === 0) {
+      console.log('No local AI session logs detected.');
+      return 0;
+    }
+    for (const s of sessions.slice(0, 30)) {
+      console.log(
+        `${s.modifiedAt.toISOString().slice(0, 19)}Z  ${s.host.padEnd(12)}  ${s.projectName.padEnd(20)}  ${s.sessionId}  ${s.filePath}`
+      );
+    }
+    return 0;
+  }
+
+  if (sub === 'config') {
+    const action = positional[1]?.toLowerCase() ?? 'show';
+    if (action === 'init') {
+      const cfg = getDefaultConfig(homeDir);
+      const saved = saveUserConfig(cfg, homeDir);
+      console.log(`Initialized config at ${saved}`);
+      return 0;
+    }
+    console.log(JSON.stringify(loadUserConfig(homeDir), null, 2));
+    return 0;
+  }
+
+  if (sub === 'install' || sub === 'uninstall') {
+    const hostsArg = asString(flags['host']);
+    const hosts = hostsArg
+      ? (hostsArg.split(',').map((s) => s.trim()) as InstallableHostId[])
+      : undefined;
+    const detected = detectInstallableHosts(homeDir);
+    console.log('Host detection:');
+    console.log(formatHostDetectionTable(detected));
+    console.log('');
+
+    const trigger = asString(flags['trigger']) as TriggerPrefix | undefined;
+    await executeInstallPlan(sub, {
+      ...(homeDir ? { homeDir } : {}),
+      ...(hosts ? { hosts } : {}),
+      ...(trigger ? { trigger } : {}),
+      withCommands: !flags['no-commands'],
+      dryRun: Boolean(flags['dry-run']),
+      yes: Boolean(flags['yes']),
+    });
+    return 0;
+  }
+
+  // Trigger command evaluation
+  if (sub === 'trigger') {
+    const rawTrigger = positional.slice(1).join(' ');
+    const cfg = loadUserConfig(homeDir);
+    const parsed = parseTriggerInput(rawTrigger);
+    if (!parsed.matched) {
+      console.error(`Unrecognized trigger "${rawTrigger}". Configured default: ${cfg.trigger}`);
+      return 1;
+    }
+    const format = validateFormat(asString(flags['format']) ?? parsed.format ?? 'terminal');
+    if (parsed.mode === 'audit') {
+      const data = await generateAuditReport({
+        windowExpr: parsed.windowExpr ?? 'today',
+        ...(asString(flags['host']) ? { host: asString(flags['host']) as HostId | 'all' } : {}),
+        ...(homeDir ? { homeDir } : {}),
+      });
+      const res = await renderReceiptFormat(data, format, {
+        color: !noColor,
+        ...(homeDir ? { homeDir } : {}),
+        ...(asString(flags['out']) ? { outPath: asString(flags['out'])! } : {}),
+      });
+      console.log(res.terminalText);
+      if (res.filePath) console.log(`\nSaved ${format.toUpperCase()}: ${res.filePath}`);
+      return 0;
+    }
+
+    const data = await generateSessionReceipt({
+      ...(asString(flags['host']) ? { host: asString(flags['host']) as HostId } : {}),
+      ...(asString(flags['file']) ? { filePath: asString(flags['file'])! } : {}),
+      ...(homeDir ? { homeDir } : {}),
+    });
+    const res = await renderReceiptFormat(data, format, {
+      color: !noColor,
+      ...(homeDir ? { homeDir } : {}),
+      ...(asString(flags['out']) ? { outPath: asString(flags['out'])! } : {}),
+    });
+    console.log(res.terminalText);
+    if (res.filePath) console.log(`\nSaved ${format.toUpperCase()}: ${res.filePath}`);
+    return 0;
+  }
+
+  const format = validateFormat(asString(flags['format']));
+  const modeArg = asString(flags['mode']);
+  const mode: 'auto' | 'light' | 'dark' =
+    modeArg === 'light' || modeArg === 'dark' ? modeArg : 'auto';
+  const currencyCode = asString(flags['currency']);
+  const currencySymbol = asString(flags['symbol']);
+  const exchangeRate = asString(flags['rate']);
+  const theme = asString(flags['theme']);
+  const timezone = asString(flags['tz']);
+  const outPath = asString(flags['out']);
+
+  if (sub === 'audit') {
+    const windowExpr = positional.slice(1).join(' ').trim() || 'today';
+    const host = (asString(flags['host']) as HostId | 'all' | undefined) ?? 'all';
+    const data = await generateAuditReport({
+      windowExpr,
+      host,
+      ...(theme ? { theme } : {}),
+      ...(currencyCode ? { currencyCode } : {}),
+      ...(currencySymbol ? { currencySymbol } : {}),
+      ...(exchangeRate ? { exchangeRate } : {}),
+      ...(timezone ? { timezone } : {}),
+      ...(homeDir ? { homeDir } : {}),
+    });
+    const res = await renderReceiptFormat(data, format, {
+      color: !noColor,
+      mode,
+      ...(homeDir ? { homeDir } : {}),
+      ...(outPath ? { outPath } : {}),
+    });
+    console.log(res.terminalText);
+    if (res.filePath) {
+      console.log(`\nSaved ${format.toUpperCase()}: ${res.filePath}`);
+    }
+    return 0;
+  }
+
+  // Default: single session receipt
+  const host = asString(flags['host']) as HostId | undefined;
+  const filePath = asString(flags['file']);
+  const sessionId = asString(flags['session']);
+  const projectName = asString(flags['project']);
+
+  const data = await generateSessionReceipt({
+    ...(host ? { host } : {}),
+    ...(filePath ? { filePath } : {}),
+    ...(sessionId ? { sessionId } : {}),
+    ...(projectName ? { projectName } : {}),
+    ...(theme ? { theme } : {}),
+    ...(currencyCode ? { currencyCode } : {}),
+    ...(currencySymbol ? { currencySymbol } : {}),
+    ...(exchangeRate ? { exchangeRate } : {}),
+    ...(timezone ? { timezone } : {}),
+    ...(homeDir ? { homeDir } : {}),
+  });
+
+  const res = await renderReceiptFormat(data, format, {
+    color: !noColor,
+    mode,
+    ...(homeDir ? { homeDir } : {}),
+    ...(outPath ? { outPath } : {}),
+  });
+  console.log(res.terminalText);
+  if (res.filePath) {
+    console.log(`\nSaved ${format.toUpperCase()}: ${res.filePath}`);
+  }
+  return 0;
+}
+
+const isEntrypoint =
+  typeof process.argv[1] === 'string' && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isEntrypoint) {
+  runCli(process.argv.slice(2))
+    .then((code) => {
+      process.exitCode = code;
+    })
+    .catch((err) => {
+      console.error(`receipt error: ${err instanceof Error ? err.message : String(err)}`);
+      process.exitCode = 1;
+    });
+}

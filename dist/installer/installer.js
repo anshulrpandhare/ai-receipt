@@ -1,0 +1,214 @@
+import { copyFileSync, existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { createInterface } from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
+import { detectInstallableHosts, patchHostConfigContent, readExistingFileOrNull, } from './hosts.js';
+import { getSupportFilesForHost } from './templates.js';
+export function getDefaultServerSpec() {
+    const __dirname = dirname(fileURLToPath(import.meta.url));
+    const binPath = resolve(__dirname, '..', '..', 'bin', 'receipt.js');
+    return {
+        command: 'node',
+        args: [binPath, 'mcp'],
+    };
+}
+export function computeLineDiff(path, before, after) {
+    if (before === after)
+        return '';
+    const beforeLines = before === null ? [] : before.replace(/\r\n/g, '\n').split('\n');
+    const afterLines = after === null ? [] : after.replace(/\r\n/g, '\n').split('\n');
+    const lines = [`--- a/${path}`, `+++ b/${path}`];
+    const maxLen = Math.max(beforeLines.length, afterLines.length);
+    for (let i = 0; i < maxLen; i++) {
+        const b = beforeLines[i];
+        const a = afterLines[i];
+        if (b === a) {
+            if (b !== undefined)
+                lines.push(`  ${b}`);
+        }
+        else {
+            if (b !== undefined)
+                lines.push(`- ${b}`);
+            if (a !== undefined)
+                lines.push(`+ ${a}`);
+        }
+    }
+    return lines.join('\n');
+}
+export function planInstallChanges(options = {}) {
+    const homeDir = options.homeDir ?? homedir();
+    const detectedHosts = detectInstallableHosts(homeDir);
+    const serverSpec = options.serverSpec ?? getDefaultServerSpec();
+    const trigger = options.trigger ?? '!receipt';
+    const withCommands = options.withCommands ?? true;
+    const targetHosts = options.hosts?.length
+        ? detectedHosts.filter((h) => options.hosts.includes(h.host))
+        : detectedHosts.filter((h) => h.detected);
+    const changes = [];
+    for (const h of targetHosts) {
+        const before = readExistingFileOrNull(h.configPath);
+        const after = patchHostConfigContent(h.host, before, 'install', serverSpec);
+        const action = before === null ? 'create' : before === after ? 'noop' : 'modify';
+        changes.push({
+            path: h.configPath,
+            description: `${h.displayName}: ${h.notes}`,
+            action,
+            before,
+            after,
+            diff: computeLineDiff(h.configPath, before, after),
+        });
+        if (withCommands) {
+            for (const sf of getSupportFilesForHost(h.host, homeDir, trigger, serverSpec)) {
+                const sfBefore = readExistingFileOrNull(sf.path);
+                const sfAction = sfBefore === null ? 'create' : sfBefore === sf.content ? 'noop' : 'modify';
+                changes.push({
+                    path: sf.path,
+                    description: sf.description,
+                    action: sfAction,
+                    before: sfBefore,
+                    after: sf.content,
+                    diff: computeLineDiff(sf.path, sfBefore, sf.content),
+                });
+            }
+        }
+    }
+    return { detectedHosts, changes };
+}
+export function planUninstallChanges(options = {}) {
+    const homeDir = options.homeDir ?? homedir();
+    const detectedHosts = detectInstallableHosts(homeDir);
+    const serverSpec = options.serverSpec ?? getDefaultServerSpec();
+    const trigger = options.trigger ?? '!receipt';
+    const targetHosts = options.hosts?.length
+        ? detectedHosts.filter((h) => options.hosts.includes(h.host))
+        : detectedHosts.filter((h) => h.detected || existsSync(h.configPath));
+    const changes = [];
+    for (const h of targetHosts) {
+        const before = readExistingFileOrNull(h.configPath);
+        if (before !== null) {
+            const after = patchHostConfigContent(h.host, before, 'uninstall', serverSpec);
+            const action = before === after ? 'noop' : 'modify';
+            changes.push({
+                path: h.configPath,
+                description: `${h.displayName}: remove MCP server entry`,
+                action,
+                before,
+                after,
+                diff: computeLineDiff(h.configPath, before, after),
+            });
+        }
+        for (const sf of getSupportFilesForHost(h.host, homeDir, trigger, serverSpec)) {
+            const sfBefore = readExistingFileOrNull(sf.path);
+            if (sfBefore !== null) {
+                changes.push({
+                    path: sf.path,
+                    description: `Remove ${sf.description}`,
+                    action: 'delete',
+                    before: sfBefore,
+                    after: null,
+                    diff: computeLineDiff(sf.path, sfBefore, null),
+                });
+            }
+        }
+    }
+    return { detectedHosts, changes };
+}
+async function promptTerminalConfirm(question) {
+    if (!process.stdin.isTTY) {
+        return false;
+    }
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    try {
+        const answer = await rl.question(`${question} [y/N] `);
+        return /^y(?:es)?$/i.test(answer.trim());
+    }
+    finally {
+        rl.close();
+    }
+}
+function createBackup(filePath, stamp) {
+    const backupPath = `${filePath}.receipt-bak-${stamp}`;
+    copyFileSync(filePath, backupPath);
+    return backupPath;
+}
+export async function executeInstallPlan(mode, options = {}) {
+    const log = options.log ?? ((m) => console.log(m));
+    const dryRun = options.dryRun ?? false;
+    const plan = mode === 'install' ? planInstallChanges(options) : planUninstallChanges(options);
+    const actionable = plan.changes.filter((c) => c.action !== 'noop');
+    if (actionable.length === 0) {
+        log(mode === 'install'
+            ? 'No host config changes needed (either no hosts detected or already installed).'
+            : 'Nothing to uninstall.');
+        return {
+            applied: false,
+            dryRun,
+            detectedHosts: plan.detectedHosts,
+            changes: plan.changes,
+            backups: [],
+        };
+    }
+    const diffPreview = actionable
+        .map((c) => `# ${c.description} (${c.action.toUpperCase()})\n${c.diff}`)
+        .join('\n\n');
+    log(diffPreview);
+    if (dryRun) {
+        log('\n[dry-run] No files were modified.');
+        return {
+            applied: false,
+            dryRun: true,
+            detectedHosts: plan.detectedHosts,
+            changes: plan.changes,
+            backups: [],
+        };
+    }
+    let confirmed = options.yes ?? false;
+    if (!confirmed) {
+        confirmed = options.confirm
+            ? await options.confirm(diffPreview)
+            : await promptTerminalConfirm(`\nApply ${actionable.length} config change(s)?`);
+    }
+    if (!confirmed) {
+        log('Aborted by user. No files were modified.');
+        return {
+            applied: false,
+            dryRun: false,
+            detectedHosts: plan.detectedHosts,
+            changes: plan.changes,
+            backups: [],
+        };
+    }
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const backups = [];
+    for (const ch of actionable) {
+        if (ch.before !== null && existsSync(ch.path)) {
+            backups.push(createBackup(ch.path, stamp));
+        }
+        if (ch.action === 'delete') {
+            if (existsSync(ch.path))
+                unlinkSync(ch.path);
+        }
+        else if (ch.after !== null) {
+            mkdirSync(dirname(ch.path), { recursive: true });
+            writeFileSync(ch.path, ch.after, 'utf8');
+        }
+    }
+    log(`\nApplied ${actionable.length} change(s).${backups.length > 0 ? ` Backups saved (${backups.length}).` : ''}`);
+    return {
+        applied: true,
+        dryRun: false,
+        detectedHosts: plan.detectedHosts,
+        changes: plan.changes,
+        backups,
+    };
+}
+export function formatHostDetectionTable(hosts) {
+    return hosts
+        .map((h) => `${h.detected ? '[FOUND]' : '[     ]'} ${h.displayName.padEnd(13)} ${h.configPath} (${h.notes})`)
+        .join('\n');
+}
+export function getBackupDirHint(homeDir = homedir()) {
+    return join(homeDir, '.receipt');
+}
+//# sourceMappingURL=installer.js.map

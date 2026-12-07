@@ -1,0 +1,19 @@
+import type { CurrencySpec, PriceEntry, TriggerPrefix, WeekStartsOn } from '../core/types.js';
+export type PriceOverrideEntry = Partial<PriceEntry> & {
+    inputPerMillion: string;
+    outputPerMillion: string;
+};
+export interface ReceiptUserConfig {
+    trigger: TriggerPrefix;
+    currency: CurrencySpec;
+    weekStartsOn: WeekStartsOn;
+    defaultTheme?: string;
+    outputDir: string;
+    priceOverrides: Record<string, PriceOverrideEntry>;
+}
+export declare function getReceiptHomeDir(homeDir?: string): string;
+export declare function getDefaultConfig(homeDir?: string): ReceiptUserConfig;
+export declare function resolveConfigFilePath(homeDir?: string): string;
+export declare function loadUserConfig(homeDir?: string): ReceiptUserConfig;
+export declare function saveUserConfig(config: ReceiptUserConfig, homeDir?: string): string;
+//# sourceMappingURL=config.d.ts.map

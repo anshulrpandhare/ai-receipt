@@ -1,0 +1,32 @@
+{
+  "id": "codex-cli",
+  "name": "Codex CLI Skin",
+  "wordmark": "CODEX CLI // RECEIPT",
+  "tagline": "LOCAL ROLLOUT METERING REGISTER",
+  "fontFamily": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+  "light": {
+    "backdrop": "#e2ece7",
+    "paper": "#fafdfb",
+    "ink": "#0f1f18",
+    "muted": "#43594f",
+    "accent": "#047857",
+    "divider": "#b7ccc1",
+    "badgeBg": "#ecfdf5",
+    "warningBg": "#fef3c7",
+    "warningInk": "#78350f",
+    "shadow": "rgba(6, 40, 28, 0.14)"
+  },
+  "dark": {
+    "backdrop": "#09110e",
+    "paper": "#101c17",
+    "ink": "#ecfdf5",
+    "muted": "#9cb8aa",
+    "accent": "#34d399",
+    "divider": "#264034",
+    "badgeBg": "#172921",
+    "warningBg": "#3b2608",
+    "warningInk": "#fde68a",
+    "shadow": "rgba(0, 0, 0, 0.6)"
+  },
+  "ansiAccent": "\u001b[1;32m"
+}

@@ -1,0 +1,277 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Receipt Renderers & Golden Snapshots > matches golden snapshot for JSON receipt 1`] = `
+"{
+  "kind": "receipt",
+  "receiptNumber": "RCPT-20261207-GOLD01",
+  "generatedAt": "2026-12-07T10:00:00.000Z",
+  "host": "claude-code",
+  "themeId": "claude-code",
+  "periodStart": "2026-12-07T09:00:00Z",
+  "periodEnd": "2026-12-07T09:05:00Z",
+  "timezone": "UTC",
+  "currency": {
+    "code": "USD",
+    "symbol": "$",
+    "exchangeRate": "1",
+    "decimals": 2
+  },
+  "accuracy": "EXACT",
+  "unknownModels": [],
+  "warnings": [],
+  "totals": {
+    "calls": 4,
+    "inputTokens": 16500,
+    "outputTokens": 3000,
+    "cachedReadTokens": 8000,
+    "cachedWriteTokens": 0,
+    "reasoningTokens": 0,
+    "subagentTokens": 4600,
+    "toolTokens": 0,
+    "totalTokens": 27500,
+    "subtotalFormatted": "$0.08",
+    "grandTotalFormatted": "$0.08",
+    "subtotalPicoUsd": "82900000000",
+    "grandTotalPicoUsd": "82900000000"
+  },
+  "roundingRule": "Exact integer pico-dollar (10^-12 USD) math; half-up rounding on display (2 decimals, 4 if non-zero < 0.01).",
+  "disclaimer": "ESTIMATE FOR PERSONAL BOOKKEEPING ONLY — NOT AN INVOICE OR TAX DOCUMENT. Figures may differ from provider billing. Not affiliated with or endorsed by any AI provider; all product names and trademarks belong to their owners. Software provided \\"as is\\" without warranty.",
+  "integrityHash": "45319f82aabba82c30493d9dc456f19b5df9c25f1ace5a1739dcd619fb6efd87",
+  "projectName": "sample-project",
+  "sessionId": "golden-sess-01",
+  "lineItems": [
+    {
+      "model": "claude-sonnet-4",
+      "displayName": "Claude Sonnet 4",
+      "provider": "anthropic",
+      "calls": 3,
+      "inputTokens": 12500,
+      "outputTokens": 2400,
+      "cachedReadTokens": 8000,
+      "cachedWriteTokens": 0,
+      "reasoningTokens": 0,
+      "subagentTokens": 0,
+      "toolTokens": 0,
+      "totalTokens": 22900,
+      "accuracy": "EXACT",
+      "costStatus": "KNOWN",
+      "costFormatted": "$0.08",
+      "totalCostPicoUsd": "75900000000",
+      "priceSourceUrl": "https://www.anthropic.com/pricing",
+      "priceRetrievedOn": "2026-12-07",
+      "isOverride": false
+    },
+    {
+      "model": "claude-haiku-4-5",
+      "displayName": "Claude Haiku 4.5",
+      "provider": "anthropic",
+      "calls": 1,
+      "inputTokens": 4000,
+      "outputTokens": 600,
+      "cachedReadTokens": 0,
+      "cachedWriteTokens": 0,
+      "reasoningTokens": 0,
+      "subagentTokens": 4600,
+      "toolTokens": 0,
+      "totalTokens": 4600,
+      "accuracy": "EXACT",
+      "costStatus": "KNOWN",
+      "costFormatted": "$0.01",
+      "totalCostPicoUsd": "7000000000",
+      "priceSourceUrl": "https://www.anthropic.com/pricing",
+      "priceRetrievedOn": "2026-12-07",
+      "isOverride": false
+    }
+  ]
+}"
+`;
+
+exports[`Receipt Renderers & Golden Snapshots > matches golden snapshot for SVG receipt without external links 1`] = `
+"<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="671" viewBox="0 0 560 671" role="img" aria-label="AI Usage Receipt RCPT-20261207-GOLD01">
+  <rect width="560" height="671" fill="#ede7df" />
+  <polygon points="24.00,18.00 33.14,24.00 42.29,18.00 51.43,24.00 60.57,18.00 69.71,24.00 78.86,18.00 88.00,24.00 97.14,18.00 106.29,24.00 115.43,18.00 124.57,24.00 133.71,18.00 142.86,24.00 152.00,18.00 161.14,24.00 170.29,18.00 179.43,24.00 188.57,18.00 197.71,24.00 206.86,18.00 216.00,24.00 225.14,18.00 234.29,24.00 243.43,18.00 252.57,24.00 261.71,18.00 270.86,24.00 280.00,18.00 289.14,24.00 298.29,18.00 307.43,24.00 316.57,18.00 325.71,24.00 334.86,18.00 344.00,24.00 353.14,18.00 362.29,24.00 371.43,18.00 380.57,24.00 389.71,18.00 398.86,24.00 408.00,18.00 417.14,24.00 426.29,18.00 435.43,24.00 444.57,18.00 453.71,24.00 462.86,18.00 472.00,24.00 481.14,18.00 490.29,24.00 499.43,18.00 508.57,24.00 517.71,18.00 526.86,24.00 536.00,18.00 536.00,647.00 526.86,641.00 517.71,647.00 508.57,641.00 499.43,647.00 490.29,641.00 481.14,647.00 472.00,641.00 462.86,647.00 453.71,641.00 444.57,647.00 435.43,641.00 426.29,647.00 417.14,641.00 408.00,647.00 398.86,641.00 389.71,647.00 380.57,641.00 371.43,647.00 362.29,641.00 353.14,647.00 344.00,641.00 334.86,647.00 325.71,641.00 316.57,647.00 307.43,641.00 298.29,647.00 289.14,641.00 280.00,647.00 270.86,641.00 261.71,647.00 252.57,641.00 243.43,647.00 234.29,641.00 225.14,647.00 216.00,641.00 206.86,647.00 197.71,641.00 188.57,647.00 179.43,641.00 170.29,647.00 161.14,641.00 152.00,647.00 142.86,641.00 133.71,647.00 124.57,641.00 115.43,647.00 106.29,641.00 97.14,647.00 88.00,641.00 78.86,647.00 69.71,641.00 60.57,647.00 51.43,641.00 42.29,647.00 33.14,641.00 24.00,647.00" fill="#fcf8f2" stroke="#c2b5a6" stroke-width="0.8" />
+  <text x="280" y="64" font-size="19" font-weight="700" fill="#9a3412" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">CLAUDE CODE // RECEIPT</text>
+  <text x="280" y="84" font-size="10" font-weight="400" fill="#57534e" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">LOCAL AGENT SESSION REGISTER</text>
+  <line x1="52" y1="102" x2="508" y2="102" stroke="#c2b5a6" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="52" y="122" font-size="11" font-weight="700" fill="#1c1917" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">RECEIPT # RCPT-20261207-GOLD01</text>
+  <text x="508" y="122" font-size="11" font-weight="700" fill="#9a3412" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">EXACT | USD</text>
+  <text x="52" y="139" font-size="11" font-weight="400" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">HOST: claude-code</text>
+  <text x="508" y="139" font-size="11" font-weight="400" fill="#57534e" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">ISSUED: 2026-12-07T10:00:00Z</text>
+  <text x="52" y="156" font-size="11" font-weight="400" fill="#1c1917" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">PROJECT: sample-project</text>
+  <text x="52" y="172" font-size="11" font-weight="400" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">SESSION: golden-sess-01</text>
+  <text x="52" y="188" font-size="10" font-weight="400" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">WINDOW: 2026-12-07T09:00:00Z .. 2026-12-07T09:05:00Z</text>
+  <line x1="52" y1="204" x2="508" y2="204" stroke="#c2b5a6" stroke-width="1.5" />
+  <text x="52" y="222" font-size="11" font-weight="700" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">MODEL / USAGE</text>
+  <text x="508" y="222" font-size="11" font-weight="700" fill="#57534e" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">EST. COST</text>
+  <line x1="52" y1="232" x2="508" y2="232" stroke="#c2b5a6" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="52" y="250" font-size="12" font-weight="700" fill="#1c1917" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Claude Sonnet 4 [EXACT]</text>
+  <text x="508" y="250" font-size="12" font-weight="700" fill="#1c1917" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">$0.08</text>
+  <text x="60" y="266" font-size="10" font-weight="400" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">3x | in 12,500 | out 2,400</text>
+  <text x="60" y="280" font-size="10" font-weight="400" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">cache-rd 8,000</text>
+  <text x="52" y="298" font-size="12" font-weight="700" fill="#1c1917" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Claude Haiku 4.5 [EXACT]</text>
+  <text x="508" y="298" font-size="12" font-weight="700" fill="#1c1917" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">$0.01</text>
+  <text x="60" y="314" font-size="10" font-weight="400" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">1x | in 4,000 | out 600</text>
+  <text x="60" y="328" font-size="10" font-weight="400" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">subagent 4,600</text>
+  <line x1="52" y1="346" x2="508" y2="346" stroke="#c2b5a6" stroke-width="1.5" />
+  <text x="52" y="364" font-size="11" font-weight="400" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Total Calls</text>
+  <text x="508" y="364" font-size="11" font-weight="400" fill="#1c1917" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4</text>
+  <text x="52" y="380" font-size="11" font-weight="400" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Total Tokens</text>
+  <text x="508" y="380" font-size="11" font-weight="400" fill="#1c1917" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">27,500</text>
+  <text x="52" y="396" font-size="11" font-weight="400" fill="#57534e" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Subtotal</text>
+  <text x="508" y="396" font-size="11" font-weight="400" fill="#1c1917" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">$0.08</text>
+  <line x1="52" y1="408" x2="508" y2="408" stroke="#c2b5a6" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="52" y="434" font-size="18" font-weight="700" fill="#1c1917" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TOTAL (USD)</text>
+  <text x="508" y="434" font-size="20" font-weight="700" fill="#9a3412" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">$0.08</text>
+  <line x1="52" y1="448" x2="508" y2="448" stroke="#c2b5a6" stroke-width="1.5" />
+  <rect x="111" y="462" width="4" height="32" fill="#1c1917" />
+  <rect x="117" y="462" width="2" height="32" fill="#1c1917" />
+  <rect x="123" y="462" width="4" height="32" fill="#1c1917" />
+  <rect x="129" y="462" width="4" height="32" fill="#1c1917" />
+  <rect x="137" y="462" width="2" height="32" fill="#1c1917" />
+  <rect x="147" y="462" width="2" height="32" fill="#1c1917" />
+  <rect x="153" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="163" y="462" width="8" height="32" fill="#1c1917" />
+  <rect x="179" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="187" y="462" width="2" height="32" fill="#1c1917" />
+  <rect x="195" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="207" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="219" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="233" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="247" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="259" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="267" y="462" width="2" height="32" fill="#1c1917" />
+  <rect x="275" y="462" width="8" height="32" fill="#1c1917" />
+  <rect x="285" y="462" width="2" height="32" fill="#1c1917" />
+  <rect x="295" y="462" width="2" height="32" fill="#1c1917" />
+  <rect x="299" y="462" width="4" height="32" fill="#1c1917" />
+  <rect x="305" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="315" y="462" width="2" height="32" fill="#1c1917" />
+  <rect x="325" y="462" width="8" height="32" fill="#1c1917" />
+  <rect x="337" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="347" y="462" width="8" height="32" fill="#1c1917" />
+  <rect x="359" y="462" width="8" height="32" fill="#1c1917" />
+  <rect x="369" y="462" width="4" height="32" fill="#1c1917" />
+  <rect x="375" y="462" width="4" height="32" fill="#1c1917" />
+  <rect x="383" y="462" width="4" height="32" fill="#1c1917" />
+  <rect x="393" y="462" width="8" height="32" fill="#1c1917" />
+  <rect x="409" y="462" width="2" height="32" fill="#1c1917" />
+  <rect x="415" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="425" y="462" width="6" height="32" fill="#1c1917" />
+  <rect x="439" y="462" width="4" height="32" fill="#1c1917" />
+  <rect x="445" y="462" width="4" height="32" fill="#1c1917" />
+  <text x="280" y="507" font-size="9" font-weight="400" fill="#57534e" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">INTEGRITY SHA256:45319F82AABBA82C30493D9D</text>
+  <line x1="52" y1="523" x2="508" y2="523" stroke="#c2b5a6" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="280" y="537" font-size="9" font-weight="400" fill="#57534e" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">ROUNDING: Exact integer pico-dollar (10^-12 USD) math; half-up</text>
+  <text x="280" y="549" font-size="9" font-weight="400" fill="#57534e" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rounding on display (2 decimals, 4 if non-zero &lt; 0.01).</text>
+  <text x="280" y="565" font-size="9" font-weight="400" fill="#57534e" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">ESTIMATE FOR PERSONAL BOOKKEEPING ONLY — NOT AN INVOICE OR TAX</text>
+  <text x="280" y="577" font-size="9" font-weight="400" fill="#57534e" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">DOCUMENT. Figures may differ from provider billing. Not affiliated</text>
+  <text x="280" y="589" font-size="9" font-weight="400" fill="#57534e" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">with or endorsed by any AI provider; all product names and</text>
+  <text x="280" y="601" font-size="9" font-weight="400" fill="#57534e" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">trademarks belong to their owners. Software provided &quot;as is&quot; without</text>
+  <text x="280" y="613" font-size="9" font-weight="400" fill="#57534e" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">warranty.</text>
+</svg>"
+`;
+
+exports[`Receipt Renderers & Golden Snapshots > matches golden snapshot for terminal audit report 1`] = `
+" /\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\
+┌──────────────────────────────────────────────────┐
+│                                                  │
+│                    AI RECEIPT                    │
+│         LOCAL SESSION METERING REGISTER          │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│ Receipt #: RCPT-20261207-AUDIT1            EXACT │
+│ Host: all                                    USD │
+│ Audit:   This Week (2026-12-07..2026-12-07)      │
+│ TZ:      UTC (wk: monday)                        │
+│ Issued:  2026-12-07T10:00:00Z                    │
+├──────────────────────────────────────────────────┤
+│ MODEL / TOKEN BREAKDOWN                     COST │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│ Claude Sonnet 4 [EXACT]                    $0.08 │
+│   3 calls | in 12,500 | out 2,400                │
+│ cache-rd 8,000                                   │
+│ Claude Haiku 4.5 [EXACT]                   $0.01 │
+│   1 call | in 4,000 | out 600                    │
+│ subagent 4,600                                   │
+├──────────────────────────────────────────────────┤
+│ BY DAY                             TOKENS / COST │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│ 2026-12-07 (4x)                   27,500 | $0.08 │
+├──────────────────────────────────────────────────┤
+│ BY PROJECT                           SESS / COST │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│ sample-project [claude-code]          1s | $0.08 │
+├──────────────────────────────────────────────────┤
+│ Total Calls                                    4 │
+│ Total Tokens                              27,500 │
+│ Subtotal                                   $0.08 │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│ TOTAL (USD)                                $0.08 │
+├──────────────────────────────────────────────────┤
+│ LEGEND: EXACT=host usage | EST=local BPE         │
+│ ROUNDING: Exact integer pico-dollar (10^-12 USD) │
+│ math; half-up rounding on display (2 decimals, 4 │
+│ if non-zero < 0.01).                             │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│      ██ █  ████    ██  ██ ██   █  ███   █ █      │
+│      ██ █  ████    ██  ██ ██   █  ███   █ █      │
+│             SHA256:F5461A0444C62C8A              │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│ ESTIMATE FOR PERSONAL BOOKKEEPING ONLY — NOT AN  │
+│ INVOICE OR TAX DOCUMENT. Figures may differ from │
+│ provider billing. Not affiliated with or         │
+│ endorsed by any AI provider; all product names   │
+│ and trademarks belong to their owners. Software  │
+│ provided "as is" without warranty.               │
+└──────────────────────────────────────────────────┘
+ \\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/"
+`;
+
+exports[`Receipt Renderers & Golden Snapshots > matches golden snapshot for terminal receipt 1`] = `
+" /\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\
+┌──────────────────────────────────────────────────┐
+│                                                  │
+│              CLAUDE CODE // RECEIPT              │
+│           LOCAL AGENT SESSION REGISTER           │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│ Receipt #: RCPT-20261207-GOLD01            EXACT │
+│ Host: claude-code                            USD │
+│ Project: sample-project                          │
+│ Session: golden-sess-01                          │
+│ Period:  2026-12-07T09:00:00Z                    │
+│      to: 2026-12-07T09:05:00Z                    │
+│ Issued:  2026-12-07T10:00:00Z                    │
+├──────────────────────────────────────────────────┤
+│ MODEL / TOKEN BREAKDOWN                     COST │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│ Claude Sonnet 4 [EXACT]                    $0.08 │
+│   3 calls | in 12,500 | out 2,400                │
+│ cache-rd 8,000                                   │
+│ Claude Haiku 4.5 [EXACT]                   $0.01 │
+│   1 call | in 4,000 | out 600                    │
+│ subagent 4,600                                   │
+├──────────────────────────────────────────────────┤
+│ Total Calls                                    4 │
+│ Total Tokens                              27,500 │
+│ Subtotal                                   $0.08 │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│ TOTAL (USD)                                $0.08 │
+├──────────────────────────────────────────────────┤
+│ LEGEND: EXACT=host usage | EST=local BPE         │
+│ ROUNDING: Exact integer pico-dollar (10^-12 USD) │
+│ math; half-up rounding on display (2 decimals, 4 │
+│ if non-zero < 0.01).                             │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│      ██ █  ██ ██  █    █  ███  ████    ███       │
+│      ██ █  ██ ██  █    █  ███  ████    ███       │
+│             SHA256:45319F82AABBA82C              │
+├- - - - - - - - - - - - - - - - - - - - - - - - - ┤
+│ ESTIMATE FOR PERSONAL BOOKKEEPING ONLY — NOT AN  │
+│ INVOICE OR TAX DOCUMENT. Figures may differ from │
+│ provider billing. Not affiliated with or         │
+│ endorsed by any AI provider; all product names   │
+│ and trademarks belong to their owners. Software  │
+│ provided "as is" without warranty.               │
+└──────────────────────────────────────────────────┘
+ \\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/"
+`;

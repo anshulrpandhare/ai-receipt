@@ -1,0 +1,19 @@
+{
+  "sessionId": "demo-opencode-001",
+  "messages": [
+    {
+      "id": "oc-msg-1",
+      "model": "claude-sonnet-4",
+      "createdAt": "2026-12-06T12:15:00Z",
+      "tokens": {
+        "input": 2200,
+        "output": 450,
+        "reasoning": 150,
+        "cache": {
+          "read": 1000,
+          "write": 500
+        }
+      }
+    }
+  ]
+}

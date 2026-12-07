@@ -1,0 +1,107 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { computeTokenCostPico } from './money.js';
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const BUNDLED_PRICES_PATH = join(__dirname, '..', '..', 'pricing', 'prices.json');
+export function loadBundledPricingTable(customPath) {
+    const filePath = customPath ?? BUNDLED_PRICES_PATH;
+    const raw = readFileSync(filePath, 'utf8');
+    return JSON.parse(raw);
+}
+export class PricingEngine {
+    table;
+    aliasMap = new Map();
+    overrides = {};
+    constructor(options = {}) {
+        this.table = options.table ?? loadBundledPricingTable();
+        for (const [modelId, entry] of Object.entries(this.table.models)) {
+            this.aliasMap.set(modelId.toLowerCase(), modelId);
+            for (const alias of entry.aliases ?? []) {
+                this.aliasMap.set(alias.toLowerCase(), modelId);
+            }
+        }
+        if (options.overrides) {
+            for (const [modelId, ov] of Object.entries(options.overrides)) {
+                const base = this.table.models[modelId];
+                const merged = {
+                    provider: ov.provider ?? base?.provider ?? 'custom',
+                    displayName: ov.displayName ?? base?.displayName ?? modelId,
+                    inputPerMillion: ov.inputPerMillion,
+                    outputPerMillion: ov.outputPerMillion,
+                    source_url: ov.source_url ?? base?.source_url ?? 'user-override://~/.receipt/config.json',
+                    retrieved_on: ov.retrieved_on ?? base?.retrieved_on ?? 'local-override',
+                    isOverride: true,
+                };
+                const cachedRead = ov.cachedReadPerMillion ?? base?.cachedReadPerMillion;
+                if (cachedRead !== undefined) {
+                    merged.cachedReadPerMillion = cachedRead;
+                }
+                const cachedWrite = ov.cachedWritePerMillion ?? base?.cachedWritePerMillion;
+                if (cachedWrite !== undefined) {
+                    merged.cachedWritePerMillion = cachedWrite;
+                }
+                const reasoningAsOutput = ov.reasoningBilledAsOutput ?? base?.reasoningBilledAsOutput;
+                if (reasoningAsOutput !== undefined) {
+                    merged.reasoningBilledAsOutput = reasoningAsOutput;
+                }
+                this.overrides[modelId.toLowerCase()] = merged;
+            }
+        }
+    }
+    resolveModel(rawModel) {
+        const cleaned = rawModel.trim();
+        if (!cleaned) {
+            return { status: 'UNKNOWN', canonicalModelId: 'unknown' };
+        }
+        const lower = cleaned.toLowerCase();
+        const override = this.overrides[lower];
+        if (override) {
+            return { status: 'KNOWN', canonicalModelId: cleaned, entry: override };
+        }
+        const directId = this.aliasMap.get(lower);
+        if (directId && this.table.models[directId]) {
+            return { status: 'KNOWN', canonicalModelId: directId, entry: this.table.models[directId] };
+        }
+        // Match explicit date-suffixed snapshots like `claude-sonnet-4-20250514` or `gpt-4o-2024-11-20`
+        // only when stripping the trailing YYYYMMDD or YYYY-MM-DD yields an exact known model ID.
+        const dateStripped = lower.replace(/(?:-\d{8}|-\d{4}-\d{2}-\d{2})$/, '');
+        if (dateStripped !== lower) {
+            const strippedOverride = this.overrides[dateStripped];
+            if (strippedOverride) {
+                return { status: 'KNOWN', canonicalModelId: dateStripped, entry: strippedOverride };
+            }
+            const strippedId = this.aliasMap.get(dateStripped);
+            if (strippedId && this.table.models[strippedId]) {
+                return {
+                    status: 'KNOWN',
+                    canonicalModelId: strippedId,
+                    entry: this.table.models[strippedId],
+                };
+            }
+        }
+        return { status: 'UNKNOWN', canonicalModelId: cleaned };
+    }
+    computeCost(entry, usage) {
+        const inputCostPico = computeTokenCostPico(usage.inputTokens, entry.inputPerMillion);
+        const extraReasoning = usage.reasoningIncludedInOutput || usage.reasoningTokens <= 0 ? 0 : usage.reasoningTokens;
+        const billableOutputTokens = usage.outputTokens + extraReasoning;
+        const outputCostPico = computeTokenCostPico(billableOutputTokens, entry.outputPerMillion);
+        let cachedCostPico = 0n;
+        if (usage.cachedReadTokens > 0) {
+            const readRate = entry.cachedReadPerMillion ?? entry.inputPerMillion;
+            cachedCostPico += computeTokenCostPico(usage.cachedReadTokens, readRate);
+        }
+        if (usage.cachedWriteTokens > 0) {
+            const writeRate = entry.cachedWritePerMillion ?? entry.inputPerMillion;
+            cachedCostPico += computeTokenCostPico(usage.cachedWriteTokens, writeRate);
+        }
+        return {
+            inputCostPico,
+            outputCostPico,
+            cachedCostPico,
+            totalCostPico: inputCostPico + outputCostPico + cachedCostPico,
+        };
+    }
+}
+//# sourceMappingURL=pricing.js.map

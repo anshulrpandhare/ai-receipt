@@ -1,0 +1,19 @@
+export type InstallableHostId = 'claude-code' | 'claude-desktop' | 'gemini-cli' | 'codex-cli' | 'antigravity' | 'opencode';
+export interface McpServerCommandSpec {
+    command: string;
+    args: string[];
+    env?: Record<string, string>;
+}
+export interface HostDetectionResult {
+    host: InstallableHostId;
+    displayName: string;
+    detected: boolean;
+    configPath: string;
+    format: 'json' | 'toml';
+    notes: string;
+}
+export declare function detectInstallableHosts(homeDir?: string): HostDetectionResult[];
+export declare function patchHostConfigContent(host: InstallableHostId, existingContent: string | null, action: 'install' | 'uninstall', serverSpec: McpServerCommandSpec): string;
+export declare function readExistingFileOrNull(filePath: string): string | null;
+export declare function parentDir(filePath: string): string;
+//# sourceMappingURL=hosts.d.ts.map

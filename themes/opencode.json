@@ -1,0 +1,32 @@
+{
+  "id": "opencode",
+  "name": "OpenCode Skin",
+  "wordmark": "OPENCODE // RECEIPT",
+  "tagline": "LOCAL XDG SESSION REGISTER",
+  "fontFamily": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+  "light": {
+    "backdrop": "#e8e6ef",
+    "paper": "#fbfafd",
+    "ink": "#181424",
+    "muted": "#524c66",
+    "accent": "#6d28d9",
+    "divider": "#c9c3da",
+    "badgeBg": "#f3e8ff",
+    "warningBg": "#fef3c7",
+    "warningInk": "#78350f",
+    "shadow": "rgba(24, 20, 36, 0.14)"
+  },
+  "dark": {
+    "backdrop": "#0d0b14",
+    "paper": "#161321",
+    "ink": "#f5f3ff",
+    "muted": "#a8a0bd",
+    "accent": "#a78bfa",
+    "divider": "#342d4a",
+    "badgeBg": "#211c33",
+    "warningBg": "#3b2608",
+    "warningInk": "#fde68a",
+    "shadow": "rgba(0, 0, 0, 0.6)"
+  },
+  "ansiAccent": "\u001b[1;35m"
+}

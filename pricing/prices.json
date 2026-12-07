@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "currency": "USD",
+  "updatedAt": "2026-12-07",
+  "notes": "All prices are in USD per 1,000,000 tokens. Entries are manually verified from official provider pricing pages; never updated automatically.",
+  "models": {
+    "claude-3-5-sonnet": {
+      "provider": "anthropic",
+      "displayName": "Claude 3.5 Sonnet",
+      "inputPerMillion": "3.00",
+      "outputPerMillion": "15.00",
+      "cachedReadPerMillion": "0.30",
+      "source_url": "https://www.anthropic.com/pricing",
+      "retrieved_on": "2026-12-07",
+      "aliases": ["claude-3-5-sonnet-20241022", "claude-3-5-sonnet-latest"]
+    },
+    "claude-3-7-sonnet": {
+      "provider": "anthropic",
+      "displayName": "Claude 3.7 Sonnet",
+      "inputPerMillion": "3.00",
+      "outputPerMillion": "15.00",
+      "cachedReadPerMillion": "0.30",
+      "source_url": "https://www.anthropic.com/pricing",
+      "retrieved_on": "2026-12-07",
+      "aliases": ["claude-3-7-sonnet-20250219", "claude-3-7-sonnet-latest"]
+    },
+    "claude-sonnet-4": {
+      "provider": "anthropic",
+      "displayName": "Claude Sonnet 4",
+      "inputPerMillion": "3.00",
+      "outputPerMillion": "15.00",
+      "cachedReadPerMillion": "0.30",
+      "source_url": "https://www.anthropic.com/pricing",
+      "retrieved_on": "2026-12-07",
+      "aliases": ["claude-sonnet-4-20250514", "claude-sonnet-4-5", "claude-sonnet-4-5-20250929"]
+    },
+    "claude-opus-4": {
+      "provider": "anthropic",
+      "displayName": "Claude Opus 4",
+      "inputPerMillion": "15.00",
+      "outputPerMillion": "75.00",
+      "source_url": "https://www.anthropic.com/pricing",
+      "retrieved_on": "2026-12-07",
+      "aliases": ["claude-opus-4-20250514", "claude-opus-4-1"]
+    },
+    "claude-haiku-4-5": {
+      "provider": "anthropic",
+      "displayName": "Claude Haiku 4.5",
+      "inputPerMillion": "1.00",
+      "outputPerMillion": "5.00",
+      "source_url": "https://www.anthropic.com/pricing",
+      "retrieved_on": "2026-12-07",
+      "aliases": ["claude-haiku-4-5-20251001"]
+    },
+    "claude-sonnet-5-5": {
+      "provider": "anthropic",
+      "displayName": "Claude Sonnet 5.5",
+      "inputPerMillion": "2.00",
+      "outputPerMillion": "10.00",
+      "cachedReadPerMillion": "0.10",
+      "source_url": "https://claude.com/pricing",
+      "retrieved_on": "2026-12-07"
+    },
+    "claude-opus-5-5": {
+      "provider": "anthropic",
+      "displayName": "Claude Opus 5.5",
+      "inputPerMillion": "4.00",
+      "outputPerMillion": "20.00",
+      "cachedReadPerMillion": "0.20",
+      "source_url": "https://claude.com/pricing",
+      "retrieved_on": "2026-12-07"
+    },
+    "gpt-4o": {
+      "provider": "openai",
+      "displayName": "GPT-4o",
+      "inputPerMillion": "2.50",
+      "outputPerMillion": "10.00",
+      "cachedReadPerMillion": "1.25",
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-07",
+      "aliases": ["gpt-4o-2024-11-20", "gpt-4o-2024-08-06"]
+    },
+    "gpt-4o-mini": {
+      "provider": "openai",
+      "displayName": "GPT-4o mini",
+      "inputPerMillion": "0.15",
+      "outputPerMillion": "0.60",
+      "cachedReadPerMillion": "0.075",
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-07",
+      "aliases": ["gpt-4o-mini-2024-07-18"]
+    },
+    "gpt-4.1": {
+      "provider": "openai",
+      "displayName": "GPT-4.1",
+      "inputPerMillion": "2.00",
+      "outputPerMillion": "8.00",
+      "cachedReadPerMillion": "0.50",
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-07",
+      "aliases": ["gpt-4.1-2025-04-14"]
+    },
+    "o3": {
+      "provider": "openai",
+      "displayName": "o3",
+      "inputPerMillion": "2.00",
+      "outputPerMillion": "8.00",
+      "cachedReadPerMillion": "0.50",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-07"
+    },
+    "o3-pro": {
+      "provider": "openai",
+      "displayName": "o3-pro",
+      "inputPerMillion": "20.00",
+      "outputPerMillion": "80.00",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-07"
+    },
+    "o4-mini": {
+      "provider": "openai",
+      "displayName": "o4-mini",
+      "inputPerMillion": "1.10",
+      "outputPerMillion": "4.40",
+      "cachedReadPerMillion": "0.275",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-07"
+    },
+    "gpt-5": {
+      "provider": "openai",
+      "displayName": "GPT-5",
+      "inputPerMillion": "1.25",
+      "outputPerMillion": "10.00",
+      "cachedReadPerMillion": "0.125",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-07"
+    },
+    "gpt-5-mini": {
+      "provider": "openai",
+      "displayName": "GPT-5 mini",
+      "inputPerMillion": "0.25",
+      "outputPerMillion": "2.00",
+      "cachedReadPerMillion": "0.025",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-07"
+    },
+    "gpt-5-nano": {
+      "provider": "openai",
+      "displayName": "GPT-5 nano",
+      "inputPerMillion": "0.05",
+      "outputPerMillion": "0.40",
+      "cachedReadPerMillion": "0.005",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-07"
+    },
+    "gemini-2.5-pro": {
+      "provider": "google",
+      "displayName": "Gemini 2.5 Pro",
+      "inputPerMillion": "1.25",
+      "outputPerMillion": "10.00",
+      "cachedReadPerMillion": "0.125",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "retrieved_on": "2026-12-07",
+      "notes": "Standard <=200k context tier; prompts >200k tokens carry higher rates on Google AI Studio."
+    },
+    "gemini-2.5-flash": {
+      "provider": "google",
+      "displayName": "Gemini 2.5 Flash",
+      "inputPerMillion": "0.30",
+      "outputPerMillion": "2.50",
+      "cachedReadPerMillion": "0.03",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "retrieved_on": "2026-12-07"
+    }
+  }
+}

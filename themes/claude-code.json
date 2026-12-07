@@ -1,0 +1,32 @@
+{
+  "id": "claude-code",
+  "name": "Claude Code Skin",
+  "wordmark": "CLAUDE CODE // RECEIPT",
+  "tagline": "LOCAL AGENT SESSION REGISTER",
+  "fontFamily": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+  "light": {
+    "backdrop": "#ede7df",
+    "paper": "#fcf8f2",
+    "ink": "#1c1917",
+    "muted": "#57534e",
+    "accent": "#9a3412",
+    "divider": "#c2b5a6",
+    "badgeBg": "#f5ebe0",
+    "warningBg": "#fef3c7",
+    "warningInk": "#78350f",
+    "shadow": "rgba(41, 24, 15, 0.15)"
+  },
+  "dark": {
+    "backdrop": "#110e0c",
+    "paper": "#1c1714",
+    "ink": "#faf5ef",
+    "muted": "#c6b9ae",
+    "accent": "#fb923c",
+    "divider": "#4d3f35",
+    "badgeBg": "#2d231c",
+    "warningBg": "#42270a",
+    "warningInk": "#fde68a",
+    "shadow": "rgba(0, 0, 0, 0.65)"
+  },
+  "ansiAccent": "\u001b[1;33m"
+}
