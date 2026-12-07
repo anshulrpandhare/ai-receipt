@@ -8,7 +8,11 @@ const HOST_ENUM = z.enum([
     'gemini-cli',
     'codex-cli',
     'antigravity',
+    'deepseek-harness',
     'opencode',
+    'cline',
+    'continue',
+    'aider',
     'generic',
 ]);
 const FORMAT_ENUM = z.enum(['html', 'svg', 'png', 'pdf', 'json', 'terminal']);
@@ -28,6 +32,8 @@ function detectImplicitHost() {
         return 'gemini-cli';
     if (process.env['ANTIGRAVITY_AGENT'] || process.env['AGY_SESSION_ID'])
         return 'antigravity';
+    if (process.env['DSH_HOME'] || process.env['DSH_PROFILE'])
+        return 'deepseek-harness';
     return undefined;
 }
 export function createReceiptMcpServer() {

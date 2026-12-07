@@ -76,6 +76,7 @@ flowchart LR
 | `@modelcontextprotocol/sdk` | `^1.11.0`     | Official stdio MCP server (`McpServer`, `StdioServerTransport`); only stdio subpaths imported.          | MIT          |
 | `zod`                       | `^3.24.2`     | Required peer/schema validation library for `@modelcontextprotocol/sdk` tool input schemas.             | MIT          |
 | `smol-toml`                 | `^1.3.3`      | Pure JS zero-dependency TOML parser/serializer for Codex CLI `config.toml` and Gemini `.toml` commands. | BSD-3-Clause |
+| `fzstd`                     | `^0.1.1`      | Pure JS offline Zstandard decompressor for `.jsonl.zstd` session files (e.g. DeepSeek Harness).         | MIT          |
 | `gpt-tokenizer`             | `^2.9.0`      | Pure ESM offline BPE tokenizer used only when transcripts lack native usage counts (`ESTIMATED` mode).  | MIT          |
 | `@resvg/resvg-js`           | `^2.6.2`      | Offline Rust SVG-to-PNG rasterizer; avoids shipping or downloading headless Chromium.                   | MPL-2.0      |
 | `pdfkit`                    | `^0.16.0`     | Pure JS offline vector PDF generator for thermal-width PDF receipts and the installation guide PDF.     | MIT          |

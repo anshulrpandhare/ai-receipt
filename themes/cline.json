@@ -1,0 +1,32 @@
+{
+  "id": "cline",
+  "name": "Cline / Roo Code Skin",
+  "wordmark": "CLINE // RECEIPT",
+  "tagline": "LOCAL EDITOR TASK REGISTER",
+  "fontFamily": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+  "light": {
+    "backdrop": "#e1ecec",
+    "paper": "#f7fbfb",
+    "ink": "#0f1f20",
+    "muted": "#465e60",
+    "accent": "#0f766e",
+    "divider": "#b5cece",
+    "badgeBg": "#ccfbf1",
+    "warningBg": "#fef3c7",
+    "warningInk": "#78350f",
+    "shadow": "rgba(15, 31, 32, 0.14)"
+  },
+  "dark": {
+    "backdrop": "#081011",
+    "paper": "#101c1e",
+    "ink": "#ecfeff",
+    "muted": "#9bc2c4",
+    "accent": "#2dd4bf",
+    "divider": "#254043",
+    "badgeBg": "#153033",
+    "warningBg": "#3b2608",
+    "warningInk": "#fde68a",
+    "shadow": "rgba(0, 0, 0, 0.65)"
+  },
+  "ansiAccent": "\u001b[1;36m"
+}

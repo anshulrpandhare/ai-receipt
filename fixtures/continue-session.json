@@ -1,0 +1,21 @@
+{
+  "sessionId": "demo-continue-01",
+  "title": "Synthetic Continue Session",
+  "dateCreated": "2026-12-06T14:00:00Z",
+  "workspaceDirectory": "/workspace/continue-demo",
+  "selectedModel": { "model": "gpt-4o" },
+  "history": [
+    {
+      "message": {
+        "role": "user",
+        "content": "Explain how exact integer pricing prevents float rounding drift."
+      }
+    },
+    {
+      "message": {
+        "role": "assistant",
+        "content": "Integer pico-dollar math stores 10^-12 USD per unit so rates per million tokens remain exact."
+      }
+    }
+  ]
+}

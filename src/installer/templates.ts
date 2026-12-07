@@ -157,6 +157,8 @@ export function getSupportFilesForHost(
     }
 
     case 'claude-desktop':
+    case 'deepseek-harness':
+    case 'cursor':
     case 'opencode':
       return [];
   }

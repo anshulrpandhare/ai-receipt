@@ -36,8 +36,20 @@ function inferAdapterForFile(filePath, explicitHost) {
     if (norm.includes('/.gemini/antigravity/brain/') || norm.endsWith('/transcript.jsonl')) {
         return 'antigravity';
     }
+    if (norm.includes('/.dsh/sessions/') ||
+        norm.endsWith('.jsonl.zstd') ||
+        /session\.v\d+\.jsonl$/i.test(norm) ||
+        norm.includes('deepseek-harness')) {
+        return 'deepseek-harness';
+    }
     if (norm.includes('/opencode/storage/'))
         return 'opencode';
+    if (norm.endsWith('/ui_messages.json'))
+        return 'cline';
+    if (norm.includes('/.continue/sessions/'))
+        return 'continue';
+    if (norm.endsWith('/.aider.chat.history.md'))
+        return 'aider';
     return 'generic';
 }
 export async function generateSessionReceipt(options = {}) {

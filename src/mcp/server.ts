@@ -17,7 +17,11 @@ const HOST_ENUM = z.enum([
   'gemini-cli',
   'codex-cli',
   'antigravity',
+  'deepseek-harness',
   'opencode',
+  'cline',
+  'continue',
+  'aider',
   'generic',
 ]);
 
@@ -40,6 +44,7 @@ function detectImplicitHost(): HostId | undefined {
   if (process.env['CLAUDECODE'] || process.env['CLAUDE_CODE_ENTRYPOINT']) return 'claude-code';
   if (process.env['GEMINI_CLI']) return 'gemini-cli';
   if (process.env['ANTIGRAVITY_AGENT'] || process.env['AGY_SESSION_ID']) return 'antigravity';
+  if (process.env['DSH_HOME'] || process.env['DSH_PROFILE']) return 'deepseek-harness';
   return undefined;
 }
 

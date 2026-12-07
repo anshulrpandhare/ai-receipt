@@ -4,7 +4,14 @@ import { dirname, join } from 'node:path';
 import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 
 export type InstallableHostId =
-  'claude-code' | 'claude-desktop' | 'gemini-cli' | 'codex-cli' | 'antigravity' | 'opencode';
+  | 'claude-code'
+  | 'claude-desktop'
+  | 'gemini-cli'
+  | 'codex-cli'
+  | 'antigravity'
+  | 'deepseek-harness'
+  | 'cursor'
+  | 'opencode';
 
 export interface McpServerCommandSpec {
   command: string;
@@ -17,7 +24,7 @@ export interface HostDetectionResult {
   displayName: string;
   detected: boolean;
   configPath: string;
-  format: 'json' | 'toml';
+  format: 'json' | 'toml' | 'yaml';
   notes: string;
 }
 
@@ -47,6 +54,12 @@ export function detectInstallableHosts(homeDir: string = homedir()): HostDetecti
 
   const agyConfig = join(homeDir, '.gemini', 'config', 'mcp_config.json');
   const agyDir = join(homeDir, '.gemini', 'antigravity');
+
+  const dshConfig = join(homeDir, '.dsh', 'profiles', 'desktop', 'cordis.patch.yml');
+  const dshDir = join(homeDir, '.dsh');
+
+  const cursorConfig = join(homeDir, '.cursor', 'mcp.json');
+  const cursorDir = join(homeDir, '.cursor');
 
   const opencodeConfig = join(homeDir, '.config', 'opencode', 'opencode.json');
   const opencodeDir = join(homeDir, '.config', 'opencode');
@@ -93,6 +106,22 @@ export function detectInstallableHosts(homeDir: string = homedir()): HostDetecti
       notes: 'Global MCP config (~/.gemini/config/mcp_config.json -> mcpServers.receipt)',
     },
     {
+      host: 'deepseek-harness',
+      displayName: 'DeepSeek Harness',
+      detected: existsSync(dshConfig) || existsSync(dshDir),
+      configPath: dshConfig,
+      format: 'yaml',
+      notes: 'Cordis patch (~/.dsh/profiles/desktop/cordis.patch.yml -> mcp-receipt)',
+    },
+    {
+      host: 'cursor',
+      displayName: 'Cursor',
+      detected: existsSync(cursorConfig) || existsSync(cursorDir),
+      configPath: cursorConfig,
+      format: 'json',
+      notes: 'Global MCP config (~/.cursor/mcp.json -> mcpServers.receipt)',
+    },
+    {
       host: 'opencode',
       displayName: 'OpenCode',
       detected:
@@ -107,12 +136,50 @@ export function detectInstallableHosts(homeDir: string = homedir()): HostDetecti
   ];
 }
 
+function patchDeepSeekHarnessYaml(
+  existingContent: string | null,
+  action: 'install' | 'uninstall',
+  serverSpec: McpServerCommandSpec
+): string {
+  const base = existingContent ?? '';
+  const blockRegex =
+    /\r?\n?- insert:\r?\n\s+- id: mcp-receipt\r?\n\s+name: ["']@deepseek-ai\/dsh-mcp-client["']\r?\n\s+config:\r?\n\s+serverName: receipt\r?\n\s+transport: stdio\r?\n\s+command: [^\r\n]+\r?\n\s+args: \[[^\r\n]+\]\r?\n?/g;
+
+  if (action === 'uninstall') {
+    const cleaned = base.replace(blockRegex, '\n').trimEnd();
+    return cleaned ? `${cleaned}\n` : '';
+  }
+
+  if (base.includes('id: mcp-receipt')) {
+    return base;
+  }
+
+  const argsYaml = serverSpec.args.map((a) => JSON.stringify(a)).join(', ');
+  const block = [
+    '- insert:',
+    '    - id: mcp-receipt',
+    '      name: "@deepseek-ai/dsh-mcp-client"',
+    '      config:',
+    '        serverName: receipt',
+    '        transport: stdio',
+    `        command: ${serverSpec.command}`,
+    `        args: [${argsYaml}]`,
+  ].join('\n');
+
+  const trimmed = base.trimEnd();
+  return trimmed ? `${trimmed}\n${block}\n` : `${block}\n`;
+}
+
 export function patchHostConfigContent(
   host: InstallableHostId,
   existingContent: string | null,
   action: 'install' | 'uninstall',
   serverSpec: McpServerCommandSpec
 ): string {
+  if (host === 'deepseek-harness') {
+    return patchDeepSeekHarnessYaml(existingContent, action, serverSpec);
+  }
+
   if (host === 'codex-cli') {
     const parsed: Record<string, unknown> = existingContent?.trim()
       ? parseToml(existingContent)
@@ -163,7 +230,7 @@ export function patchHostConfigContent(
     return JSON.stringify(parsed, null, 2) + '\n';
   }
 
-  // Claude Code, Gemini CLI, Antigravity all use `mcpServers.<name>`
+  // Claude Code, Claude Desktop, Gemini CLI, Antigravity, Cursor all use `mcpServers.<name>`
   const mcpServers =
     parsed['mcpServers'] && typeof parsed['mcpServers'] === 'object'
       ? { ...(parsed['mcpServers'] as Record<string, unknown>) }

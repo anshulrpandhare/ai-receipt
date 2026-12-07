@@ -9,6 +9,7 @@ export interface SessionDescriptor {
 }
 export interface AdapterContext {
     homeDir?: string;
+    cwd?: string;
     env?: Record<string, string | undefined>;
 }
 export interface TranscriptAdapter {

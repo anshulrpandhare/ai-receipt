@@ -1,0 +1,20 @@
+[
+  {
+    "ts": 1796059850000,
+    "type": "say",
+    "say": "text",
+    "text": "Synthetic task start"
+  },
+  {
+    "ts": 1796059860000,
+    "type": "say",
+    "say": "api_req_started",
+    "text": "{\"model\":\"claude-sonnet-4\",\"tokensIn\":3400,\"tokensOut\":620,\"cacheReads\":8000,\"cacheWrites\":1200}"
+  },
+  {
+    "ts": 1796059890000,
+    "type": "say",
+    "say": "api_req_started",
+    "text": "{\"model\":\"gpt-4o-mini\",\"tokensIn\":1500,\"tokensOut\":280,\"cacheReads\":0,\"cacheWrites\":0}"
+  }
+]

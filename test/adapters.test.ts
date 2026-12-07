@@ -1,10 +1,15 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import * as zlib from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { AiderAdapter } from '../src/adapters/aider.js';
 import { AntigravityAdapter } from '../src/adapters/antigravity.js';
 import { ClaudeCodeAdapter } from '../src/adapters/claude-code.js';
+import { ClineAdapter } from '../src/adapters/cline.js';
 import { CodexCliAdapter } from '../src/adapters/codex-cli.js';
+import { ContinueAdapter } from '../src/adapters/continue.js';
+import { DeepSeekHarnessAdapter } from '../src/adapters/deepseek-harness.js';
 import { GeminiCliAdapter } from '../src/adapters/gemini-cli.js';
 import { GenericAdapter } from '../src/adapters/generic.js';
 import { OpenCodeAdapter } from '../src/adapters/opencode.js';
@@ -100,6 +105,89 @@ describe('Transcript Adapters & Streaming Performance', () => {
       events.push(ev);
     }
     expect(events).toHaveLength(0);
+  });
+
+  it('parses DeepSeek Harness JSONL and Zstd-compressed session.v4.jsonl.zstd logs', async () => {
+    const adapter = new DeepSeekHarnessAdapter();
+    const plainEvents = [];
+    for await (const ev of adapter.parseFile(
+      join(FIXTURES_DIR, 'deepseek-harness-session.jsonl')
+    )) {
+      plainEvents.push(ev);
+    }
+    expect(plainEvents).toHaveLength(2);
+    expect(plainEvents[0]!.model).toBe('deepseek-v4-pro');
+    expect(plainEvents[0]!.cachedReadTokens).toBe(4000);
+    expect(plainEvents[1]!.model).toBe('nvidia/nemotron-3-ultra-550b-a55b');
+
+    if (typeof zlib.zstdCompressSync === 'function') {
+      const sandbox = mkdtempSync(join(tmpdir(), 'receipt-dsh-'));
+      try {
+        const sessDir = join(
+          sandbox,
+          '.dsh',
+          'sessions',
+          '--C-Users-demo-Desktop-dsh-trial--',
+          'session-abc-123'
+        );
+        mkdirSync(sessDir, { recursive: true });
+        const compressed = zlib.zstdCompressSync(
+          readFileSync(join(FIXTURES_DIR, 'deepseek-harness-session.jsonl'))
+        );
+        const zstdPath = join(sessDir, 'session.v4.jsonl.zstd');
+        writeFileSync(zstdPath, compressed);
+
+        const discovered = await adapter.discoverSessions({ homeDir: sandbox });
+        expect(discovered).toHaveLength(1);
+        expect(discovered[0]!.projectName).toBe('dsh-trial');
+        expect(discovered[0]!.sessionId).toBe('abc-123');
+
+        const zEvents = [];
+        for await (const ev of adapter.parseFile(zstdPath)) {
+          zEvents.push(ev);
+        }
+        expect(zEvents).toHaveLength(2);
+      } finally {
+        rmSync(sandbox, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it('parses Cline/Roo Code, Continue, and Aider sessions', async () => {
+    const cline = new ClineAdapter();
+    const clineEvents = [];
+    for await (const ev of cline.parseFile(join(FIXTURES_DIR, 'cline-ui-messages.json'))) {
+      clineEvents.push(ev);
+    }
+    expect(clineEvents).toHaveLength(2);
+    expect(clineEvents[0]!.model).toBe('claude-sonnet-4');
+    expect(clineEvents[0]!.cachedReadTokens).toBe(8000);
+
+    const cont = new ContinueAdapter();
+    const contEvents = [];
+    for await (const ev of cont.parseFile(join(FIXTURES_DIR, 'continue-session.json'))) {
+      contEvents.push(ev);
+    }
+    expect(contEvents).toHaveLength(1);
+    expect(contEvents[0]!.accuracy).toBe('ESTIMATED');
+    expect(contEvents[0]!.model).toBe('gpt-4o');
+
+    const sandbox = mkdtempSync(join(tmpdir(), 'receipt-aider-'));
+    try {
+      const aiderPath = join(sandbox, '.aider.chat.history.md');
+      writeFileSync(aiderPath, readFileSync(join(FIXTURES_DIR, 'generic-chat.md'), 'utf8'));
+      const aider = new AiderAdapter();
+      const found = await aider.discoverSessions({ cwd: sandbox });
+      expect(found).toHaveLength(1);
+      const aEvents = [];
+      for await (const ev of aider.parseFile(aiderPath)) {
+        aEvents.push(ev);
+      }
+      expect(aEvents).toHaveLength(1);
+      expect(aEvents[0]!.host).toBe('aider');
+    } finally {
+      rmSync(sandbox, { recursive: true, force: true });
+    }
   });
 
   it('discovers sessions across sandboxed host directories', async () => {

@@ -59,8 +59,9 @@ describe('Service, CLI, and MCP Server', () => {
     }
   });
 
-  it('runs CLI commands for single fixture, trigger, themes, and help', async () => {
+  it('runs CLI commands for single fixture, trigger, print, functions, themes, and help', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const printHome = mkdtempSync(join(tmpdir(), 'receipt-print-'));
     try {
       expect(await runCli(['--help'])).toBe(0);
       expect(await runCli(['--version'])).toBe(0);
@@ -85,8 +86,22 @@ describe('Service, CLI, and MCP Server', () => {
           '--no-color',
         ])
       ).toBe(0);
+      expect(
+        await runCli([
+          'print',
+          '--home',
+          printHome,
+          '--host',
+          'claude-code',
+          '--file',
+          resolve('fixtures', 'claude-code-session.jsonl'),
+          '--no-color',
+        ])
+      ).toBe(0);
+      expect(await runCli(['functions'])).toBe(0);
     } finally {
       logSpy.mockRestore();
+      rmSync(printHome, { recursive: true, force: true });
     }
   });
 

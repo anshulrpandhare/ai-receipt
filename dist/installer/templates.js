@@ -129,6 +129,8 @@ export function getSupportFilesForHost(host, homeDir, trigger, serverSpec) {
             ];
         }
         case 'claude-desktop':
+        case 'deepseek-harness':
+        case 'cursor':
         case 'opencode':
             return [];
     }

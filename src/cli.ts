@@ -41,6 +41,12 @@ function parseCliArgs(argv: string[]): ParsedArgs {
           key !== 'no-color' &&
           key !== 'no-commands' &&
           key !== 'all' &&
+          key !== 'print' &&
+          key !== 'pdf' &&
+          key !== 'html' &&
+          key !== 'png' &&
+          key !== 'svg' &&
+          key !== 'json' &&
           key !== 'help' &&
           key !== 'version'
         ) {
@@ -70,7 +76,8 @@ function printHelp(): void {
   console.log(`receipt — local-only AI usage receipt CLI & MCP server
 
 Usage:
-  receipt [options]                      Print receipt for latest detected session
+  receipt [options]                      Print receipt right inside CLI (add --pdf/--html/--print for printable file)
+  receipt print [options]                Print terminal bill AND save print-ready PDF + HTML bills
   receipt audit <window> [all] [options] Bill a time window (today|yesterday|week|month|all|last N days|YYYY-MM-DD..YYYY-MM-DD)
   receipt trigger "<text>" [options]     Evaluate a chat trigger (!receipt / @receipt / #receipt)
   receipt projects [--host <id> | --all] List tracked current and older projects
@@ -84,8 +91,10 @@ Usage:
 
 Options:
   -f, --format <fmt>   terminal | html | svg | png | pdf | json (default: terminal)
-  --host <id>          claude-code | gemini-cli | codex-cli | antigravity | opencode | generic | all
-  --file <path>        Explicit transcript file (JSON, JSONL, or Markdown)
+  --pdf / --html / --png / --svg / --json   Shorthand output format flags
+  --print              Save both print-ready PDF and HTML alongside the CLI receipt
+  --host <id>          claude-code | gemini-cli | codex-cli | antigravity | deepseek-harness | cline | continue | aider | opencode | generic | all
+  --file <path>        Explicit transcript file (JSON, JSONL, .jsonl.zstd, or Markdown)
   --session <id>       Specific session ID
   --project <name>     Override project display name
   --theme <id>         Theme pack ID (default: auto from host)
@@ -122,6 +131,51 @@ function validateFormat(raw: string | undefined): OutputFormat {
     return fmt;
   }
   throw new Error(`Unsupported output format "${raw}". Use: terminal, html, svg, png, pdf, json.`);
+}
+
+function resolveCliFormat(flags: Record<string, string | boolean>): OutputFormat {
+  const explicit = asString(flags['format']);
+  if (explicit) return validateFormat(explicit);
+  for (const fmt of ['pdf', 'html', 'png', 'svg', 'json'] as const) {
+    if (flags[fmt]) return fmt;
+  }
+  return 'terminal';
+}
+
+async function emitRenderedOutputs(
+  data:
+    | Awaited<ReturnType<typeof generateSessionReceipt>>
+    | Awaited<ReturnType<typeof generateAuditReport>>,
+  format: OutputFormat,
+  opts: {
+    noColor: boolean;
+    mode: 'auto' | 'light' | 'dark';
+    wantsPrintBundle: boolean;
+    homeDir?: string;
+    outPath?: string;
+  }
+): Promise<void> {
+  const res = await renderReceiptFormat(data, format, {
+    color: !opts.noColor,
+    mode: opts.mode,
+    ...(opts.homeDir ? { homeDir: opts.homeDir } : {}),
+    ...(opts.outPath ? { outPath: opts.outPath } : {}),
+  });
+  console.log(res.terminalText);
+  if (res.filePath) {
+    console.log(`\nSaved ${format.toUpperCase()}: ${res.filePath}`);
+  }
+  if (opts.wantsPrintBundle) {
+    const pdfRes = await renderReceiptFormat(data, 'pdf', {
+      ...(opts.homeDir ? { homeDir: opts.homeDir } : {}),
+    });
+    const htmlRes = await renderReceiptFormat(data, 'html', {
+      mode: opts.mode,
+      ...(opts.homeDir ? { homeDir: opts.homeDir } : {}),
+    });
+    console.log(`\nPrintable PDF:  ${pdfRes.filePath}`);
+    console.log(`Printable HTML: ${htmlRes.filePath}`);
+  }
 }
 
 export async function runCli(argv: string[]): Promise<number> {
@@ -291,7 +345,9 @@ export async function runCli(argv: string[]): Promise<number> {
     return 0;
   }
 
-  const format = validateFormat(asString(flags['format']));
+  const isPrintCmd = sub === 'print';
+  const wantsPrintBundle = isPrintCmd || Boolean(flags['print']);
+  const format = resolveCliFormat(flags);
   const modeArg = asString(flags['mode']);
   const mode: 'auto' | 'light' | 'dark' =
     modeArg === 'light' || modeArg === 'dark' ? modeArg : 'auto';
@@ -302,8 +358,11 @@ export async function runCli(argv: string[]): Promise<number> {
   const timezone = asString(flags['tz']);
   const outPath = asString(flags['out']);
 
-  if (sub === 'audit') {
-    const rawParts = positional.slice(1);
+  const effectiveSub = isPrintCmd && positional[1]?.toLowerCase() === 'audit' ? 'audit' : sub;
+  const auditArgsOffset = isPrintCmd && effectiveSub === 'audit' ? 2 : 1;
+
+  if (effectiveSub === 'audit') {
+    const rawParts = positional.slice(auditArgsOffset);
     const trailingAll =
       rawParts.length >= 2 && rawParts[rawParts.length - 1]?.toLowerCase() === 'all';
     if (trailingAll) rawParts.pop();
@@ -324,16 +383,13 @@ export async function runCli(argv: string[]): Promise<number> {
       ...(timezone ? { timezone } : {}),
       ...(homeDir ? { homeDir } : {}),
     });
-    const res = await renderReceiptFormat(data, format, {
-      color: !noColor,
+    await emitRenderedOutputs(data, format, {
+      noColor,
       mode,
+      wantsPrintBundle,
       ...(homeDir ? { homeDir } : {}),
       ...(outPath ? { outPath } : {}),
     });
-    console.log(res.terminalText);
-    if (res.filePath) {
-      console.log(`\nSaved ${format.toUpperCase()}: ${res.filePath}`);
-    }
     return 0;
   }
 
@@ -356,16 +412,13 @@ export async function runCli(argv: string[]): Promise<number> {
     ...(homeDir ? { homeDir } : {}),
   });
 
-  const res = await renderReceiptFormat(data, format, {
-    color: !noColor,
+  await emitRenderedOutputs(data, format, {
+    noColor,
     mode,
+    wantsPrintBundle,
     ...(homeDir ? { homeDir } : {}),
     ...(outPath ? { outPath } : {}),
   });
-  console.log(res.terminalText);
-  if (res.filePath) {
-    console.log(`\nSaved ${format.toUpperCase()}: ${res.filePath}`);
-  }
   return 0;
 }
 

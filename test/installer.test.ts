@@ -35,6 +35,15 @@ describe('Host Config Installer & Uninstaller', () => {
       join(home, '.gemini', 'config', 'mcp_config.json'),
       JSON.stringify({ mcpServers: {} })
     );
+    // Existing DeepSeek Harness cordis.patch.yml
+    mkdirSync(join(home, '.dsh', 'profiles', 'desktop'), { recursive: true });
+    writeFileSync(
+      join(home, '.dsh', 'profiles', 'desktop', 'cordis.patch.yml'),
+      '- id: ui-chat\n  name: "@deepseek-ai/dsh-client-ui-chat"\n'
+    );
+    // Existing Cursor mcp.json
+    mkdirSync(join(home, '.cursor'), { recursive: true });
+    writeFileSync(join(home, '.cursor', 'mcp.json'), JSON.stringify({ mcpServers: {} }));
     return home;
   }
 
@@ -103,6 +112,15 @@ describe('Host Config Installer & Uninstaller', () => {
       );
       expect(readdirSync(home).some((f) => f.startsWith('.claude.json.receipt-bak-'))).toBe(true);
 
+      // Verify DeepSeek Harness & Cursor
+      expect(
+        readFileSync(join(home, '.dsh', 'profiles', 'desktop', 'cordis.patch.yml'), 'utf8')
+      ).toContain('id: mcp-receipt');
+      const cursor = JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')) as {
+        mcpServers: Record<string, unknown>;
+      };
+      expect(cursor.mcpServers['receipt']).toBeDefined();
+
       // Now uninstall cleanly
       const uninstallRes = await executeInstallPlan('uninstall', {
         homeDir: home,
@@ -120,6 +138,9 @@ describe('Host Config Installer & Uninstaller', () => {
       expect(readFileSync(join(home, '.codex', 'config.toml'), 'utf8')).not.toContain(
         'mcp_servers.receipt'
       );
+      expect(
+        readFileSync(join(home, '.dsh', 'profiles', 'desktop', 'cordis.patch.yml'), 'utf8')
+      ).not.toContain('mcp-receipt');
     } finally {
       rmSync(home, { recursive: true, force: true });
     }

@@ -1,0 +1,32 @@
+{
+  "id": "continue",
+  "name": "Continue Skin",
+  "wordmark": "CONTINUE // RECEIPT",
+  "tagline": "LOCAL IDE SESSION REGISTER",
+  "fontFamily": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+  "light": {
+    "backdrop": "#eceae4",
+    "paper": "#fcfbf8",
+    "ink": "#1c1917",
+    "muted": "#57534e",
+    "accent": "#b45309",
+    "divider": "#d6d3cd",
+    "badgeBg": "#fef3c7",
+    "warningBg": "#fef3c7",
+    "warningInk": "#78350f",
+    "shadow": "rgba(28, 25, 23, 0.14)"
+  },
+  "dark": {
+    "backdrop": "#100f0d",
+    "paper": "#1a1815",
+    "ink": "#fafaf9",
+    "muted": "#bdb6ad",
+    "accent": "#f59e0b",
+    "divider": "#3f3a34",
+    "badgeBg": "#2d2518",
+    "warningBg": "#3b2608",
+    "warningInk": "#fde68a",
+    "shadow": "rgba(0, 0, 0, 0.65)"
+  },
+  "ansiAccent": "\u001b[1;33m"
+}

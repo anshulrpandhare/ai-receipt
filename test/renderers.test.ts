@@ -185,9 +185,13 @@ describe('Receipt Renderers & Golden Snapshots', () => {
     const themes = listAvailableThemes();
     expect(themes).toEqual(
       expect.arrayContaining([
+        'aider',
         'antigravity',
         'claude-code',
+        'cline',
         'codex-cli',
+        'continue',
+        'deepseek-harness',
         'default',
         'gemini-cli',
         'opencode',

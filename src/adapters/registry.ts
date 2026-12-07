@@ -1,7 +1,11 @@
 import type { HostId, UsageEvent } from '../core/types.js';
+import { AiderAdapter } from './aider.js';
 import { AntigravityAdapter } from './antigravity.js';
 import { ClaudeCodeAdapter } from './claude-code.js';
+import { ClineAdapter } from './cline.js';
 import { CodexCliAdapter } from './codex-cli.js';
+import { ContinueAdapter } from './continue.js';
+import { DeepSeekHarnessAdapter } from './deepseek-harness.js';
 import { GeminiCliAdapter } from './gemini-cli.js';
 import { GenericAdapter } from './generic.js';
 import type { AdapterContext, SessionDescriptor, TranscriptAdapter } from './interface.js';
@@ -12,7 +16,11 @@ export const ALL_ADAPTERS: readonly TranscriptAdapter[] = [
   new GeminiCliAdapter(),
   new CodexCliAdapter(),
   new AntigravityAdapter(),
+  new DeepSeekHarnessAdapter(),
   new OpenCodeAdapter(),
+  new ClineAdapter(),
+  new ContinueAdapter(),
+  new AiderAdapter(),
   new GenericAdapter(),
 ];
 

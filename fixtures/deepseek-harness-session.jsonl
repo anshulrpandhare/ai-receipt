@@ -1,0 +1,4 @@
+{"type":"session","seq":1,"data":{}}
+{"type":"request/header","seq":2,"time":1796059857386,"data":{"header":{"config":{"provider":"deepseek","model":"deepseek-v4-pro"}}}}
+{"type":"assistant/message","seq":3,"time":1796059868390,"data":{"message":{"id":"dsh-msg-1","role":"assistant","source":{"model":"deepseek-v4-pro"}},"usage":{"inputTokens":12000,"outputTokens":450,"cacheReadTokens":4000}}}
+{"type":"assistant/message","seq":4,"time":1796059889000,"data":{"message":{"id":"dsh-msg-2","role":"assistant","source":{"model":"nvidia/nemotron-3-ultra-550b-a55b"}},"usage":{"inputTokens":5400,"outputTokens":210}}}

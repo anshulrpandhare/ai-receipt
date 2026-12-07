@@ -1,0 +1,32 @@
+{
+  "id": "deepseek-harness",
+  "name": "DeepSeek Harness Skin",
+  "wordmark": "DEEPSEEK HARNESS // RECEIPT",
+  "tagline": "LOCAL AGENT PROFILE REGISTER",
+  "fontFamily": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+  "light": {
+    "backdrop": "#e3e7f3",
+    "paper": "#f9faff",
+    "ink": "#0f172a",
+    "muted": "#475569",
+    "accent": "#3730a3",
+    "divider": "#c7d2fe",
+    "badgeBg": "#eef2ff",
+    "warningBg": "#fef3c7",
+    "warningInk": "#78350f",
+    "shadow": "rgba(15, 23, 42, 0.14)"
+  },
+  "dark": {
+    "backdrop": "#090c16",
+    "paper": "#111626",
+    "ink": "#eef2ff",
+    "muted": "#a5b4fc",
+    "accent": "#818cf8",
+    "divider": "#2c3658",
+    "badgeBg": "#1e2642",
+    "warningBg": "#3b2608",
+    "warningInk": "#fde68a",
+    "shadow": "rgba(0, 0, 0, 0.65)"
+  },
+  "ansiAccent": "\u001b[1;34m"
+}

@@ -2,7 +2,6 @@ node_modules/
 coverage/
 demo-output/
 .receipt/
-CONTEXT.md
 *.log
 .DS_Store
 Thumbs.db

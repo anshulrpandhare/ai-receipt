@@ -1,0 +1,32 @@
+{
+  "id": "aider",
+  "name": "Aider Skin",
+  "wordmark": "AIDER // RECEIPT",
+  "tagline": "LOCAL GIT PAIR SESSION REGISTER",
+  "fontFamily": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+  "light": {
+    "backdrop": "#e5ebe3",
+    "paper": "#fafcf9",
+    "ink": "#142014",
+    "muted": "#495c49",
+    "accent": "#15803d",
+    "divider": "#bed0be",
+    "badgeBg": "#dcfce7",
+    "warningBg": "#fef3c7",
+    "warningInk": "#78350f",
+    "shadow": "rgba(20, 32, 20, 0.14)"
+  },
+  "dark": {
+    "backdrop": "#0a100a",
+    "paper": "#121b12",
+    "ink": "#f0fdf4",
+    "muted": "#a3c0a5",
+    "accent": "#4ade80",
+    "divider": "#273f29",
+    "badgeBg": "#162d18",
+    "warningBg": "#3b2608",
+    "warningInk": "#fde68a",
+    "shadow": "rgba(0, 0, 0, 0.65)"
+  },
+  "ansiAccent": "\u001b[1;32m"
+}

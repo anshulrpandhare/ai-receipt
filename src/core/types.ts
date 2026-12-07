@@ -1,5 +1,14 @@
 export type HostId =
-  'claude-code' | 'gemini-cli' | 'codex-cli' | 'antigravity' | 'opencode' | 'generic';
+  | 'claude-code'
+  | 'gemini-cli'
+  | 'codex-cli'
+  | 'antigravity'
+  | 'deepseek-harness'
+  | 'opencode'
+  | 'cline'
+  | 'continue'
+  | 'aider'
+  | 'generic';
 
 export type EventAccuracy = 'EXACT' | 'ESTIMATED';
 export type AccuracyMode = 'EXACT' | 'ESTIMATED' | 'MIXED';

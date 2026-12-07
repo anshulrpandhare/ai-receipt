@@ -1,4 +1,4 @@
-export type InstallableHostId = 'claude-code' | 'claude-desktop' | 'gemini-cli' | 'codex-cli' | 'antigravity' | 'opencode';
+export type InstallableHostId = 'claude-code' | 'claude-desktop' | 'gemini-cli' | 'codex-cli' | 'antigravity' | 'deepseek-harness' | 'cursor' | 'opencode';
 export interface McpServerCommandSpec {
     command: string;
     args: string[];
@@ -9,7 +9,7 @@ export interface HostDetectionResult {
     displayName: string;
     detected: boolean;
     configPath: string;
-    format: 'json' | 'toml';
+    format: 'json' | 'toml' | 'yaml';
     notes: string;
 }
 export declare function detectInstallableHosts(homeDir?: string): HostDetectionResult[];

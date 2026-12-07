@@ -90,7 +90,7 @@ body(
 
 section('Option 1 (Easiest): Let Your AI Assistant Install It');
 body(
-  'You do not need to open a terminal or edit files yourself. Open Antigravity, Claude Code, Codex, Gemini CLI, or DeepSeek Harness and send this message:'
+  'You do not need to open a terminal or edit files yourself. Open Antigravity, Claude Code, Codex, Gemini CLI, Cursor, or DeepSeek Harness and send this message:'
 );
 
 codeBox([
@@ -142,21 +142,31 @@ codeBox([
   '        args: ["-y", "github:anshulrpandhare/ai-receipt", "mcp"]',
 ]);
 
-section('Option 3: Optional CLI Setup (Codex CLI & Gemini CLI)');
+section('Option 3: Terminal CLI — Print Bills Straight from Any CLI');
 codeBox([
+  '# Quick terminal receipt + printable PDF/HTML bill in one command:',
+  'npx -y github:anshulrpandhare/ai-receipt print',
+  '',
+  '# Install MCP + triggers across detected hosts (Claude, Gemini, Codex, Cursor, DSH, OpenCode):',
+  'npx -y github:anshulrpandhare/ai-receipt install',
+  '',
   '# Codex CLI:',
   'codex mcp add receipt -- npx -y github:anshulrpandhare/ai-receipt mcp',
-  '',
-  '# Gemini CLI:',
-  'npx -y github:anshulrpandhare/ai-receipt install --host gemini-cli',
 ]);
 
 // PAGE 3
 doc.addPage();
 heading(
-  'Supported vs. Unsupported Apps & Privacy',
-  'Honest limits so you know what works and how your data stays private.'
+  'Supported Platforms, Privacy & Limits',
+  '10 built-in platforms + honest limits so you know how your data stays private.'
 );
+
+section('Supported Apps, Extensions & CLIs');
+bullet(
+  'Desktop & CLI Agents',
+  'Antigravity, Claude Code, Codex CLI, Gemini CLI, DeepSeek Harness (.jsonl.zstd), OpenCode, Aider'
+);
+bullet('IDE Extensions', 'Cursor (MCP), Cline & Roo Code (VS Code/Cursor), Continue (VS Code/JetBrains)');
 
 section('Apps That Cannot Load Local Plugins (Unsupported Hosts)');
 body(

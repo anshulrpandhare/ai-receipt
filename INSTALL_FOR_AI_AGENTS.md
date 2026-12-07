@@ -18,6 +18,7 @@ Check which of these configuration files or folders exist on the user's machine:
 | **Gemini CLI**       | `~/.gemini/settings.json`                                                                                                                                                                    | JSON   | `mcpServers.receipt`                        |
 | **Codex CLI**        | `~/.codex/config.toml`                                                                                                                                                                       | TOML   | `[mcp_servers.receipt]`                     |
 | **DeepSeek Harness** | `~/.dsh/profiles/<profile>/cordis.patch.yml`                                                                                                                                                 | YAML   | `- insert:` (`@deepseek-ai/dsh-mcp-client`) |
+| **Cursor**           | `~/.cursor/mcp.json`                                                                                                                                                                         | JSON   | `mcpServers.receipt`                        |
 | **OpenCode**         | `~/.config/opencode/opencode.json`                                                                                                                                                           | JSON   | `mcp.receipt`                               |
 
 ---

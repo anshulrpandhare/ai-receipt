@@ -58,3 +58,8 @@ All autonomous engineering decisions made while building **Receipt** (`ai-receip
 
 - **Decision**: Default `!receipt audit <window>` to the calling host app (`host`) unless the user explicitly asks for `all` (`!receipt audit week all`). Add `audit all` (lifetime window), `projects` discovery (including Codex `archived_sessions`), `functions` command reference, and expand `pricing/prices.json` with verified Anthropic, OpenAI/Codex, Gemini, and DeepSeek models as API-equivalent retail worth.
 - **Rationale**: Users running Receipt inside multiple AI apps expect per-app bills by default, want to see the dollar worth of tokens even on free/flat-rate plans, and need to inspect older/archived projects.
+
+## ADR-012: Universal Platform Adapters (`deepseek-harness`, `cline`, `continue`, `aider`) & CLI `print` Bundle
+
+- **Decision**: Add native adapters for DeepSeek Harness (`~/.dsh/sessions/**/session*.jsonl.zstd` using pure-JS `fzstd` for Node 20+ compatibility), Cline / Roo Code (`ui_messages.json`), Continue (`~/.continue/sessions/*.json`), and Aider (`.aider.chat.history.md`), add `deepseek-harness` & `cursor` to the installer, and add `receipt print` / `--pdf` / `--html` CLI shortcuts.
+- **Rationale**: Makes Receipt work out-of-the-box across 10+ AI editors, harnesses, and CLIs while providing both in-CLI terminal bills and one-command printable PDF/HTML outputs.
