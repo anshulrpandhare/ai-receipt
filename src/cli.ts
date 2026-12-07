@@ -6,7 +6,13 @@ import type { HostId, TriggerPrefix } from './core/types.js';
 import { detectInstallableHosts, type InstallableHostId } from './installer/hosts.js';
 import { executeInstallPlan, formatHostDetectionTable } from './installer/installer.js';
 import { startMcpStdioServer } from './mcp/server.js';
-import { generateAuditReport, generateSessionReceipt, renderReceiptFormat } from './service.js';
+import {
+  generateAuditReport,
+  generateSessionReceipt,
+  getFunctionsGuideText,
+  listTrackedProjects,
+  renderReceiptFormat,
+} from './service.js';
 import { parseTriggerInput, type OutputFormat } from './triggers/parser.js';
 
 interface ParsedArgs {
@@ -34,6 +40,7 @@ function parseCliArgs(argv: string[]): ParsedArgs {
           key !== 'yes' &&
           key !== 'no-color' &&
           key !== 'no-commands' &&
+          key !== 'all' &&
           key !== 'help' &&
           key !== 'version'
         ) {
@@ -64,13 +71,15 @@ function printHelp(): void {
 
 Usage:
   receipt [options]                      Print receipt for latest detected session
-  receipt audit <window> [options]       Bill a time window (today|yesterday|week|month|last N days|YYYY-MM-DD..YYYY-MM-DD)
+  receipt audit <window> [all] [options] Bill a time window (today|yesterday|week|month|all|last N days|YYYY-MM-DD..YYYY-MM-DD)
   receipt trigger "<text>" [options]     Evaluate a chat trigger (!receipt / @receipt / #receipt)
+  receipt projects [--host <id> | --all] List tracked current and older projects
   receipt sessions [--host <id>]         List discovered local sessions
+  receipt functions                      Show all available triggers and commands
   receipt themes                         List available receipt theme packs
   receipt install [options]              Register MCP server + commands in detected AI hosts
   receipt uninstall [options]            Remove MCP server + commands from AI hosts
-  receipt mcp                            Start stdio MCP server (exposes tools: receipt, audit)
+  receipt mcp                            Start stdio MCP server (exposes: receipt, audit, projects, functions)
   receipt config init                    Write default ~/.receipt/config.json if absent
 
 Options:
@@ -133,6 +142,31 @@ export async function runCli(argv: string[]): Promise<number> {
 
   if (sub === 'mcp') {
     await startMcpStdioServer();
+    return 0;
+  }
+
+  if (sub === 'functions' || sub === 'funcions' || sub === 'commands') {
+    console.log(getFunctionsGuideText());
+    return 0;
+  }
+
+  if (sub === 'projects') {
+    const hostArg = flags['all']
+      ? 'all'
+      : ((asString(flags['host']) as HostId | 'all' | undefined) ?? 'all');
+    const projects = await listTrackedProjects({
+      host: hostArg,
+      ...(homeDir ? { homeDir } : {}),
+    });
+    if (projects.length === 0) {
+      console.log('No local AI projects found.');
+      return 0;
+    }
+    for (const p of projects) {
+      console.log(
+        `${p.latestModifiedAt.slice(0, 10)}  ${p.host.padEnd(12)}  ${String(p.sessionsCount).padStart(3)}s  ${p.projectName}  (${p.latestSessionId})`
+      );
+    }
     return 0;
   }
 
@@ -201,11 +235,34 @@ export async function runCli(argv: string[]): Promise<number> {
       console.error(`Unrecognized trigger "${rawTrigger}". Configured default: ${cfg.trigger}`);
       return 1;
     }
+    if (parsed.mode === 'functions') {
+      console.log(getFunctionsGuideText());
+      return 0;
+    }
+    if (parsed.mode === 'projects') {
+      const hostArg = parsed.allHosts
+        ? 'all'
+        : ((asString(flags['host']) as HostId | 'all' | undefined) ?? 'all');
+      const projects = await listTrackedProjects({
+        host: hostArg,
+        ...(homeDir ? { homeDir } : {}),
+      });
+      for (const p of projects) {
+        console.log(
+          `${p.latestModifiedAt.slice(0, 10)}  ${p.host.padEnd(12)}  ${String(p.sessionsCount).padStart(3)}s  ${p.projectName}`
+        );
+      }
+      return 0;
+    }
     const format = validateFormat(asString(flags['format']) ?? parsed.format ?? 'terminal');
     if (parsed.mode === 'audit') {
+      const targetHost = parsed.allHosts
+        ? 'all'
+        : ((asString(flags['host']) as HostId | 'all' | undefined) ?? 'all');
       const data = await generateAuditReport({
         windowExpr: parsed.windowExpr ?? 'today',
-        ...(asString(flags['host']) ? { host: asString(flags['host']) as HostId | 'all' } : {}),
+        host: targetHost,
+        ...(asString(flags['project']) ? { projectFilter: asString(flags['project'])! } : {}),
         ...(homeDir ? { homeDir } : {}),
       });
       const res = await renderReceiptFormat(data, format, {
@@ -221,6 +278,7 @@ export async function runCli(argv: string[]): Promise<number> {
     const data = await generateSessionReceipt({
       ...(asString(flags['host']) ? { host: asString(flags['host']) as HostId } : {}),
       ...(asString(flags['file']) ? { filePath: asString(flags['file'])! } : {}),
+      ...(parsed.projectName ? { projectName: parsed.projectName } : {}),
       ...(homeDir ? { homeDir } : {}),
     });
     const res = await renderReceiptFormat(data, format, {
@@ -245,11 +303,20 @@ export async function runCli(argv: string[]): Promise<number> {
   const outPath = asString(flags['out']);
 
   if (sub === 'audit') {
-    const windowExpr = positional.slice(1).join(' ').trim() || 'today';
-    const host = (asString(flags['host']) as HostId | 'all' | undefined) ?? 'all';
+    const rawParts = positional.slice(1);
+    const trailingAll =
+      rawParts.length >= 2 && rawParts[rawParts.length - 1]?.toLowerCase() === 'all';
+    if (trailingAll) rawParts.pop();
+    const windowExpr = rawParts.join(' ').trim() || 'today';
+    const host =
+      trailingAll || flags['all']
+        ? 'all'
+        : ((asString(flags['host']) as HostId | 'all' | undefined) ?? 'all');
+    const projectFilter = asString(flags['project']);
     const data = await generateAuditReport({
       windowExpr,
       host,
+      ...(projectFilter ? { projectFilter } : {}),
       ...(theme ? { theme } : {}),
       ...(currencyCode ? { currencyCode } : {}),
       ...(currencySymbol ? { currencySymbol } : {}),

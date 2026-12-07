@@ -7,6 +7,8 @@ import { createReceiptMcpServer } from '../src/mcp/server.js';
 import {
   generateAuditReport,
   generateSessionReceipt,
+  getFunctionsGuideText,
+  listTrackedProjects,
   renderReceiptFormat,
 } from '../src/service.js';
 
@@ -36,6 +38,19 @@ describe('Service, CLI, and MCP Server', () => {
 
       const audit = await generateAuditReport({ windowExpr: 'today', homeDir: home });
       expect(audit.totals.totalTokens).toBe(1800);
+
+      const projects = await listTrackedProjects({ host: 'claude-code', homeDir: home });
+      expect(projects).toHaveLength(1);
+      expect(projects[0]!.projectName).toBe('my-proj');
+
+      const byProject = await generateSessionReceipt({
+        host: 'claude-code',
+        projectName: 'my-proj',
+        homeDir: home,
+      });
+      expect(byProject.sessionId).toBe('sess-abc');
+
+      expect(getFunctionsGuideText()).toContain('!receipt audit week all');
 
       const rendered = await renderReceiptFormat(receipt, 'html', { homeDir: home });
       expect(rendered.filePath).toBeDefined();

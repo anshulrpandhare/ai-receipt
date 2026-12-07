@@ -53,3 +53,8 @@ All autonomous engineering decisions made while building **Receipt** (`ai-receip
 
 - **Decision**: Track compiled `dist/` alongside `src/` and ship a standalone plain-English `docs/INSTALL_GUIDE.pdf`.
 - **Rationale**: When an AI host spawns `npx -y github:<owner>/<repo> mcp`, npm installs only runtime `dependencies` (not `devDependencies` such as `typescript`). Shipping prebuilt `dist/` lets hosts auto-start the stdio MCP server straight from the GitHub URL with zero manual terminal build steps.
+
+## ADR-011: App-Scoped Audits by Default, Lifetime `all` Window, and Standard Model Library
+
+- **Decision**: Default `!receipt audit <window>` to the calling host app (`host`) unless the user explicitly asks for `all` (`!receipt audit week all`). Add `audit all` (lifetime window), `projects` discovery (including Codex `archived_sessions`), `functions` command reference, and expand `pricing/prices.json` with verified Anthropic, OpenAI/Codex, Gemini, and DeepSeek models as API-equivalent retail worth.
+- **Rationale**: Users running Receipt inside multiple AI apps expect per-app bills by default, want to see the dollar worth of tokens even on free/flat-rate plans, and need to inspect older/archived projects.

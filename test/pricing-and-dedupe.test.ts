@@ -4,7 +4,7 @@ import { PricingEngine } from '../src/core/pricing.js';
 import type { UsageEvent } from '../src/core/types.js';
 
 describe('PricingEngine and deduplication', () => {
-  it('resolves exact model IDs, aliases, and dated snapshot suffixes', () => {
+  it('resolves exact model IDs, aliases, dated snapshots, and effort suffixes', () => {
     const engine = new PricingEngine();
     expect(engine.resolveModel('claude-sonnet-4').status).toBe('KNOWN');
     expect(engine.resolveModel('claude-sonnet-4-20250514').canonicalModelId).toBe(
@@ -12,6 +12,9 @@ describe('PricingEngine and deduplication', () => {
     );
     expect(engine.resolveModel('gpt-4o-2024-11-20').canonicalModelId).toBe('gpt-4o');
     expect(engine.resolveModel('gemini-2.5-pro').status).toBe('KNOWN');
+    expect(engine.resolveModel('gpt-5.3-codex-high').canonicalModelId).toBe('gpt-5.3-codex');
+    expect(engine.resolveModel('gemini-3-flash-preview').canonicalModelId).toBe('gemini-3-flash');
+    expect(engine.resolveModel('deepseek-flash').status).toBe('KNOWN');
   });
 
   it('returns UNKNOWN for unverified/unlisted models without guessing', () => {

@@ -3,15 +3,22 @@ export type OutputFormat = 'terminal' | 'html' | 'svg' | 'png' | 'pdf' | 'json';
 export interface ParsedTriggerCommand {
     matched: boolean;
     prefix?: TriggerPrefix;
-    mode: 'receipt' | 'audit';
+    mode: 'receipt' | 'audit' | 'projects' | 'functions';
     windowExpr?: string;
+    projectName?: string;
+    allHosts?: boolean;
     format?: OutputFormat;
 }
 /**
  * Parses trigger strings such as:
  * - `!receipt`
+ * - `!receipt functions` / `!receipt help`
+ * - `!receipt projects` / `!receipt projects all`
+ * - `!receipt project my-old-app`
  * - `@receipt html`
- * - `#receipt audit week`
+ * - `#receipt audit week` (current app only)
+ * - `!receipt audit week all` (across all installed apps)
+ * - `!receipt audit all` (all-time usage for current app)
  * - `!receipt audit last 7 days --format png`
  * - `!receipt audit 2026-12-01..2026-12-07`
  */

@@ -13,6 +13,14 @@ import {
 } from './interface.js';
 
 function decodeClaudeProjectName(encodedDir: string): string {
+  // Strip common path prefixes such as `C--Users-<name>-Desktop-` or `-work-` / `-tmp-`
+  const markerMatch =
+    /^(?:.*?-)?(?:Desktop|Documents|Projects|Repos|Workspace|work|src|code|tmp)-(.+)$/i.exec(
+      encodedDir
+    );
+  if (markerMatch && markerMatch[1]) {
+    return markerMatch[1];
+  }
   const parts = encodedDir.split('-').filter(Boolean);
   return parts.length > 0 ? parts[parts.length - 1]! : encodedDir;
 }
@@ -29,7 +37,7 @@ export class ClaudeCodeAdapter implements TranscriptAdapter {
   public async discoverSessions(ctx?: AdapterContext): Promise<SessionDescriptor[]> {
     const sessions: SessionDescriptor[] = [];
     for (const root of this.getSearchRoots(ctx)) {
-      const files = await walkFiles(root, (_full, name) => name.endsWith('.jsonl'), 4);
+      const files = await walkFiles(root, (_full, name) => name.endsWith('.jsonl'), 6);
       for (const f of files) {
         const parentName = basename(dirname(f.path));
         const fileStem = basename(f.path, '.jsonl');

@@ -27,7 +27,7 @@ export async function* streamLines(filePath) {
         stream.destroy();
     }
 }
-export async function walkFiles(rootDir, predicate, maxDepth = 5) {
+export async function walkFiles(rootDir, predicate, maxDepth = 6) {
     const results = [];
     if (!existsSync(rootDir))
         return results;

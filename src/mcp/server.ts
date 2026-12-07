@@ -2,7 +2,14 @@ import { pathToFileURL } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { generateAuditReport, generateSessionReceipt, renderReceiptFormat } from '../service.js';
+import type { HostId } from '../core/types.js';
+import {
+  generateAuditReport,
+  generateSessionReceipt,
+  getFunctionsGuideText,
+  listTrackedProjects,
+  renderReceiptFormat,
+} from '../service.js';
 import type { OutputFormat } from '../triggers/parser.js';
 
 const HOST_ENUM = z.enum([
@@ -28,6 +35,14 @@ function formatChatReceiptReply(
   return `${terminalText}\n\n[Open ${format.toUpperCase()} Receipt](${fileUri})\nFile path: ${filePath}`;
 }
 
+function detectImplicitHost(): HostId | undefined {
+  if (process.env['CODEX_HOME'] || process.env['CODEX_CI']) return 'codex-cli';
+  if (process.env['CLAUDECODE'] || process.env['CLAUDE_CODE_ENTRYPOINT']) return 'claude-code';
+  if (process.env['GEMINI_CLI']) return 'gemini-cli';
+  if (process.env['ANTIGRAVITY_AGENT'] || process.env['AGY_SESSION_ID']) return 'antigravity';
+  return undefined;
+}
+
 export function createReceiptMcpServer(): McpServer {
   const server = new McpServer({
     name: 'ai-receipt',
@@ -38,12 +53,20 @@ export function createReceiptMcpServer(): McpServer {
     'receipt',
     {
       description:
-        'Generate a local-only AI usage receipt for the current or specified session/transcript file. Triggered by !receipt, @receipt, or #receipt. Never sends data over the network and never prints message contents.',
+        'Generate a local-only AI usage receipt for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends data over the network and never prints message contents.',
       inputSchema: {
-        host: HOST_ENUM.optional().describe('Target host adapter (auto-detected if omitted).'),
+        host: HOST_ENUM.optional().describe(
+          'Caller host app (always pass your own host: antigravity, claude-code, codex-cli, gemini-cli, or opencode).'
+        ),
+        sessionId: z
+          .string()
+          .optional()
+          .describe('Current conversation/session ID so only this chat is billed.'),
+        project: z
+          .string()
+          .optional()
+          .describe('Bill the latest session of a specific or old project by name.'),
         filePath: z.string().optional().describe('Explicit path to a transcript or export file.'),
-        sessionId: z.string().optional().describe('Specific session ID to bill.'),
-        projectName: z.string().optional().describe('Optional project display name override.'),
         format: FORMAT_ENUM.optional()
           .default('html')
           .describe('Rendered artifact format saved alongside the compact text receipt.'),
@@ -51,11 +74,12 @@ export function createReceiptMcpServer(): McpServer {
       },
     },
     async (args) => {
+      const resolvedHost = args.host ?? detectImplicitHost();
       const data = await generateSessionReceipt({
-        ...(args.host ? { host: args.host } : {}),
+        ...(resolvedHost ? { host: resolvedHost } : {}),
         ...(args.filePath ? { filePath: args.filePath } : {}),
         ...(args.sessionId ? { sessionId: args.sessionId } : {}),
-        ...(args.projectName ? { projectName: args.projectName } : {}),
+        ...(args.project ? { projectName: args.project } : {}),
         ...(args.theme ? { theme: args.theme } : {}),
       });
 
@@ -77,19 +101,27 @@ export function createReceiptMcpServer(): McpServer {
     'audit',
     {
       description:
-        'Bill AI usage across a local time window ("today", "yesterday", "week", "month", "last N days", or "YYYY-MM-DD..YYYY-MM-DD"). Triggered by !receipt audit <window>.',
+        'Bill AI usage across a time window ("today", "yesterday", "week", "month", "all", "last N days", or "YYYY-MM-DD..YYYY-MM-DD"). Scoped to ONLY the calling host by default; set allHosts=true (or host="all") ONLY when the user explicitly asks for "all" (e.g. "!receipt audit week all").',
       inputSchema: {
         window: z
           .string()
           .default('week')
           .describe(
-            'Time window: today, yesterday, week, month, "last N days", or YYYY-MM-DD..YYYY-MM-DD'
+            'Time window: today, yesterday, week, month, all (lifetime incl. old projects), "last N days", or YYYY-MM-DD..YYYY-MM-DD'
           ),
         host: z
           .union([HOST_ENUM, z.literal('all')])
           .optional()
-          .default('all')
-          .describe('Filter by host or aggregate across all detected hosts.'),
+          .describe('Caller host app (always pass your own host unless the user asked for "all").'),
+        allHosts: z
+          .boolean()
+          .optional()
+          .default(false)
+          .describe('Set true ONLY when the user asks to aggregate across all installed AI apps.'),
+        project: z
+          .string()
+          .optional()
+          .describe('Optional project name filter (works for old projects too).'),
         format: FORMAT_ENUM.optional()
           .default('html')
           .describe('Rendered artifact format saved alongside the compact text receipt.'),
@@ -98,9 +130,15 @@ export function createReceiptMcpServer(): McpServer {
       },
     },
     async (args) => {
+      const implicitHost = detectImplicitHost();
+      const targetHost: HostId | 'all' = args.allHosts
+        ? 'all'
+        : (args.host ?? implicitHost ?? 'all');
+
       const data = await generateAuditReport({
         windowExpr: args.window,
-        host: args.host ?? 'all',
+        host: targetHost,
+        ...(args.project ? { projectFilter: args.project } : {}),
         ...(args.theme ? { theme: args.theme } : {}),
         ...(args.timezone ? { timezone: args.timezone } : {}),
       });
@@ -117,6 +155,70 @@ export function createReceiptMcpServer(): McpServer {
         ],
       };
     }
+  );
+
+  server.registerTool(
+    'projects',
+    {
+      description:
+        'List all current and older/archived AI projects and sessions stored locally so the user can inspect or bill any old project.',
+      inputSchema: {
+        host: z
+          .union([HOST_ENUM, z.literal('all')])
+          .optional()
+          .describe('Filter to a specific host app (pass your own host by default).'),
+        allHosts: z
+          .boolean()
+          .optional()
+          .default(false)
+          .describe('Set true to list projects across all installed AI apps.'),
+      },
+    },
+    async (args) => {
+      const targetHost: HostId | 'all' = args.allHosts
+        ? 'all'
+        : (args.host ?? detectImplicitHost() ?? 'all');
+      const items = await listTrackedProjects({ host: targetHost });
+
+      if (items.length === 0) {
+        return {
+          content: [
+            {
+              type: 'text' as const,
+              text: `No local AI sessions found for host "${targetHost}".`,
+            },
+          ],
+        };
+      }
+
+      const lines = [
+        `TRACKED PROJECTS (${targetHost === 'all' ? 'ALL HOSTS' : targetHost}) — ${items.length} project(s):`,
+        ...items
+          .slice(0, 40)
+          .map(
+            (p) =>
+              `- ${p.projectName} [${p.host}] · ${p.sessionsCount} session(s) · last ${p.latestModifiedAt.slice(0, 10)} · id: ${p.latestSessionId}`
+          ),
+        '',
+        'Tip: Ask `!receipt project <name>` or `!receipt audit all` to bill any old project.',
+      ];
+
+      return {
+        content: [{ type: 'text' as const, text: lines.join('\n') }],
+      };
+    }
+  );
+
+  server.registerTool(
+    'functions',
+    {
+      description:
+        'List all available !receipt functions, audit windows, project commands, and output formats when the user asks "!receipt functions" or "!receipt help".',
+      inputSchema: {},
+    },
+    () => ({
+      content: [{ type: 'text' as const, text: getFunctionsGuideText() }],
+    })
   );
 
   return server;

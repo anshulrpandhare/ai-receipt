@@ -7,12 +7,12 @@ export class CodexCliAdapter {
     getSearchRoots(ctx) {
         const codexHome = ctx?.env?.['CODEX_HOME'] ?? process.env['CODEX_HOME'];
         const base = codexHome && codexHome.trim() ? codexHome : join(resolveHome(ctx), '.codex');
-        return [join(base, 'sessions')];
+        return [join(base, 'sessions'), join(base, 'archived_sessions')];
     }
     async discoverSessions(ctx) {
         const sessions = [];
         for (const root of this.getSearchRoots(ctx)) {
-            const files = await walkFiles(root, (_full, name) => name.startsWith('rollout-') && name.endsWith('.jsonl'), 5);
+            const files = await walkFiles(root, (_full, name) => name.startsWith('rollout-') && name.endsWith('.jsonl'), 6);
             for (const f of files) {
                 sessions.push({
                     host: this.id,

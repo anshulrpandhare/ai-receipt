@@ -82,15 +82,22 @@ export class PricingEngine {
       return { status: 'KNOWN', canonicalModelId: directId, entry: this.table.models[directId] };
     }
 
-    // Match explicit date-suffixed snapshots like `claude-sonnet-4-20250514` or `gpt-4o-2024-11-20`
-    // only when stripping the trailing YYYYMMDD or YYYY-MM-DD yields an exact known model ID.
+    // Match explicit date-suffixed or runtime-effort snapshots (e.g. `-20250514`, `-high`, `-preview`, `-latest`)
+    // only when stripping the trailing tag yields an exact known model ID.
+    const candidates = new Set<string>();
     const dateStripped = lower.replace(/(?:-\d{8}|-\d{4}-\d{2}-\d{2})$/, '');
-    if (dateStripped !== lower) {
-      const strippedOverride = this.overrides[dateStripped];
+    if (dateStripped !== lower) candidates.add(dateStripped);
+    const tierStripped = lower.replace(/-(?:high|medium|low|minimal|preview|latest)$/, '');
+    if (tierStripped !== lower) candidates.add(tierStripped);
+    const bothStripped = tierStripped.replace(/(?:-\d{8}|-\d{4}-\d{2}-\d{2})$/, '');
+    if (bothStripped !== lower) candidates.add(bothStripped);
+
+    for (const candidate of candidates) {
+      const strippedOverride = this.overrides[candidate];
       if (strippedOverride) {
-        return { status: 'KNOWN', canonicalModelId: dateStripped, entry: strippedOverride };
+        return { status: 'KNOWN', canonicalModelId: candidate, entry: strippedOverride };
       }
-      const strippedId = this.aliasMap.get(dateStripped);
+      const strippedId = this.aliasMap.get(candidate);
       if (strippedId && this.table.models[strippedId]) {
         return {
           status: 'KNOWN',

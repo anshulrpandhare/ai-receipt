@@ -16,6 +16,7 @@ export interface AggregateAuditOptions {
     host: HostId | 'all';
     themeId: string;
     windowExpr: string;
+    projectFilter?: string;
     timezone?: string;
     weekStartsOn?: WeekStartsOn;
     currency?: CurrencySpec;

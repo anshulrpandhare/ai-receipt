@@ -117,6 +117,11 @@ describe('aggregation, mixed accuracy, unknown models, and TZ/DST audit windows'
       startDateLocal: '2026-12-01',
       endDateLocal: '2026-12-07',
     });
+    expect(resolveAuditWindow('all', now, 'UTC')).toEqual({
+      label: 'All Time (through 2026-12-07)',
+      startDateLocal: '1970-01-01',
+      endDateLocal: '2026-12-07',
+    });
   });
 
   it('handles DST transitions and month/year rollovers cleanly in local timezone', () => {

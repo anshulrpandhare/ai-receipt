@@ -58,7 +58,7 @@ export async function* streamLines(filePath: string): AsyncIterable<string> {
 export async function walkFiles(
   rootDir: string,
   predicate: (fullPath: string, name: string) => boolean,
-  maxDepth = 5
+  maxDepth = 6
 ): Promise<Array<{ path: string; mtime: Date; size: number }>> {
   const results: Array<{ path: string; mtime: Date; size: number }> = [];
   if (!existsSync(rootDir)) return results;

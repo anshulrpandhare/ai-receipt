@@ -11,11 +11,42 @@ describe('Triggers and User Config', () => {
       matched: true,
       prefix: '!receipt',
       mode: 'receipt',
+      allHosts: false,
+    });
+    expect(parseTriggerInput('!receipt functions')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'functions',
+    });
+    expect(parseTriggerInput('!receipt funcions')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'functions',
+    });
+    expect(parseTriggerInput('!receipt projects')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'projects',
+      allHosts: false,
+    });
+    expect(parseTriggerInput('!receipt projects all')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'projects',
+      allHosts: true,
+    });
+    expect(parseTriggerInput('!receipt project legacy-app')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'receipt',
+      projectName: 'legacy-app',
+      allHosts: false,
     });
     expect(parseTriggerInput('@receipt html')).toEqual({
       matched: true,
       prefix: '@receipt',
       mode: 'receipt',
+      allHosts: false,
       format: 'html',
     });
     expect(parseTriggerInput('#receipt audit week')).toEqual({
@@ -23,12 +54,28 @@ describe('Triggers and User Config', () => {
       prefix: '#receipt',
       mode: 'audit',
       windowExpr: 'week',
+      allHosts: false,
+    });
+    expect(parseTriggerInput('!receipt audit week all')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'audit',
+      windowExpr: 'week',
+      allHosts: true,
+    });
+    expect(parseTriggerInput('!receipt audit all')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'audit',
+      windowExpr: 'all',
+      allHosts: false,
     });
     expect(parseTriggerInput('!receipt audit last 7 days --format png')).toEqual({
       matched: true,
       prefix: '!receipt',
       mode: 'audit',
       windowExpr: 'last 7 days',
+      allHosts: false,
       format: 'png',
     });
     expect(parseTriggerInput('!receipt audit 2026-12-01..2026-12-07 pdf')).toEqual({
@@ -36,6 +83,7 @@ describe('Triggers and User Config', () => {
       prefix: '!receipt',
       mode: 'audit',
       windowExpr: '2026-12-01..2026-12-07',
+      allHosts: false,
       format: 'pdf',
     });
     expect(parseTriggerInput('hello world').matched).toBe(false);

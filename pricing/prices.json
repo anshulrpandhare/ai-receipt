@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "currency": "USD",
-  "updatedAt": "2026-12-07",
-  "notes": "All prices are in USD per 1,000,000 tokens. Entries are manually verified from official provider pricing pages; never updated automatically.",
+  "updatedAt": "2026-12-08",
+  "notes": "Standard API-equivalent rates in USD per 1,000,000 tokens. Manually verified from official provider pricing pages; used to show retail token worth even on free or subscription plans. Never updated automatically.",
   "models": {
     "claude-3-5-sonnet": {
       "provider": "anthropic",
@@ -34,6 +34,16 @@
       "retrieved_on": "2026-12-07",
       "aliases": ["claude-sonnet-4-20250514", "claude-sonnet-4-5", "claude-sonnet-4-5-20250929"]
     },
+    "claude-sonnet-4-6": {
+      "provider": "anthropic",
+      "displayName": "Claude Sonnet 4.6",
+      "inputPerMillion": "3.00",
+      "outputPerMillion": "15.00",
+      "cachedReadPerMillion": "0.30",
+      "source_url": "https://www.anthropic.com/pricing",
+      "retrieved_on": "2026-12-08",
+      "aliases": ["claude-sonnet-4-6-latest"]
+    },
     "claude-opus-4": {
       "provider": "anthropic",
       "displayName": "Claude Opus 4",
@@ -42,6 +52,15 @@
       "source_url": "https://www.anthropic.com/pricing",
       "retrieved_on": "2026-12-07",
       "aliases": ["claude-opus-4-20250514", "claude-opus-4-1"]
+    },
+    "claude-opus-4-5": {
+      "provider": "anthropic",
+      "displayName": "Claude Opus 4.5 / 4.6",
+      "inputPerMillion": "5.00",
+      "outputPerMillion": "25.00",
+      "source_url": "https://www.anthropic.com/pricing",
+      "retrieved_on": "2026-12-08",
+      "aliases": ["claude-opus-4-6"]
     },
     "claude-haiku-4-5": {
       "provider": "anthropic",
@@ -69,6 +88,16 @@
       "cachedReadPerMillion": "0.20",
       "source_url": "https://claude.com/pricing",
       "retrieved_on": "2026-12-07"
+    },
+    "claude-haiku-5-5": {
+      "provider": "anthropic",
+      "displayName": "Claude Haiku 5.5",
+      "inputPerMillion": "0.10",
+      "outputPerMillion": "0.50",
+      "cachedReadPerMillion": "0.01",
+      "source_url": "https://claude.com/pricing",
+      "retrieved_on": "2026-12-08",
+      "notes": "Standard <=100K prompt tier rate."
     },
     "gpt-4o": {
       "provider": "openai",
@@ -100,6 +129,34 @@
       "retrieved_on": "2026-12-07",
       "aliases": ["gpt-4.1-2025-04-14"]
     },
+    "gpt-4.1-mini": {
+      "provider": "openai",
+      "displayName": "GPT-4.1 mini",
+      "inputPerMillion": "0.40",
+      "outputPerMillion": "1.60",
+      "cachedReadPerMillion": "0.10",
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08"
+    },
+    "gpt-4.1-nano": {
+      "provider": "openai",
+      "displayName": "GPT-4.1 nano",
+      "inputPerMillion": "0.10",
+      "outputPerMillion": "0.40",
+      "cachedReadPerMillion": "0.025",
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08"
+    },
+    "o1": {
+      "provider": "openai",
+      "displayName": "o1",
+      "inputPerMillion": "15.00",
+      "outputPerMillion": "60.00",
+      "cachedReadPerMillion": "7.50",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08"
+    },
     "o3": {
       "provider": "openai",
       "displayName": "o3",
@@ -109,6 +166,16 @@
       "reasoningBilledAsOutput": true,
       "source_url": "https://openai.com/api/pricing",
       "retrieved_on": "2026-12-07"
+    },
+    "o3-mini": {
+      "provider": "openai",
+      "displayName": "o3-mini",
+      "inputPerMillion": "1.10",
+      "outputPerMillion": "4.40",
+      "cachedReadPerMillion": "0.55",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08"
     },
     "o3-pro": {
       "provider": "openai",
@@ -159,6 +226,78 @@
       "source_url": "https://openai.com/api/pricing",
       "retrieved_on": "2026-12-07"
     },
+    "gpt-5-codex": {
+      "provider": "openai",
+      "displayName": "GPT-5 Codex",
+      "inputPerMillion": "1.25",
+      "outputPerMillion": "10.00",
+      "cachedReadPerMillion": "0.125",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08"
+    },
+    "gpt-5.1": {
+      "provider": "openai",
+      "displayName": "GPT-5.1",
+      "inputPerMillion": "1.25",
+      "outputPerMillion": "10.00",
+      "cachedReadPerMillion": "0.125",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08",
+      "aliases": ["gpt-5.1-codex", "gpt-5.1-codex-max"]
+    },
+    "gpt-5.2": {
+      "provider": "openai",
+      "displayName": "GPT-5.2",
+      "inputPerMillion": "1.75",
+      "outputPerMillion": "14.00",
+      "cachedReadPerMillion": "0.175",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08",
+      "aliases": ["gpt-5.2-codex"]
+    },
+    "gpt-5.3-codex": {
+      "provider": "openai",
+      "displayName": "GPT-5.3 Codex",
+      "inputPerMillion": "1.75",
+      "outputPerMillion": "14.00",
+      "cachedReadPerMillion": "0.175",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08"
+    },
+    "gpt-5.4": {
+      "provider": "openai",
+      "displayName": "GPT-5.4",
+      "inputPerMillion": "2.50",
+      "outputPerMillion": "15.00",
+      "cachedReadPerMillion": "0.25",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08"
+    },
+    "gpt-5.4-nano": {
+      "provider": "openai",
+      "displayName": "GPT-5.4 nano",
+      "inputPerMillion": "0.20",
+      "outputPerMillion": "1.25",
+      "cachedReadPerMillion": "0.02",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08"
+    },
+    "codex-mini-latest": {
+      "provider": "openai",
+      "displayName": "Codex mini",
+      "inputPerMillion": "1.50",
+      "outputPerMillion": "6.00",
+      "cachedReadPerMillion": "0.375",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://openai.com/api/pricing",
+      "retrieved_on": "2026-12-08"
+    },
     "gemini-2.5-pro": {
       "provider": "google",
       "displayName": "Gemini 2.5 Pro",
@@ -179,6 +318,58 @@
       "reasoningBilledAsOutput": true,
       "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
       "retrieved_on": "2026-12-07"
+    },
+    "gemini-2.5-flash-lite": {
+      "provider": "google",
+      "displayName": "Gemini 2.5 Flash-Lite",
+      "inputPerMillion": "0.10",
+      "outputPerMillion": "0.40",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "retrieved_on": "2026-12-08"
+    },
+    "gemini-3-flash": {
+      "provider": "google",
+      "displayName": "Gemini 3 Flash",
+      "inputPerMillion": "0.50",
+      "outputPerMillion": "3.00",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "retrieved_on": "2026-12-08",
+      "aliases": ["gemini-3-flash-preview"]
+    },
+    "gemini-3-pro": {
+      "provider": "google",
+      "displayName": "Gemini 3 Pro",
+      "inputPerMillion": "2.00",
+      "outputPerMillion": "12.00",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "retrieved_on": "2026-12-08",
+      "aliases": ["gemini-3-pro-preview", "gemini-3.1-pro-preview"],
+      "notes": "Standard <=200k context tier."
+    },
+    "deepseek-flash": {
+      "provider": "deepseek",
+      "displayName": "DeepSeek Flash",
+      "inputPerMillion": "0.15",
+      "outputPerMillion": "0.60",
+      "cachedReadPerMillion": "0.003",
+      "source_url": "https://api-docs.deepseek.com/",
+      "retrieved_on": "2026-12-08",
+      "aliases": ["deepseek-v4.1-flash"],
+      "notes": "Off-peak standard reference rate (peak hours are 2x)."
+    },
+    "deepseek-v4-pro": {
+      "provider": "deepseek",
+      "displayName": "DeepSeek V4 Pro",
+      "inputPerMillion": "0.66",
+      "outputPerMillion": "1.98",
+      "cachedReadPerMillion": "0.022",
+      "reasoningBilledAsOutput": true,
+      "source_url": "https://api-docs.deepseek.com/",
+      "retrieved_on": "2026-12-08",
+      "notes": "Off-peak standard reference rate (peak hours are 2x)."
     }
   }
 }

@@ -33,6 +33,7 @@ export interface ReceiptRequestOptions {
 export interface AuditRequestOptions {
   windowExpr: string;
   host?: HostId | 'all';
+  projectFilter?: string;
   theme?: string;
   currencyCode?: string;
   currencySymbol?: string;
@@ -41,6 +42,14 @@ export interface AuditRequestOptions {
   weekStartsOn?: 'monday' | 'sunday';
   homeDir?: string;
   now?: Date;
+}
+
+export interface ProjectSummary {
+  projectName: string;
+  host: HostId;
+  sessionsCount: number;
+  latestModifiedAt: string;
+  latestSessionId: string;
 }
 
 export interface RenderOutputResult {
@@ -67,7 +76,13 @@ function inferAdapterForFile(filePath: string, explicitHost?: HostId): HostId {
   const norm = filePath.replace(/\\/g, '/').toLowerCase();
   if (norm.includes('/.claude/projects/')) return 'claude-code';
   if (norm.includes('/.gemini/tmp/')) return 'gemini-cli';
-  if (norm.includes('/.codex/sessions/') || norm.includes('/rollout-')) return 'codex-cli';
+  if (
+    norm.includes('/.codex/sessions/') ||
+    norm.includes('/.codex/archived_sessions/') ||
+    norm.includes('/rollout-')
+  ) {
+    return 'codex-cli';
+  }
   if (norm.includes('/.gemini/antigravity/brain/') || norm.endsWith('/transcript.jsonl')) {
     return 'antigravity';
   }
@@ -104,18 +119,33 @@ export async function generateSessionReceipt(
   } else {
     const discovered = await discoverAllSessions(options.host ?? 'all', ctx);
     if (options.sessionId) {
-      targetSession = discovered.find((s) => s.sessionId === options.sessionId);
+      const needle = options.sessionId.trim();
+      targetSession =
+        discovered.find((s) => s.sessionId === needle) ??
+        discovered.find((s) => s.sessionId.startsWith(needle));
       if (!targetSession) {
         throw new Error(
           `Session "${options.sessionId}" not found${options.host ? ` for host ${options.host}` : ''}.`
         );
       }
+    } else if (options.projectName) {
+      const needle = options.projectName.trim().toLowerCase();
+      targetSession = discovered.find(
+        (s) =>
+          s.projectName.toLowerCase() === needle || s.projectName.toLowerCase().includes(needle)
+      );
+      if (!targetSession) {
+        throw new Error(
+          `No sessions found matching project "${options.projectName}"${options.host ? ` for host ${options.host}` : ''}.`
+        );
+      }
     } else {
       targetSession = discovered[0];
     }
+
     if (!targetSession) {
       throw new Error(
-        'No AI session logs found on this machine. Pass --file <path> to import a JSON, JSONL, or Markdown transcript.'
+        'No AI session logs found for this host on this machine. Pass --file <path> to import a JSON, JSONL, or Markdown transcript.'
       );
     }
     host = targetSession.host;
@@ -161,12 +191,79 @@ export async function generateAuditReport(options: AuditRequestOptions): Promise
     host: hostFilter,
     themeId,
     windowExpr: options.windowExpr,
+    ...(options.projectFilter ? { projectFilter: options.projectFilter } : {}),
     weekStartsOn: options.weekStartsOn ?? config.weekStartsOn,
     currency,
     pricing,
     ...(options.timezone ? { timezone: options.timezone } : {}),
     ...(options.now ? { now: options.now } : {}),
   });
+}
+
+export async function listTrackedProjects(
+  options: { host?: HostId | 'all'; homeDir?: string } = {}
+): Promise<ProjectSummary[]> {
+  const homeDir = options.homeDir ?? homedir();
+  const sessions = await discoverAllSessions(options.host ?? 'all', { homeDir });
+  const byKey = new Map<string, ProjectSummary>();
+
+  for (const s of sessions) {
+    const key = `${s.host}::${s.projectName}`;
+    const existing = byKey.get(key);
+    const iso = s.modifiedAt.toISOString();
+    if (!existing) {
+      byKey.set(key, {
+        projectName: s.projectName,
+        host: s.host,
+        sessionsCount: 1,
+        latestModifiedAt: iso,
+        latestSessionId: s.sessionId,
+      });
+    } else {
+      existing.sessionsCount += 1;
+      if (iso > existing.latestModifiedAt) {
+        existing.latestModifiedAt = iso;
+        existing.latestSessionId = s.sessionId;
+      }
+    }
+  }
+
+  return Array.from(byKey.values()).sort((a, b) =>
+    b.latestModifiedAt.localeCompare(a.latestModifiedAt)
+  );
+}
+
+export function getFunctionsGuideText(): string {
+  return [
+    'RECEIPT — AVAILABLE IN-CHAT FUNCTIONS & COMMANDS',
+    '────────────────────────────────────────────────────────────',
+    'Single Session / Project:',
+    '  !receipt                         Bill ONLY this current chat session',
+    '  !receipt project <name>          Bill the latest session of an old or specific project',
+    '  !receipt html | png | pdf | svg  Render this chat bill in a specific format',
+    '',
+    'App-Specific Audits (Current App Only by Default):',
+    '  !receipt audit today             Bill today in this app',
+    '  !receipt audit yesterday         Bill yesterday in this app',
+    '  !receipt audit week              Bill this week in this app',
+    '  !receipt audit month             Bill this month in this app',
+    '  !receipt audit all               Bill ALL-TIME usage in this app (incl. old projects)',
+    '  !receipt audit last 7 days       Bill a rolling N-day window in this app',
+    '  !receipt audit 2026-12-01..2026-12-07   Bill a custom date range in this app',
+    '',
+    'Cross-App Audits (Add "all" at the end):',
+    '  !receipt audit week all          Bill this week across ALL installed AI apps',
+    '  !receipt audit today all         Bill today across ALL installed AI apps',
+    '  !receipt audit all all           Bill all-time usage across ALL installed AI apps',
+    '',
+    'Discovery & Help:',
+    '  !receipt projects                List all current & old projects in this app',
+    '  !receipt projects all            List all projects across ALL installed AI apps',
+    '  !receipt functions               Show this command reference',
+    '',
+    'Triggers: !receipt, @receipt, or #receipt all work identically.',
+    'Note: Totals show API-equivalent retail worth (useful even on free/subscription plans).',
+  ].join('\n');
 }
 
 export async function renderReceiptFormat(

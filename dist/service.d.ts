@@ -16,6 +16,7 @@ export interface ReceiptRequestOptions {
 export interface AuditRequestOptions {
     windowExpr: string;
     host?: HostId | 'all';
+    projectFilter?: string;
     theme?: string;
     currencyCode?: string;
     currencySymbol?: string;
@@ -25,6 +26,13 @@ export interface AuditRequestOptions {
     homeDir?: string;
     now?: Date;
 }
+export interface ProjectSummary {
+    projectName: string;
+    host: HostId;
+    sessionsCount: number;
+    latestModifiedAt: string;
+    latestSessionId: string;
+}
 export interface RenderOutputResult {
     format: OutputFormat;
     content: string | Buffer;
@@ -33,6 +41,11 @@ export interface RenderOutputResult {
 }
 export declare function generateSessionReceipt(options?: ReceiptRequestOptions): Promise<ReceiptData>;
 export declare function generateAuditReport(options: AuditRequestOptions): Promise<AuditData>;
+export declare function listTrackedProjects(options?: {
+    host?: HostId | 'all';
+    homeDir?: string;
+}): Promise<ProjectSummary[]>;
+export declare function getFunctionsGuideText(): string;
 export declare function renderReceiptFormat(data: AnyReceipt, format: OutputFormat, options?: {
     color?: boolean;
     homeDir?: string;

@@ -458,7 +458,7 @@ export function renderHtmlReceipt(data, options = {}) {
 
       <hr class="dashed" />
       <footer>
-        <p><strong>LEGEND:</strong> EXACT = host-reported token counts; EST = local BPE tokenizer fallback.</p>
+        <p><strong>LEGEND:</strong> EXACT = host-reported token counts; EST = local BPE tokenizer fallback. Totals show estimated API-equivalent retail worth (even on free or flat-rate plans).</p>
         <p><strong>ROUNDING:</strong> ${esc(data.roundingRule)}</p>
         <p>${esc(data.disclaimer)}</p>
       </footer>

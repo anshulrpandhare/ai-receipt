@@ -2,7 +2,7 @@
   "mcpServers": {
     "receipt": {
       "command": "npx",
-      "args": ["-y", "github:OWNER/ai-receipt", "mcp"]
+      "args": ["-y", "github:anshulrpandhare/ai-receipt", "mcp"]
     }
   }
 }

@@ -75,6 +75,13 @@ export function resolveAuditWindow(expr, now = new Date(), timezone = getLocalTi
             endDateLocal: todayLocal,
         };
     }
+    if (normalized === 'all' || normalized === 'lifetime' || normalized === 'ever') {
+        return {
+            label: `All Time (through ${todayLocal})`,
+            startDateLocal: '1970-01-01',
+            endDateLocal: todayLocal,
+        };
+    }
     const lastDaysMatch = /^last\s+(\d+)\s+days?$/.exec(normalized);
     if (lastDaysMatch) {
         const n = Number.parseInt(lastDaysMatch[1] ?? '1', 10);
@@ -352,8 +359,14 @@ export function aggregateAuditReport(rawEvents, options) {
     const now = options.now ?? new Date();
     const generatedAt = now.toISOString();
     const window = resolveAuditWindow(options.windowExpr, now, timezone, weekStartsOn);
+    const projNeedle = options.projectFilter?.trim().toLowerCase();
     const inWindow = [];
     for (const event of deduped) {
+        if (projNeedle &&
+            !event.projectName.toLowerCase().includes(projNeedle) &&
+            !event.sessionId.toLowerCase().includes(projNeedle)) {
+            continue;
+        }
         const parsedDate = new Date(event.timestamp);
         if (Number.isNaN(parsedDate.getTime()))
             continue;

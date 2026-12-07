@@ -20,7 +20,7 @@ export class CodexCliAdapter implements TranscriptAdapter {
   public getSearchRoots(ctx?: AdapterContext): string[] {
     const codexHome = ctx?.env?.['CODEX_HOME'] ?? process.env['CODEX_HOME'];
     const base = codexHome && codexHome.trim() ? codexHome : join(resolveHome(ctx), '.codex');
-    return [join(base, 'sessions')];
+    return [join(base, 'sessions'), join(base, 'archived_sessions')];
   }
 
   public async discoverSessions(ctx?: AdapterContext): Promise<SessionDescriptor[]> {
@@ -29,7 +29,7 @@ export class CodexCliAdapter implements TranscriptAdapter {
       const files = await walkFiles(
         root,
         (_full, name) => name.startsWith('rollout-') && name.endsWith('.jsonl'),
-        5
+        6
       );
       for (const f of files) {
         sessions.push({

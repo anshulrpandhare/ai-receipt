@@ -10,7 +10,7 @@ const doc = new PDFDocument({
   margins: { top: 48, bottom: 48, left: 54, right: 54 },
   info: {
     Title: 'Receipt Plugin — Simple Installation Guide (Zero Terminal Required)',
-    Author: 'ai-receipt contributors',
+    Author: 'anshulrpandhare',
     Subject: 'Plain-English installation guide for Receipt',
   },
 });
@@ -23,7 +23,7 @@ const MUTED = '#52525b';
 const ACCENT = '#9a3412';
 const BOX_BG = '#f8f5f0';
 const BOX_BORDER = '#d6cfc4';
-const PAGE_W = 595.28 - 108; // A4 width minus left/right margins
+const PAGE_W = 595.28 - 108;
 
 function heading(title, subtitle) {
   doc.font('Helvetica-Bold').fontSize(20).fillColor(ACCENT).text(title, { width: PAGE_W });
@@ -81,132 +81,101 @@ function bullet(label, detail) {
 // PAGE 1
 heading(
   'Receipt — Simple Installation Guide',
-  'Zero-terminal setup for everyday users • 100% local & offline • Version 0.1.0'
+  'Zero-terminal setup · 100% local & offline · github.com/anshulrpandhare/ai-receipt'
 );
 
 body(
-  'Receipt is a small local plugin that prints a clear, realistic bill showing which AI models you used, how many tokens were spent, and what the session or week cost. Everything stays on your computer—zero cloud uploads, zero background servers, and no terminal required.'
-);
-
-section('Before You Start');
-bullet('Node.js 20 or newer', 'Most AI desktop apps and developer setups already include Node.js.');
-bullet(
-  'Supported Apps',
-  'Antigravity, Claude Desktop, Claude Code, Gemini CLI, Codex CLI, Cursor, and VS Code.'
-);
-bullet(
-  'No Background App Needed',
-  'Your AI app starts Receipt automatically when you ask for a bill and closes it when you exit.'
+  'Receipt is a small local plugin that prints a clear, realistic bill showing which AI models you used, how many tokens were spent, and the API-equivalent dollar worth—even if you are on a free or flat-rate subscription plan. Everything stays on your computer with zero network calls and no background server.'
 );
 
 section('Option 1 (Easiest): Let Your AI Assistant Install It');
 body(
-  'You do not need to open a terminal or edit files yourself. Simply open your AI assistant (for example, Antigravity, Claude Code, Codex CLI, or Gemini CLI), paste the GitHub repository link, and send this message:'
+  'You do not need to open a terminal or edit files yourself. Open Antigravity, Claude Code, Codex, Gemini CLI, or DeepSeek Harness and send this message:'
 );
 
 codeBox([
-  'Install the Receipt plugin from <GITHUB_REPO_URL> by following',
-  'INSTALL_FOR_AI_AGENTS.md. Show me the config diff before changing anything.',
+  'Install the Receipt plugin from https://github.com/anshulrpandhare/ai-receipt',
+  'by following INSTALL_FOR_AI_AGENTS.md. Show me the config diff first.',
 ]);
 
-body(
-  'What happens next: your AI assistant reads INSTALL_FOR_AI_AGENTS.md, backs up your existing configuration file, shows you the exact change, and asks for your confirmation before saving.'
-);
-
-section('How to Use Receipt Inside Chat');
-body('Once installed, you never need to leave your chat window. Just type one of these triggers:');
-bullet('!receipt', 'Prints a bill for your current or most recent session plus a clickable HTML link.');
-bullet('!receipt audit today', 'Bills everything you ran today across your local AI tools.');
-bullet('!receipt audit week', 'Bills your entire week, broken down by day, project, and model.');
-bullet('!receipt html / pdf / png', 'Saves a printable HTML, PDF, or PNG receipt and links it in chat.');
+section('What You Can Type Inside Chat');
+bullet('!receipt', 'Bills ONLY this current chat and gives a clickable HTML link.');
+bullet('!receipt audit today / week', 'Bills today or this week for ONLY the app you are in.');
+bullet('!receipt audit week all', 'Bills this week across ALL your installed AI apps.');
+bullet('!receipt audit all', 'Bills all-time usage in this app (including old projects).');
+bullet('!receipt projects', 'Lists all current and older projects so you can bill any old project.');
+bullet('!receipt project <name>', 'Bills a specific old or current project by name.');
+bullet('!receipt functions', 'Shows the complete command reference right inside chat.');
 
 // PAGE 2
 doc.addPage();
 heading(
   'Option 2: Copy-Paste Setup in Desktop Apps (No Terminal)',
-  'Use these steps if you prefer adding the plugin yourself through your app settings.'
+  'Paste this snippet into your app settings if you prefer manual setup.'
 );
 
-body('First, copy this short JSON snippet (replace <owner>/<repo> with the GitHub repository):');
 codeBox([
   '{',
   '  "mcpServers": {',
   '    "receipt": {',
   '      "command": "npx",',
-  '      "args": ["-y", "github:<owner>/<repo>", "mcp"]',
+  '      "args": ["-y", "github:anshulrpandhare/ai-receipt", "mcp"]',
   '    }',
   '  }',
   '}',
 ]);
 
-section('Antigravity (GUI)');
-bullet('Step 1', 'Click Additional Options (...) in the top-right panel and choose MCP Servers.');
-bullet('Step 2', 'Click Manage MCP Servers, then click View raw config (opens mcp_config.json).');
-bullet('Step 3', 'Paste the "receipt" entry inside "mcpServers" and save the file.');
-bullet(
-  'Step 4 (Optional)',
-  'Copy integrations/antigravity-plugin/ to ~/.gemini/config/plugins/receipt/ so !receipt triggers work automatically.'
-);
+section('Antigravity & Claude Desktop (GUI)');
+bullet('Antigravity', 'Click (...) -> MCP Servers -> Manage MCP Servers -> View raw config, paste "receipt", and save.');
+bullet('Claude Desktop', 'Settings -> Developer -> Edit Config (claude_desktop_config.json), paste "receipt", save & restart.');
 
-section('Claude Desktop (GUI)');
-bullet('Step 1', 'Open Claude Desktop -> Settings (Ctrl+, on Windows or Cmd+, on macOS).');
-bullet('Step 2', 'Choose Developer on the left -> click Edit Config (opens claude_desktop_config.json).');
-bullet('Step 3', 'Paste the "receipt" entry inside "mcpServers", save, and restart Claude Desktop.');
+section('DeepSeek Harness (GUI)');
+body('Open Settings -> Open configuration file (cordis.patch.yml) and add:');
+codeBox([
+  '- insert:',
+  '    - id: mcp-receipt',
+  '      name: "@deepseek-ai/dsh-mcp-client"',
+  '      config:',
+  '        serverName: receipt',
+  '        transport: stdio',
+  '        command: npx',
+  '        args: ["-y", "github:anshulrpandhare/ai-receipt", "mcp"]',
+]);
 
-section('Cursor / VS Code (GUI)');
-bullet('Step 1', 'Open Settings -> Tools & Integrations / MCP -> Add New MCP Server.');
-bullet(
-  'Step 2',
-  'Select Command (stdio), set command to npx and args to -y github:<owner>/<repo> mcp.'
-);
-
-section('Option 3: Optional One-Line Setup for CLI Apps');
-body(
-  'If you already use Codex CLI or Gemini CLI inside a terminal, you can register Receipt with one line:'
-);
+section('Option 3: Optional CLI Setup (Codex CLI & Gemini CLI)');
 codeBox([
   '# Codex CLI:',
-  'codex mcp add receipt -- npx -y github:<owner>/<repo> mcp',
+  'codex mcp add receipt -- npx -y github:anshulrpandhare/ai-receipt mcp',
   '',
-  '# Gemini CLI (preview changes first, then apply):',
-  'npx -y github:<owner>/<repo> install --host gemini-cli --dry-run',
-  'npx -y github:<owner>/<repo> install --host gemini-cli',
+  '# Gemini CLI:',
+  'npx -y github:anshulrpandhare/ai-receipt install --host gemini-cli',
 ]);
 
 // PAGE 3
 doc.addPage();
 heading(
-  'Unsupported Apps, Privacy & Quick Help',
-  'Honest limits so you know exactly what works and how your data is protected.'
+  'Supported vs. Unsupported Apps & Privacy',
+  'Honest limits so you know what works and how your data stays private.'
 );
 
 section('Apps That Cannot Load Local Plugins (Unsupported Hosts)');
 body(
-  'Web-only and mobile chat apps run inside remote cloud browsers and cannot read files on your computer or start local MCP plugins. Receipt will NOT work inside:'
+  'Web-only and mobile chat apps run in remote browsers and cannot read files on your PC or start local plugins:'
 );
-bullet('Browser-only ChatGPT', 'chatgpt.com in a web browser');
-bullet('Browser-only Claude.ai', 'claude.ai in a web browser');
-bullet('Browser-only Gemini', 'gemini.google.com in a web browser');
-bullet('Mobile AI Apps', 'iOS and Android apps for ChatGPT, Claude, or Gemini');
-body(
-  'Tip: If you export a conversation as Markdown or JSON from a web app, you can still generate an estimated receipt from an MCP-enabled desktop app by passing its filePath.'
-);
+bullet('Browser-only Web Apps', 'chatgpt.com, claude.ai, and gemini.google.com');
+bullet('Mobile AI Apps', 'ChatGPT, Claude, and Gemini mobile apps on iOS / Android');
+bullet('Claude Desktop Chat Tab', 'The Code tab logs tokens locally; plain Chat tabs do not.');
 
-section('Privacy & Accuracy Guarantee');
-bullet('100% Local', 'Receipt makes zero network calls and sends zero telemetry.');
-bullet('No Message Contents', 'Your prompts and code are never stored or printed on any receipt.');
+section('Privacy & Worth Calculation');
+bullet('100% Local', 'Zero network calls and zero telemetry—all data stays on your machine.');
+bullet('No Message Contents', 'Prompts and code are never stored or printed on any receipt.');
 bullet(
-  'Price Unknown Protection',
-  'If a model has no verified public price, Receipt marks it PRICE UNKNOWN and excludes it from totals rather than guessing.'
+  'API-Equivalent Worth',
+  'Uses verified official per-million rates so you can see the value of tokens used even on free or Pro subscriptions.'
 );
 bullet(
-  'Estimates Only',
-  'Receipts are for personal bookkeeping only, not official invoices or tax documents.'
-);
-
-section('How to Uninstall');
-body(
-  'Open the same config file you edited above, delete the "receipt" block (or restore your .receipt-bak-* backup file), and remove any command/skill files under ~/.claude/commands/, ~/.gemini/commands/, ~/.agents/skills/receipt/, or ~/.gemini/config/plugins/receipt/.'
+  'PRICE UNKNOWN Safeguard',
+  'Preview or private models without verified public pricing are marked PRICE UNKNOWN instead of guessing. Add custom rates in ~/.receipt/config.json.'
 );
 
 doc.end();
