@@ -1,172 +1,115 @@
 <div align="center">
 
-# 🧾 Receipt (`ai-receipt`)
+# 🧾 Receipt
 
-**Local-only AI usage receipts — works inside any AI chat app AND any terminal CLI.**
+**Turn your local AI sessions into real, itemized bills — inside any AI chat or terminal.**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Local Only](https://img.shields.io/badge/telemetry-zero-brightgreen.svg)](PRIVACY.md)
-[![10 Platforms](https://img.shields.io/badge/platforms-10%20supported-orange.svg)](#-supported-platforms)
+[![Zero Telemetry](https://img.shields.io/badge/telemetry-zero-brightgreen.svg)](PRIVACY.md)
+[![10 Platforms](https://img.shields.io/badge/platforms-10%20supported-orange.svg)](#supported-platforms)
 
-_100% private · Zero telemetry · Zero background servers · Shows API-equivalent worth even on free/Pro plans._
+_See what your tokens are actually worth — even on free, Pro, or subscription plans._
+
+<br />
+
+<img src="docs/assets/sample-receipt.png" alt="Receipt Sample Bill" width="420" />
 
 </div>
 
 ---
 
-## ✨ Pick Your Style: In-Chat OR Terminal CLI
+## ✨ Features
 
-### 💬 Option 1: Inside Any AI Chat _(Zero Terminal)_
-
-1. Paste this repo link to your AI assistant _(or copy-paste a 6-line config in app settings)_.
-2. Type **`!receipt`** (or **`!receipt audit week`**) directly in chat.
-3. Click the **`file:///` link** in the reply to open your light/dark thermal HTML, PNG, or PDF bill!
-
-### ⌨️ Option 2: Anywhere in Your Terminal CLI _(Works on Any Platform)_
-
-Run directly from any terminal to see a bill right in the CLI **or** save a print-ready PDF & HTML bill:
-
-```bash
-# Print a thermal receipt right inside your CLI:
-npx -y github:anshulrpandhare/ai-receipt
-
-# Print inside CLI + save print-ready PDF & HTML bills:
-npx -y github:anshulrpandhare/ai-receipt print
-
-# Audit this week (or all-time across old projects) + export PDF / CSV / Markdown:
-npx -y github:anshulrpandhare/ai-receipt audit week
-npx -y github:anshulrpandhare/ai-receipt audit all --pdf
-npx -y github:anshulrpandhare/ai-receipt audit week --csv
-npx -y github:anshulrpandhare/ai-receipt audit week --md
-
-# Ultra-fast 1-line terminal status bar & self-diagnostics:
-npx -y github:anshulrpandhare/ai-receipt statusline
-npx -y github:anshulrpandhare/ai-receipt doctor
-```
-
-<p align="center">
-  <img src="docs/assets/sample-receipt.png" alt="Sample AI Usage Receipt" width="430" />
-</p>
+| Feature                             | What You Get                                                                                                                        |
+| :---------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **💵 Real Worth Tracker**           | Calculates API-equivalent dollar cost even when you are on free or flat-rate plans (`bigint` pico-dollar precision).                |
+| **🌐 Auto-Updated Prices**          | Syncs public OpenRouter & LiteLLM pricing catalogs automatically into `~/.receipt/price-cache.json` (`--offline` disables anytime). |
+| **📊 Interactive Chat UI**          | Opens an inline / side-pane dashboard in MCP Apps hosts with **Session / Today / Week / Month / All** tabs & spend bars.            |
+| **🖨️ Print & Export Anywhere**      | Print crisp bills in terminal **or** export Light/Dark **HTML**, **PDF**, **PNG**, **SVG**, **CSV**, **Markdown**, and **JSON**.    |
+| **🎯 App-Scoped + Cross-App**       | `!receipt` bills only this chat; `!receipt audit week` bills only this app; add `all` for a cross-app bill across every tool.       |
+| **⚡ Budgets, Status Bar & Doctor** | Optional daily/weekly/monthly spend alerts, 1-line `receipt statusline`, and `receipt doctor` health checks.                        |
+| **🔒 Private by Design**            | Zero prompt uploads, zero telemetry, zero background daemons—only local metadata and token counts are read.                         |
 
 ---
 
-## 💬 In-Chat Commands (`!receipt functions`)
+## 🚀 How to Use
 
-| What You Type                                      | What It Does                                                           |
-| :------------------------------------------------- | :--------------------------------------------------------------------- |
-| **`!receipt`**                                     | Bill for **this exact chat** only                                      |
-| **`!receipt audit today`**                         | Today's bill for **this app only**                                     |
-| **`!receipt audit week`**                          | This week's bill for **this app only**                                 |
-| **`!receipt audit week all`**                      | This week's bill **across ALL your AI apps**                           |
-| **`!receipt audit all`**                           | **All-time** usage for this app _(includes old & archived projects)_   |
-| **`!receipt projects`**                            | List all current & older projects _(add `all` for every app)_          |
-| **`!receipt project <name>`**                      | Bill a specific **old or current project**                             |
-| **`!receipt html` / `png` / `pdf` / `csv` / `md`** | Render & link your bill as HTML, PNG, PDF, SVG, CSV, Markdown, or JSON |
-| **`!receipt functions`**                           | Show all available commands inside chat                                |
+### 1. Inside Any AI Chat _(No Terminal Needed)_
 
-> 💡 **Interactive In-Chat Widget & Budgets:** On MCP Apps-compatible hosts (such as Antigravity), `!receipt` and `!receipt audit` also open an interactive inline/side-pane dashboard with clickable `Session / Today / Week / Month / All` tabs, `This App / All Apps` toggle, spend bars, and optional daily/weekly/monthly budget alerts (`~/.receipt/config.json`).
->
-> 💡 **Free plan or ChatGPT Pro / Claude Max?** Receipt uses verified public API rates + live catalog cache to show the **API-equivalent retail worth** of the tokens you used.
-
----
-
-## 🚀 2-Minute Setup
-
-Your AI app starts Receipt automatically when needed and closes it when you exit—**no localhost server or daemon**.
-
-> 📄 Plain-English printable guide: **[Simple Installation Guide (PDF)](docs/INSTALL_GUIDE.pdf)**
-
-### A. Let Your AI Assistant Install It _(Zero Typing)_
-
-Paste this into Antigravity, Claude Code, Codex, Gemini CLI, Cursor, or DeepSeek Harness:
+Paste this into **Antigravity**, **Claude Code**, **Codex**, **Gemini CLI**, **Cursor**, or **DeepSeek Harness**:
 
 ```text
-Install the Receipt plugin from https://github.com/anshulrpandhare/ai-receipt
-by following INSTALL_FOR_AI_AGENTS.md. Show me the diff before changing any file.
+Install Receipt from https://github.com/anshulrpandhare/ai-receipt following INSTALL_FOR_AI_AGENTS.md
 ```
 
-### B. Copy-Paste Inside Your App's Settings _(No Terminal)_
+Then type **`!receipt`** or **`!receipt audit week`** right inside chat and click the link in the reply.
 
 <details>
-<summary><strong>Antigravity / Claude Desktop / Claude Code / Cursor</strong> (JSON)</summary>
-
-Add `"receipt"` inside `"mcpServers"` (use `"npx.cmd"` instead of `"npx"` on Windows if needed):
+<summary><strong>Or paste 6 lines manually in your app's MCP settings</strong></summary>
 
 ```json
 {
   "mcpServers": {
     "receipt": {
       "command": "npx",
-      "args": ["-y", "github:anshulrpandhare/ai-receipt", "mcp"]
+      "args": ["-y", "github:anshulrpandhare/ai-receipt", "mcp", "--host", "<your-app>"]
     }
   }
 }
 ```
 
-- **Antigravity:** `...` → **MCP Servers** → **Manage MCP Servers** → **View raw config** (`~/.gemini/config/mcp_config.json`)
-- **Claude Desktop:** **Settings** → **Developer** → **Edit Config** (`claude_desktop_config.json`)
-- **Claude Code:** `~/.claude.json` (plus `~/.claude/commands/receipt.md`)
-- **Cursor:** **Settings** → **Tools & MCP** → **Add Custom MCP** (`~/.cursor/mcp.json`)
+> Full GUI steps for Antigravity, Claude Desktop, DeepSeek Harness, Cursor & Codex: **[Simple Install Guide (PDF)](docs/INSTALL_GUIDE.pdf)**
 
 </details>
 
-<details>
-<summary><strong>DeepSeek Harness</strong> (GUI)</summary>
+---
 
-Open **Settings → Open configuration file** (`~/.dsh/profiles/desktop/cordis.patch.yml`) and append:
-
-```yaml
-- insert:
-    - id: mcp-receipt
-      name: '@deepseek-ai/dsh-mcp-client'
-      config:
-        serverName: receipt
-        transport: stdio
-        command: npx
-        args: ['-y', 'github:anshulrpandhare/ai-receipt', 'mcp']
-```
-
-</details>
-
-<details>
-<summary><strong>One-Command Installer / Codex CLI / Gemini CLI</strong></summary>
+### 2. From Any Terminal CLI
 
 ```bash
-# Auto-detect & register all installed apps (previews diff and backs up originals):
-npx -y github:anshulrpandhare/ai-receipt install --dry-run
-npx -y github:anshulrpandhare/ai-receipt install
+# Print a bill right in your terminal
+npx -y github:anshulrpandhare/ai-receipt
 
-# Or Codex CLI native command:
-codex mcp add receipt -- npx -y github:anshulrpandhare/ai-receipt mcp
+# Print in terminal + save print-ready PDF & HTML bills
+npx -y github:anshulrpandhare/ai-receipt print
+
+# Audit usage & export (today | week | month | all)
+npx -y github:anshulrpandhare/ai-receipt audit week --pdf
+npx -y github:anshulrpandhare/ai-receipt audit all --csv
+
+# 1-line shell status bar & setup check
+npx -y github:anshulrpandhare/ai-receipt statusline
+npx -y github:anshulrpandhare/ai-receipt doctor
+
+# Auto-install across all detected apps on your PC
+npx -y github:anshulrpandhare/ai-receipt install
 ```
 
-</details>
+---
+
+### 3. In-Chat Command Cheat Sheet
+
+| Type This                                              | What It Does                                          |
+| :----------------------------------------------------- | :---------------------------------------------------- |
+| **`!receipt`**                                         | Bill **this chat** only                               |
+| **`!receipt audit today`** / **`week`** / **`all`**    | Bill **this app** for today, this week, or all-time   |
+| **`!receipt audit week all`**                          | Bill **across ALL installed AI apps**                 |
+| **`!receipt projects`** / **`project <name>`**         | List & bill any **current or old project**            |
+| **`!receipt pdf`** / **`html`** / **`csv`** / **`md`** | Export as PDF, HTML, PNG, SVG, CSV, Markdown, or JSON |
+| **`!receipt functions`**                               | Show every command inside chat                        |
 
 ---
 
 ## 📱 Supported Platforms
 
-| Platform             | Transcripts & Token Source                                                           | Status      |
-| :------------------- | :----------------------------------------------------------------------------------- | :---------- |
-| **Antigravity**      | `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl` (`EXACT`) | ✅ Verified |
-| **Claude Code**      | `~/.claude/projects/<project>/<session>.jsonl` incl. subagents (`EXACT`)             | ✅ Verified |
-| **Codex CLI / App**  | `~/.codex/sessions/` & `~/.codex/archived_sessions/` (`EXACT`)                       | ✅ Verified |
-| **Gemini CLI**       | `~/.gemini/tmp/<hash>/chats/*.json` / `*.jsonl` incl. `thoughts` (`EXACT`)           | ✅ Verified |
-| **DeepSeek Harness** | `~/.dsh/sessions/**/session*.jsonl.zstd` (`EXACT`)                                   | ✅ Verified |
-| **Cline / Roo Code** | VS Code & Cursor `globalStorage/*/tasks/*/ui_messages.json` (`EXACT`)                | ✅ Verified |
-| **Continue**         | `~/.continue/sessions/*.json` (`EXACT` or offline `ESTIMATED`)                       | ✅ Verified |
-| **Aider**            | `.aider.chat.history.md` (`ESTIMATED`)                                               | ✅ Verified |
-| **OpenCode**         | `~/.local/share/opencode/storage/` (`EXACT`; Windows path unverified)                | ⚠️ Partial  |
-| **Generic Importer** | Any `--file <path>` in `.json`, `.jsonl`, `.md`, `.txt`                              | ✅ Verified |
+**Works automatically with:** **Antigravity** · **Claude Code** · **Codex CLI / App** · **Gemini CLI** · **DeepSeek Harness** · **Cline / Roo Code** · **Continue** · **Aider** · **OpenCode** _(macOS/Linux verified)_ · **Generic `--file`** (`.json`, `.jsonl`, `.md`, `.txt`)
 
-### ❌ Unsupported Hosts
-
-Browser-only **ChatGPT (`chatgpt.com`)**, **Claude.ai (`claude.ai`)**, **Google Gemini (`gemini.google.com`)**, and **iOS/Android mobile apps** cannot run local plugins or read files on your computer. _(You can still export a conversation as Markdown/JSON and run `receipt --file export.md` or pass `filePath` in a desktop host.)_ _(Claude Desktop's **Code** tab logs tokens locally; plain **Chat** tabs do not.)_
+> **Not supported:** Browser-only web chats (`chatgpt.com`, `claude.ai`, `gemini.google.com`) and mobile apps cannot run local plugins or access files on your computer (export the chat as Markdown/JSON and run `receipt --file export.md` instead).
 
 ---
 
-## 🔒 Privacy, Pricing & Documentation
+<div align="center">
 
-- **Private by Design:** Zero prompt uploads and zero telemetry. Receipt only parses metadata on your machine and never sends prompts, file paths, or usage telemetry anywhere.
-- **Auto-Updated Model Pricing + Honest Fallback:** Receipt checks [`pricing/prices.json`](pricing/prices.json) first, and if your chat uses a newer/unlisted model (such as `gpt-6.2-astra`, `gemini-4-hydrogen`, or `nvidia/nemotron-3-ultra`), it fetches public model price lists from OpenRouter/LiteLLM into `~/.receipt/price-cache.json` (zero user data sent). Use `--offline` or `"onlinePricing": false` to run 100% offline. Genuinely unpriced private models still show **`PRICE UNKNOWN`** (add custom rates in `~/.receipt/config.json`). See [`DISCLAIMER.md`](DISCLAIMER.md).
-- **Docs:** [`INSTALL_GUIDE.pdf`](docs/INSTALL_GUIDE.pdf) · [`INSTALL_FOR_AI_AGENTS.md`](INSTALL_FOR_AI_AGENTS.md) · [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`ADAPTERS.md`](docs/ADAPTERS.md) · [`PRICING.md`](docs/PRICING.md) · [`THEMING.md`](docs/THEMING.md) · [`CONFIGURATION.md`](docs/CONFIGURATION.md) · [`DECISIONS.md`](docs/DECISIONS.md)
+**[Install PDF](docs/INSTALL_GUIDE.pdf)** · **[AI Agent Guide](INSTALL_FOR_AI_AGENTS.md)** · **[Pricing & Overrides](docs/PRICING.md)** · **[Configuration](docs/CONFIGURATION.md)** · **[Privacy](PRIVACY.md)** · **[Disclaimer](DISCLAIMER.md)**
+
+</div>
