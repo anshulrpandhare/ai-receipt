@@ -22,16 +22,16 @@ _See what your tokens are actually worth, even on free, Pro, or subscription pla
 
 ## Features
 
-| Feature                          | What You Get                                                                                                                            |
-| :------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| **Real Worth & Rate Cards**      | Exact API-equivalent cost (`bigint` pico-dollars) with small per-model unit rates (`in/out/cache` per 1M), cost splits & cache savings. |
-| **Auto-Updated Prices**          | Syncs public OpenRouter & LiteLLM pricing catalogs automatically into `~/.receipt/price-cache.json` (`--offline` disables anytime).     |
-| **Interactive Chat UI**          | Opens an inline / side-pane dashboard in MCP Apps hosts with **Session / Today / Week / Month / All** tabs & spend bars.                |
-| **Terminal-First CLI**           | `receipt watch` live ticker, `receipt models` & `receipt estimate` calculator, shorthand `today`/`week`/`month`, `--open`, `--json`.    |
-| **Print & Export Anywhere**      | Print crisp bills in terminal **or** export Light/Dark **HTML**, **PDF**, **PNG**, **SVG**, **CSV**, **Markdown**, and **JSON**.        |
-| **App-Scoped + Cross-App**       | `!receipt` bills only this chat; `!receipt audit week` bills only this app; add `all` for a cross-app bill across every tool.           |
-| **Budgets, Status Bar & Doctor** | CLI `receipt config set`, daily/weekly/monthly spend alerts, 1-line `receipt statusline`, and `receipt doctor` health checks.           |
-| **Private by Design**            | Zero prompt uploads, zero telemetry, and zero background daemons: only local metadata and token counts are read.                        |
+| Feature                          | What You Get                                                                                                                         |
+| :------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| **Real Worth & Rate Cards**      | Exact API-equivalent cost (`bigint` pico-dollars) with bold per-model unit rates (`rate/1M: in/out/cache`) & cache savings.          |
+| **Auto-Updated Prices**          | Syncs public OpenRouter & LiteLLM pricing catalogs automatically into `~/.receipt/price-cache.json` (`--offline` disables anytime).  |
+| **Interactive Chat UI**          | Opens an inline / side-pane dashboard in MCP Apps hosts with **Session / Today / Week / Month / All** tabs & spend bars.             |
+| **Terminal-First CLI**           | `receipt watch` live ticker, `receipt models` & `receipt estimate` calculator, shorthand `today`/`week`/`month`, `--open`, `--json`. |
+| **Print & Export Anywhere**      | Print crisp bills in terminal **or** export Light/Dark **HTML**, **PDF**, **PNG**, **SVG**, **CSV**, **Markdown**, and **JSON**.     |
+| **App-Scoped + Cross-App**       | `!receipt` bills only this chat; `!receipt audit week` bills only this app; add `all` for a cross-app bill across every tool.        |
+| **Budgets, Status Bar & Doctor** | CLI `receipt config set`, daily/weekly/monthly spend alerts, 1-line `receipt statusline`, and `receipt doctor` health checks.        |
+| **Private by Design**            | Zero prompt uploads, zero telemetry, and zero background daemons: only local metadata and token counts are read.                     |
 
 ---
 

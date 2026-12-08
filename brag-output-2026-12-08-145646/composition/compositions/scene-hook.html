@@ -1,0 +1,274 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #103ee6;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sh-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 72% 48%, #2563eb 0%, #103ee6 52%, #0a2cb8 100%);
+    }
+    .sh-halo {
+      position: absolute;
+      left: 55%;
+      top: 48%;
+      width: 1100px;
+      height: 1100px;
+      margin-left: -550px;
+      margin-top: -550px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.34) 0%, rgba(37, 99, 235, 0) 70%);
+      pointer-events: none;
+    }
+    .sh-stage {
+      position: absolute;
+      inset: 0;
+      padding: 110px 140px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 60px;
+      perspective: 1400px;
+    }
+    .sh-copy {
+      width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      z-index: 10;
+    }
+    .sh-eyebrow {
+      align-self: flex-start;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: #081959;
+      border: 1px solid #60a5fa;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .sh-title {
+      font-size: 104px;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+    .sh-title-light {
+      display: block;
+      font-weight: 400;
+      color: #dbeafe;
+    }
+    .sh-title-bold {
+      display: block;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .sh-cards-col {
+      position: relative;
+      width: 760px;
+      height: 760px;
+      perspective: 1200px;
+    }
+    .sh-streak {
+      position: absolute;
+      right: -80px;
+      height: 74px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      background: rgba(8, 25, 89, 0.28);
+      pointer-events: none;
+    }
+    .sh-streak-1 { top: 175px; width: 420px; }
+    .sh-streak-2 { top: 385px; width: 520px; }
+    .sh-streak-3 { top: 575px; width: 390px; }
+    .sh-card {
+      position: absolute;
+      width: 680px;
+      padding: 24px 30px;
+      border-radius: 22px;
+      background: #081236;
+      border: 1.5px solid #3b82f6;
+      box-shadow: 0 26px 60px rgba(4, 10, 38, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      color: #ffffff;
+    }
+    .sh-card-0 { top: 20px; right: 24px; z-index: 4; }
+    .sh-card-1 { top: 188px; right: 82px; z-index: 5; }
+    .sh-card-2 { top: 360px; right: 12px; z-index: 6; }
+    .sh-card-3 { top: 532px; right: 54px; z-index: 7; }
+    .sh-card-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .sh-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .sh-ic-amber { background: #b45309; color: #ffffff; }
+    .sh-ic-sky { background: #0369a1; color: #ffffff; }
+    .sh-ic-green { background: #047857; color: #ffffff; }
+    .sh-ic-indigo { background: #3730a3; color: #ffffff; }
+    .sh-app {
+      font-size: 30px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .sh-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      color: #bfdbfe;
+      margin-top: 2px;
+    }
+    .sh-cost {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 800;
+      color: #fbbf24;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-hook" data-width="1920" data-height="1080">
+    <div id="sh-clip" class="clip" data-start="0" data-duration="2.6" data-track-index="0">
+      <div class="sh-bg"></div>
+      <div id="sh-halo" class="sh-halo" data-layout-ignore></div>
+
+      <div id="sh-stage" class="sh-stage">
+        <div id="sh-copy" class="sh-copy">
+          <div id="sh-eyebrow" class="sh-eyebrow">AI RECEIPT</div>
+          <h1 id="sh-title" class="sh-title">
+            <span class="sh-title-light">Free plan?</span>
+            <span class="sh-title-bold">Still racking up a tab.</span>
+          </h1>
+        </div>
+
+        <div id="sh-cards" class="sh-cards-col" data-layout-allow-overflow>
+          <div id="sh-s1" class="sh-streak sh-streak-1" data-layout-ignore></div>
+          <div id="sh-s2" class="sh-streak sh-streak-2" data-layout-ignore></div>
+          <div id="sh-s3" class="sh-streak sh-streak-3" data-layout-ignore></div>
+
+          <div id="sh-c0" class="sh-card sh-card-0">
+            <div class="sh-card-left">
+              <div class="sh-icon sh-ic-amber">CC</div>
+              <div>
+                <div class="sh-app">Claude Code</div>
+                <div class="sh-meta">Sonnet 4</div>
+              </div>
+            </div>
+            <div class="sh-cost">$18.40</div>
+          </div>
+
+          <div id="sh-c1" class="sh-card sh-card-1">
+            <div class="sh-card-left">
+              <div class="sh-icon sh-ic-green">CX</div>
+              <div>
+                <div class="sh-app">Codex CLI</div>
+                <div class="sh-meta">GPT-5.3</div>
+              </div>
+            </div>
+            <div class="sh-cost">$16.25</div>
+          </div>
+
+          <div id="sh-c2" class="sh-card sh-card-2">
+            <div class="sh-card-left">
+              <div class="sh-icon sh-ic-sky">AG</div>
+              <div>
+                <div class="sh-app">Antigravity</div>
+                <div class="sh-meta">Gemini 3</div>
+              </div>
+            </div>
+            <div class="sh-cost">$5.80</div>
+          </div>
+
+          <div id="sh-c3" class="sh-card sh-card-3">
+            <div class="sh-card-left">
+              <div class="sh-icon sh-ic-indigo">DS</div>
+              <div>
+                <div class="sh-app">DeepSeek</div>
+                <div class="sh-meta">V4 Pro</div>
+              </div>
+            </div>
+            <div class="sh-cost">$1.70</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const audio = window.__AFTERPARTY_AUDIO;
+
+      tl.fromTo(
+        '#sh-copy',
+        { opacity: 0.94, x: -16 },
+        { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out' },
+        0
+      );
+
+      ['#sh-s1', '#sh-s2', '#sh-s3'].forEach((sel, idx) => {
+        tl.fromTo(
+          sel,
+          { opacity: 0, x: 180 },
+          { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' },
+          0.16 + idx * 0.24
+        );
+      });
+
+      const beats = [0.0, 0.38, 0.78, 1.15];
+      beats.forEach((t, idx) => {
+        const startOpacity = idx === 0 ? 0.96 : 0;
+        const startY = idx === 0 ? 12 : 42;
+        tl.fromTo(
+          `#sh-c${idx}`,
+          { opacity: startOpacity, y: startY, scale: idx === 0 ? 0.98 : 0.86, rotateX: idx === 0 ? 0 : 12 },
+          { opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 0.32, ease: 'back.out(1.35)' },
+          t
+        );
+      });
+
+      if (audio && Array.isArray(audio.frames)) {
+        [0.55, 1.1, 1.65, 2.2].forEach((t) => {
+          const f = Math.min(audio.frames.length - 1, Math.round(t * audio.fps));
+          const rms = audio.frames[f] ? audio.frames[f][0] : 0.4;
+          tl.fromTo(
+            '#sh-halo',
+            { scale: 0.95, opacity: 0.4 },
+            { scale: 1 + rms * 0.25, opacity: 0.55 + rms * 0.35, duration: 0.22, ease: 'power2.out' },
+            t
+          );
+        });
+      }
+
+      tl.fromTo(
+        '#sh-stage',
+        { scale: 1, x: 0, filter: 'blur(0px)' },
+        { scale: 1.16, x: -120, filter: 'blur(12px)', duration: 0.2, ease: 'power4.in', immediateRender: false },
+        2.4
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['scene-hook'] = tl;
+    })();
+  </script>
+</template>

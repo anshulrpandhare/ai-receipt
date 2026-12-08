@@ -153,21 +153,6 @@ function buildRateSummary(m: ModelLinePayload): string {
   return `rate/1M: ${parts.join(' · ')}`;
 }
 
-function buildCostSplit(m: ModelLinePayload): string {
-  if (m.costStatus !== 'KNOWN') return '';
-  const parts: string[] = [];
-  if (m.inputCostFormatted && (m.inputTokens > 0 || m.inputCostFormatted !== '$0.00')) {
-    parts.push(`in ${m.inputCostFormatted}`);
-  }
-  if (m.outputCostFormatted && (m.outputTokens > 0 || m.reasoningTokens > 0 || m.outputCostFormatted !== '$0.00')) {
-    parts.push(`out ${m.outputCostFormatted}`);
-  }
-  if (m.cachedCostFormatted && (m.cachedReadTokens + m.cachedWriteTokens > 0 || m.cachedCostFormatted !== '$0.00')) {
-    parts.push(`cache ${m.cachedCostFormatted}`);
-  }
-  return parts.length > 0 ? `cost: ${parts.join(' · ')}` : '';
-}
-
 function renderDashboard(data: ReceiptPayload): void {
   currentPayload = data;
   if (data.kind === 'receipt') {
@@ -204,18 +189,17 @@ function renderDashboard(data: ReceiptPayload): void {
                 ? Math.max(4, Math.round((Number(BigInt(m.totalCostPicoUsd || '0')) / maxCost) * 100))
                 : 0;
             const cached = m.cachedReadTokens + m.cachedWriteTokens;
-            const splitText = buildCostSplit(m);
             const rateText = buildRateSummary(m);
             return `<div class="model-item">
               <div class="model-top">
                 <span class="model-name">${esc(m.displayName)}</span>
                 <span class="model-cost ${m.costStatus === 'UNKNOWN' ? 'unk' : ''}">${esc(m.costFormatted)}</span>
               </div>
+              ${rateText ? `<div class="model-rate">${esc(rateText)}</div>` : ''}
               <div class="model-meta">
                 <span>${fmtNum(m.calls)} calls · in ${fmtNum(m.inputTokens)} · out ${fmtNum(m.outputTokens)}${cached > 0 ? ` · cache ${fmtNum(cached)}` : ''}</span>
                 <span class="badge-mini">${esc(m.accuracy)}</span>
               </div>
-              ${splitText || rateText ? `<div class="model-rate">${[splitText, rateText].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ')}</div>` : ''}
               ${pct > 0 ? `<div class="bar-track"><div class="bar-fill accent" style="width:${pct}%"></div></div>` : ''}
             </div>`;
           })

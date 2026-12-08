@@ -1,0 +1,3 @@
+Free plans and $20 subscriptions hide what your tokens actually cost.
+Receipt (`ai-receipt`) turns local sessions across 10 AI apps and CLIs into itemized thermal bills with `bigint` pico-dollar precision and 7 export formats—zero prompts ever leave your machine.
+github.com/anshulrpandhare/ai-receipt

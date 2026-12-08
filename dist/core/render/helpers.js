@@ -1,4 +1,4 @@
-import { formatMoney, formatWithCommas } from '../money.js';
+import { formatWithCommas } from '../money.js';
 export function getModelsList(data) {
     return data.kind === 'receipt' ? data.lineItems : data.byModel;
 }
@@ -28,23 +28,6 @@ export function formatModelRateSummary(m, sep = ' | ') {
         parts.push(`c-wr ${formatCompactUsdRate(r.cachedWritePerMillion)}`);
     }
     return `rate/1M: ${parts.join(sep)}`;
-}
-export function formatModelCostSplit(m, currency, sep = ' | ') {
-    if (m.costStatus !== 'KNOWN')
-        return undefined;
-    const parts = [];
-    if (m.inputTokens > 0 || m.inputCostPico > 0n) {
-        parts.push(`in ${formatMoney(m.inputCostPico, currency)}`);
-    }
-    if (m.outputTokens > 0 || m.reasoningTokens > 0 || m.outputCostPico > 0n) {
-        parts.push(`out ${formatMoney(m.outputCostPico, currency)}`);
-    }
-    if (m.cachedReadTokens + m.cachedWriteTokens > 0 || m.cachedCostPico > 0n) {
-        parts.push(`cache ${formatMoney(m.cachedCostPico, currency)}`);
-    }
-    if (parts.length === 0)
-        return undefined;
-    return `cost: ${parts.join(sep)}`;
 }
 export function formatModelExtras(m) {
     const extras = [];

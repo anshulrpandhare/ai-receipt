@@ -1,0 +1,413 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0c0d10;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sdm-part-a {
+      position: absolute;
+      inset: 0;
+      background: #0c0d10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 120px;
+      perspective: 1400px;
+    }
+    .sdm-glow {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 1400px;
+      height: 900px;
+      margin-left: -700px;
+      margin-top: -450px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.28) 0%, rgba(16, 62, 230, 0.14) 45%, rgba(12, 13, 16, 0) 75%);
+      pointer-events: none;
+    }
+    .sdm-stage-box {
+      position: relative;
+      width: 1120px;
+      margin-left: 240px;
+      transform-style: preserve-3d;
+    }
+    .sdm-window {
+      width: 100%;
+      background: #17191f;
+      border: 2px solid #2e3444;
+      border-radius: 26px;
+      padding: 36px 44px 40px 110px;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.72);
+      color: #f4f4f5;
+    }
+    .sdm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+    .sdm-uri {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .sdm-scope {
+      font-size: 36px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+    .sdm-total-box { text-align: right; }
+    .sdm-total-lbl { font-family: 'JetBrains Mono', monospace; font-size: 18px; color: #cbd5e1; }
+    .sdm-total-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 54px;
+      font-weight: 800;
+      color: #fbbf24;
+      font-variant-numeric: tabular-nums;
+    }
+    .sdm-tabs {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 28px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .sdm-tab {
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: 1.5px solid #334155;
+      background: #0c0d10;
+      color: #e2e8f0;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .sdm-tab-active {
+      background: #b45309;
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+    .sdm-bars { display: flex; flex-direction: column; gap: 20px; }
+    .sdm-brow { display: flex; flex-direction: column; gap: 10px; }
+    .sdm-bhead {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .sdm-bcost { color: #fbbf24; font-variant-numeric: tabular-nums; }
+    .sdm-track { height: 16px; border-radius: 999px; background: #232734; overflow: hidden; }
+    .sdm-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: #f59e0b;
+      transform-origin: left center;
+    }
+    .sdm-fill.sky { background: #38bdf8; }
+    .sdm-fill.emerald { background: #34d399; }
+
+    .sdm-float-pill {
+      position: absolute;
+      left: -340px;
+      width: 420px;
+      padding: 18px 26px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      z-index: 18;
+      white-space: nowrap;
+    }
+    .sdm-fp-1 { top: 132px; background: #92400e; border: 2px solid #fbbf24; color: #ffffff; }
+    .sdm-fp-2 { top: 264px; background: #0369a1; border: 2px solid #7dd3fc; color: #ffffff; }
+    .sdm-fp-3 { top: 396px; background: #065f46; border: 2px solid #6ee7b7; color: #ffffff; }
+    .sdm-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 96px;
+      height: 96px;
+      z-index: 30;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
+    }
+
+    .sdm-part-b {
+      position: absolute;
+      inset: 0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      overflow: hidden;
+    }
+    .sdm-lane {
+      width: 2800px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .sdm-chip {
+      padding: 16px 32px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      color: #0f172a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sdm-chip.blue { background: #103ee6; border-color: #103ee6; color: #ffffff; }
+    .sdm-chip.amber { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+    .sdm-marquee-hero { padding: 28px 64px; text-align: center; z-index: 12; }
+    .sdm-mh-title {
+      font-size: 92px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #0f172a;
+      line-height: 1.05;
+    }
+    .sdm-mh-light { font-weight: 400; color: #334155; }
+    .sdm-mh-accent { color: #103ee6; }
+  </style>
+
+  <div id="root" data-composition-id="scene-dashboard" data-width="1920" data-height="1080">
+    <div id="sdm-clip" class="clip" data-start="0" data-duration="5.45" data-track-index="0">
+      <div id="sdm-part-a" class="sdm-part-a">
+        <div id="sdm-glow" class="sdm-glow" data-layout-ignore></div>
+
+        <div id="sdm-stage-box" class="sdm-stage-box" data-layout-allow-overflow>
+          <div id="sdm-fp1" class="sdm-float-pill sdm-fp-1" data-layout-allow-overlap data-layout-allow-overflow>
+            <span>Budget</span><span>$42.15 / $50</span>
+          </div>
+          <div id="sdm-fp2" class="sdm-float-pill sdm-fp-2" data-layout-allow-overlap data-layout-allow-overflow>
+            <span>84.3% Used</span><span>On Track</span>
+          </div>
+          <div id="sdm-fp3" class="sdm-float-pill sdm-fp-3" data-layout-allow-overlap data-layout-allow-overflow>
+            <span>Cache Saved</span><span>$14.90</span>
+          </div>
+
+          <div class="sdm-window">
+            <div class="sdm-top">
+              <div>
+                <div class="sdm-uri" data-layout-ignore>ui://receipt/app.html · EXACT</div>
+                <div class="sdm-scope">This Week · All Installed AI Apps</div>
+              </div>
+              <div class="sdm-total-box">
+                <div class="sdm-total-lbl" data-layout-ignore>TOTAL (USD)</div>
+                <div class="sdm-total-val">$42.15</div>
+              </div>
+            </div>
+
+            <div class="sdm-tabs">
+              <span class="sdm-tab">Session</span>
+              <span class="sdm-tab">Today</span>
+              <span id="sdm-tab-week" class="sdm-tab sdm-tab-active">Week</span>
+              <span class="sdm-tab">Month</span>
+              <span class="sdm-tab">All Time</span>
+            </div>
+
+            <div class="sdm-bars">
+              <div class="sdm-brow">
+                <div class="sdm-bhead"><span>Claude Sonnet 4</span><span class="sdm-bcost">$18.40</span></div>
+                <div class="sdm-track"><div id="sdm-b0" class="sdm-fill"></div></div>
+              </div>
+              <div class="sdm-brow">
+                <div class="sdm-bhead"><span>GPT-5.3 Codex</span><span class="sdm-bcost">$16.25</span></div>
+                <div class="sdm-track"><div id="sdm-b1" class="sdm-fill sky"></div></div>
+              </div>
+              <div class="sdm-brow">
+                <div class="sdm-bhead"><span>Gemini 3 Pro</span><span class="sdm-bcost">$5.80</span></div>
+                <div class="sdm-track"><div id="sdm-b2" class="sdm-fill emerald"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="sdm-cursor" class="sdm-cursor" data-layout-ignore>
+            <svg viewBox="0 0 24 24" width="96" height="96">
+              <path d="M5 3 L5 19 L9 15 L12 22 L15 20.5 L11.5 14 L18 14 Z" fill="#ffffff" stroke="#0c0d10" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div id="sdm-part-b" class="sdm-part-b">
+        <div id="sdm-lane-0" class="sdm-lane" data-layout-allow-overflow data-layout-ignore>
+          <span class="sdm-chip blue">Antigravity</span>
+          <span class="sdm-chip">Claude Code</span>
+          <span class="sdm-chip amber">Codex CLI</span>
+          <span class="sdm-chip">Gemini CLI</span>
+          <span class="sdm-chip blue">DeepSeek Harness</span>
+          <span class="sdm-chip">Cline / Roo</span>
+          <span class="sdm-chip">Continue</span>
+          <span class="sdm-chip amber">Aider</span>
+          <span class="sdm-chip">OpenCode</span>
+          <span class="sdm-chip blue">Generic --file</span>
+        </div>
+
+        <div id="sdm-lane-1" class="sdm-lane" data-layout-allow-overflow data-layout-ignore>
+          <span class="sdm-chip">OpenCode</span>
+          <span class="sdm-chip amber">Aider</span>
+          <span class="sdm-chip">Continue</span>
+          <span class="sdm-chip blue">Antigravity</span>
+          <span class="sdm-chip">Cline / Roo</span>
+          <span class="sdm-chip">Claude Code</span>
+          <span class="sdm-chip blue">Gemini CLI</span>
+          <span class="sdm-chip amber">Codex CLI</span>
+          <span class="sdm-chip">DeepSeek Harness</span>
+          <span class="sdm-chip">statusline</span>
+        </div>
+
+        <div id="sdm-mh" class="sdm-marquee-hero">
+          <h2 class="sdm-mh-title">
+            <span class="sdm-mh-accent">10 AI apps.</span> <span class="sdm-mh-light">One register.</span>
+          </h2>
+        </div>
+
+        <div id="sdm-lane-2" class="sdm-lane" data-layout-allow-overflow data-layout-ignore>
+          <span class="sdm-chip amber">!receipt</span>
+          <span class="sdm-chip">receipt audit week</span>
+          <span class="sdm-chip blue">All Apps Scope</span>
+          <span class="sdm-chip">Budgets</span>
+          <span class="sdm-chip">doctor</span>
+          <span class="sdm-chip blue">MCP App Widget</span>
+          <span class="sdm-chip">statusline</span>
+          <span class="sdm-chip amber">Zero Telemetry</span>
+          <span class="sdm-chip">Local Only</span>
+        </div>
+
+        <div id="sdm-lane-3" class="sdm-lane" data-layout-allow-overflow data-layout-ignore>
+          <span class="sdm-chip">Gemini CLI</span>
+          <span class="sdm-chip blue">Claude Code</span>
+          <span class="sdm-chip">Antigravity</span>
+          <span class="sdm-chip amber">Codex CLI</span>
+          <span class="sdm-chip">DeepSeek Harness</span>
+          <span class="sdm-chip">Aider</span>
+          <span class="sdm-chip blue">Cline / Roo</span>
+          <span class="sdm-chip">Continue</span>
+          <span class="sdm-chip">OpenCode</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      gsap.set('#sdm-part-b', { opacity: 0 });
+      const tl = gsap.timeline({ paused: true });
+      const audio = window.__AFTERPARTY_AUDIO;
+
+      tl.fromTo(
+        '#sdm-stage-box',
+        { opacity: 0, y: 140, scale: 0.9, rotateX: 12 },
+        { opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 0.42, ease: 'expo.out' },
+        0
+      );
+
+      ['#sdm-fp1', '#sdm-fp2', '#sdm-fp3'].forEach((sel, idx) => {
+        tl.fromTo(
+          sel,
+          { opacity: 0, x: -70, scale: 0.88 },
+          { opacity: 1, x: 0, scale: 1, duration: 0.3, ease: 'back.out(1.45)' },
+          0.35 + idx * 0.45
+        );
+      });
+
+      tl.fromTo(
+        '#sdm-cursor',
+        { opacity: 0, x: 780, y: 660 },
+        { opacity: 1, x: 470, y: 205, duration: 0.48, ease: 'power3.out' },
+        0.55
+      );
+      tl.fromTo(
+        '#sdm-cursor',
+        { scale: 1 },
+        { scale: 0.84, duration: 0.08, ease: 'power2.in', immediateRender: false },
+        1.02
+      );
+      tl.fromTo(
+        '#sdm-cursor',
+        { scale: 0.84 },
+        { scale: 1, duration: 0.14, ease: 'power2.out', immediateRender: false },
+        1.1
+      );
+      tl.fromTo('#sdm-tab-week', { scale: 1 }, { scale: 1.08, duration: 0.14, ease: 'power2.out' }, 1.06);
+      tl.fromTo(
+        '#sdm-tab-week',
+        { scale: 1.08 },
+        { scale: 1, duration: 0.2, ease: 'power2.inOut', immediateRender: false },
+        1.2
+      );
+
+      tl.fromTo('#sdm-b0', { scaleX: 0 }, { scaleX: 0.92, duration: 0.44, ease: 'expo.out' }, 1.12);
+      tl.fromTo('#sdm-b1', { scaleX: 0 }, { scaleX: 0.81, duration: 0.44, ease: 'expo.out' }, 1.24);
+      tl.fromTo('#sdm-b2', { scaleX: 0 }, { scaleX: 0.32, duration: 0.44, ease: 'expo.out' }, 1.36);
+
+      if (audio && Array.isArray(audio.frames)) {
+        [0.05, 1.1, 1.9].forEach((t) => {
+          const f = Math.min(audio.frames.length - 1, Math.round((17.35 + t) * audio.fps));
+          const bass = audio.frames[f] ? audio.frames[f][1] : 0.7;
+          tl.fromTo(
+            '#sdm-glow',
+            { scale: 0.94, opacity: 0.5 },
+            { scale: 1 + bass * 0.14, opacity: 0.7 + bass * 0.25, duration: 0.22, ease: 'power2.out' },
+            t
+          );
+        });
+      }
+
+      tl.fromTo(
+        '#sdm-part-a',
+        { opacity: 1, x: 0, filter: 'blur(0px)' },
+        { opacity: 0, x: -240, filter: 'blur(12px)', duration: 0.2, ease: 'power4.in', immediateRender: false },
+        2.62
+      );
+      tl.fromTo(
+        '#sdm-part-b',
+        { opacity: 0 },
+        { opacity: 1, duration: 0.12, ease: 'none' },
+        2.78
+      );
+      tl.fromTo(
+        '#sdm-mh',
+        { opacity: 0, scale: 0.92, filter: 'blur(8px)' },
+        { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.32, ease: 'power4.out' },
+        2.82
+      );
+
+      tl.fromTo('#sdm-lane-0', { x: -80 }, { x: -460, duration: 2.7, ease: 'none' }, 2.75);
+      tl.fromTo('#sdm-lane-1', { x: -420 }, { x: -40, duration: 2.7, ease: 'none' }, 2.75);
+      tl.fromTo('#sdm-lane-2', { x: -40 }, { x: -430, duration: 2.7, ease: 'none' }, 2.75);
+      tl.fromTo('#sdm-lane-3', { x: -390 }, { x: -20, duration: 2.7, ease: 'none' }, 2.75);
+
+      tl.fromTo(
+        '#sdm-part-b',
+        { x: 0, filter: 'blur(0px)' },
+        { x: -160, opacity: 0, filter: 'blur(10px)', duration: 0.16, ease: 'power4.in', immediateRender: false },
+        5.29
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['scene-dashboard'] = tl;
+    })();
+  </script>
+</template>

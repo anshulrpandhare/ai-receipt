@@ -1,0 +1,269 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f6f8fc;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sf-stage {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #eff6ff 100%);
+      display: grid;
+      place-items: center;
+      perspective: 1400px;
+    }
+    .sf-center-copy {
+      position: relative;
+      z-index: 12;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .sf-title {
+      font-size: 86px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #0f172a;
+      line-height: 1.04;
+    }
+    .sf-title-accent { color: #103ee6; }
+    .sf-formats {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: 0.04em;
+    }
+    .sf-card {
+      position: absolute;
+      width: 470px;
+      padding: 28px 34px;
+      border-radius: 24px;
+      box-shadow: 0 32px 68px rgba(15, 23, 42, 0.16);
+      font-family: 'JetBrains Mono', monospace;
+      border: 2.5px solid #cbd5e1;
+      z-index: 6;
+    }
+    .sf-c0 { left: 100px; top: 88px; background: #fcf8f2; border-color: #9a3412; }
+    .sf-c1 { right: 100px; top: 88px; background: #f8fcfe; border-color: #0369a1; }
+    .sf-c2 { left: 100px; bottom: 88px; background: #fafdfb; border-color: #047857; }
+    .sf-c3 { right: 100px; bottom: 88px; background: #f9fbff; border-color: #1d4ed8; }
+    .sf-c-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .sf-c-theme { font-size: 28px; font-weight: 800; }
+    .sf-c-ext {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .sf-c-line { font-size: 28px; font-weight: 600; color: #1e293b; }
+
+    .sf-cta-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      z-index: 20;
+    }
+    .sf-cta-label {
+      font-size: 44px;
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: -0.02em;
+    }
+    .sf-cta-btn {
+      padding: 26px 52px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 38px;
+      font-weight: 700;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      white-space: nowrap;
+    }
+    .sf-cta-btn span { color: #fbbf24; }
+    .sf-zoom-pill {
+      position: absolute;
+      width: 420px;
+      height: 100px;
+      border-radius: 999px;
+      background: #fdfbf7;
+      border: 4px solid #0f172a;
+      left: 50%;
+      top: 54%;
+      margin-left: -210px;
+      margin-top: -50px;
+      z-index: 25;
+      pointer-events: none;
+    }
+    .sf-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 108px;
+      height: 108px;
+      z-index: 30;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.25));
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-fanout" data-width="1920" data-height="1080">
+    <div id="sf-clip" class="clip" data-start="0" data-duration="3.7" data-track-index="0">
+      <div class="sf-stage">
+        <div id="sf-center" class="sf-center-copy">
+          <h2 class="sf-title"><span class="sf-title-accent">7 Export</span> Formats.</h2>
+          <div class="sf-formats">PDF · HTML · PNG · SVG · CSV · MD · JSON</div>
+        </div>
+
+        <div id="sf-c0" class="sf-card sf-c0" data-layout-allow-overflow>
+          <div class="sf-c-top">
+            <span class="sf-c-theme" style="color:#9a3412;">Claude Code</span>
+            <span class="sf-c-ext" style="background:#9a3412;">PDF</span>
+          </div>
+          <div class="sf-c-line">Print-ready thermal bill</div>
+        </div>
+
+        <div id="sf-c1" class="sf-card sf-c1" data-layout-allow-overflow>
+          <div class="sf-c-top">
+            <span class="sf-c-theme" style="color:#0369a1;">Antigravity</span>
+            <span class="sf-c-ext" style="background:#0369a1;">HTML</span>
+          </div>
+          <div class="sf-c-line">Light + dark theme toggle</div>
+        </div>
+
+        <div id="sf-c2" class="sf-card sf-c2" data-layout-allow-overflow>
+          <div class="sf-c-top">
+            <span class="sf-c-theme" style="color:#047857;">Codex CLI</span>
+            <span class="sf-c-ext" style="background:#047857;">PNG</span>
+          </div>
+          <div class="sf-c-line">Crisp vector SVG &amp; PNG</div>
+        </div>
+
+        <div id="sf-c3" class="sf-card sf-c3" data-layout-allow-overflow>
+          <div class="sf-c-top">
+            <span class="sf-c-theme" style="color:#1d4ed8;">Gemini CLI</span>
+            <span class="sf-c-ext" style="background:#1d4ed8;">JSON</span>
+          </div>
+          <div class="sf-c-line">CSV, Markdown &amp; JSON</div>
+        </div>
+
+        <div id="sf-cta-stage" class="sf-cta-stage">
+          <div id="sf-cta-lbl" class="sf-cta-label">Run from any terminal</div>
+          <div id="sf-cta-btn" class="sf-cta-btn"><span>$</span> receipt print</div>
+        </div>
+
+        <div id="sf-zoom-pill" class="sf-zoom-pill" data-layout-ignore></div>
+
+        <div id="sf-cursor" class="sf-cursor" data-layout-ignore>
+          <svg viewBox="0 0 24 24" width="108" height="108">
+            <path d="M5 3 L5 19 L9 15 L12 22 L15 20.5 L11.5 14 L18 14 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      gsap.set('#sf-cta-stage', { opacity: 0 });
+      gsap.set('#sf-zoom-pill', { opacity: 0, scale: 0.5 });
+      gsap.set('#sf-cursor', { opacity: 0, x: 1450, y: 1020 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(
+        '#sf-center',
+        { opacity: 0, scale: 0.88, filter: 'blur(8px)' },
+        { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.28, ease: 'power4.out' },
+        0.04
+      );
+
+      const fans = [
+        { sel: '#sf-c0', sx: 460, sy: 260, rz: -6, ry: 12 },
+        { sel: '#sf-c1', sx: -460, sy: 260, rz: 6, ry: -12 },
+        { sel: '#sf-c2', sx: 460, sy: -260, rz: 5, ry: 10 },
+        { sel: '#sf-c3', sx: -460, sy: -260, rz: -5, ry: -10 },
+      ];
+      fans.forEach((f, idx) => {
+        tl.fromTo(
+          f.sel,
+          { opacity: 0, x: f.sx, y: f.sy, scale: 0.65, rotateZ: 0, rotateY: 0 },
+          { opacity: 1, x: 0, y: 0, scale: 1, rotateZ: f.rz, rotateY: f.ry, duration: 0.46, ease: 'expo.out' },
+          0.18 + idx * 0.07
+        );
+      });
+
+      tl.fromTo(
+        '#sf-center',
+        { opacity: 1, scale: 1 },
+        { opacity: 0, scale: 0.82, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in', immediateRender: false },
+        2.0
+      );
+      fans.forEach((f) => {
+        tl.fromTo(
+          f.sel,
+          { opacity: 1, scale: 1 },
+          { opacity: 0, x: -f.sx * 0.5, y: -f.sy * 0.5, scale: 0.85, duration: 0.2, ease: 'power3.in', immediateRender: false },
+          2.0
+        );
+      });
+
+      tl.fromTo(
+        '#sf-cta-stage',
+        { opacity: 0, scale: 0.92 },
+        { opacity: 1, scale: 1, duration: 0.24, ease: 'power4.out' },
+        2.16
+      );
+      tl.fromTo(
+        '#sf-cursor',
+        { opacity: 0, x: 1450, y: 1000 },
+        { opacity: 1, x: 1020, y: 585, duration: 0.42, ease: 'power3.out' },
+        2.28
+      );
+      tl.fromTo(
+        '#sf-cursor',
+        { scale: 1 },
+        { scale: 0.84, duration: 0.08, ease: 'power2.in', immediateRender: false },
+        2.7
+      );
+      tl.fromTo(
+        '#sf-cta-btn',
+        { scale: 1 },
+        { scale: 0.94, duration: 0.08, ease: 'power2.in', immediateRender: false },
+        2.7
+      );
+
+      tl.fromTo(
+        '#sf-zoom-pill',
+        { opacity: 0, scale: 0.7 },
+        { opacity: 1, scale: 1.1, duration: 0.08, ease: 'none' },
+        2.78
+      );
+      tl.fromTo(
+        '#sf-zoom-pill',
+        { scale: 1.1 },
+        { scale: 18, duration: 0.84, ease: 'power4.in', immediateRender: false },
+        2.86
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['scene-fanout'] = tl;
+    })();
+  </script>
+</template>

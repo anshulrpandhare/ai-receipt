@@ -1,0 +1,390 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #e9e5dc;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sr-part-a {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 68% 46%, #f4f0e8 0%, #e9e5dc 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 140px;
+      gap: 88px;
+      perspective: 1400px;
+    }
+    .sr-copy {
+      width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .sr-pill-tag {
+      align-self: flex-start;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: #18181b;
+      color: #fde68a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .sr-heading {
+      font-size: 86px;
+      font-weight: 800;
+      line-height: 1.03;
+      letter-spacing: -0.035em;
+      color: #18181b;
+    }
+    .sr-heading-accent {
+      color: #92400e;
+    }
+    .sr-sub {
+      font-size: 32px;
+      line-height: 1.38;
+      color: #3f3f46;
+      font-weight: 500;
+    }
+    .sr-receipt-wrap {
+      width: 720px;
+      filter: drop-shadow(0 30px 64px rgba(24, 24, 27, 0.24));
+      transform-style: preserve-3d;
+    }
+    .sr-zigzag {
+      display: block;
+      width: 100%;
+      height: 12px;
+      background: #fdfbf7;
+    }
+    .sr-zz-top {
+      clip-path: polygon(0% 100%, 3.57% 0%, 7.14% 100%, 10.71% 0%, 14.28% 100%, 17.85% 0%, 21.42% 100%, 25% 0%, 28.57% 100%, 32.14% 0%, 35.71% 100%, 39.28% 0%, 42.85% 100%, 46.42% 0%, 50% 100%, 53.57% 0%, 57.14% 100%, 60.71% 0%, 64.28% 100%, 67.85% 0%, 71.42% 100%, 75% 0%, 78.57% 100%, 82.14% 0%, 85.71% 100%, 89.28% 0%, 92.85% 100%, 96.42% 0%, 100% 100%);
+      margin-bottom: -1px;
+    }
+    .sr-zz-bot {
+      clip-path: polygon(0% 0%, 3.57% 100%, 7.14% 0%, 10.71% 100%, 14.28% 0%, 17.85% 100%, 21.42% 0%, 25% 100%, 28.57% 0%, 32.14% 100%, 35.71% 0%, 39.28% 100%, 42.85% 0%, 46.42% 100%, 50% 0%, 53.57% 100%, 57.14% 0%, 60.71% 100%, 64.28% 0%, 67.85% 100%, 71.42% 0%, 75% 100%, 78.57% 0%, 82.14% 100%, 85.71% 0%, 89.28% 100%, 92.85% 0%, 96.42% 100%, 100% 0%);
+      margin-top: -1px;
+    }
+    .sr-paper {
+      background: #fdfbf7;
+      color: #18181b;
+      padding: 36px 44px 30px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .sr-head { text-align: center; margin-bottom: 18px; }
+    .sr-wordmark { font-size: 36px; font-weight: 800; letter-spacing: 0.08em; color: #18181b; }
+    .sr-tagline { font-size: 18px; letter-spacing: 0.1em; color: #52525b; margin-top: 4px; }
+    .sr-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 2px dashed #a1a1aa;
+      border-bottom: 2px solid #a1a1aa;
+      padding: 12px 0;
+      margin-bottom: 18px;
+      font-size: 20px;
+      color: #3f3f46;
+    }
+    .sr-exact {
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #78350f;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .sr-rows { display: flex; flex-direction: column; gap: 14px; }
+    .sr-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px dashed #d4d4d8;
+      padding-bottom: 10px;
+    }
+    .sr-mname { font-size: 30px; font-weight: 700; color: #18181b; }
+    .sr-mmeta { font-size: 18px; color: #52525b; margin-top: 2px; }
+    .sr-mcost { font-size: 32px; font-weight: 800; color: #92400e; font-variant-numeric: tabular-nums; }
+    .sr-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 3px solid #18181b;
+      font-size: 34px;
+      font-weight: 800;
+    }
+    .sr-total-num { font-size: 46px; color: #92400e; font-variant-numeric: tabular-nums; }
+    .sr-barcode { margin-top: 20px; text-align: center; color: #18181b; }
+    .sr-hash { margin-top: 6px; font-size: 16px; color: #52525b; letter-spacing: 0.08em; }
+
+    .sr-part-b {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f1f5f9 75%);
+      display: grid;
+      place-items: center;
+      perspective: 1400px;
+    }
+    .sr-orbit-center {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      font-size: 72px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: #0f172a;
+      display: flex;
+      gap: 20px;
+      align-items: baseline;
+    }
+    .sr-oc-w1 { color: #0f172a; }
+    .sr-oc-w2 { color: #103ee6; }
+    .sr-oc-w3 { color: #92400e; }
+    .sr-orbit-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      z-index: 4;
+    }
+    .sr-orb {
+      position: absolute;
+      width: 450px;
+      margin-left: -225px;
+      margin-top: -155px;
+      padding: 28px 32px;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 28px 60px rgba(15, 23, 42, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .sr-orb-top { top: -320px; left: 0; }
+    .sr-orb-right { top: 0; left: 645px; }
+    .sr-orb-bot { top: 320px; left: 0; }
+    .sr-orb-left { top: 0; left: -645px; }
+    .sr-orb-head {
+      font-size: 30px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .sr-orb-sub {
+      font-size: 30px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .sr-orb-cost {
+      font-size: 40px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-receipt" data-width="1920" data-height="1080">
+    <div id="sr-clip" class="clip" data-start="0" data-duration="6.35" data-track-index="0">
+      <div id="sr-part-a" class="sr-part-a">
+        <div id="sr-copy" class="sr-copy">
+          <div class="sr-pill-tag">BIGINT PICO-DOLLAR MATH</div>
+          <h2 class="sr-heading">Your real <span class="sr-heading-accent">AI register.</span></h2>
+          <p class="sr-sub">
+            Exact API-equivalent cost for every input, output, and cached token.
+          </p>
+        </div>
+
+        <div id="sr-wrap" class="sr-receipt-wrap">
+          <div class="sr-zigzag sr-zz-top" data-layout-ignore></div>
+          <div class="sr-paper">
+            <div class="sr-head">
+              <div class="sr-wordmark">AI RECEIPT</div>
+              <div class="sr-tagline" data-layout-ignore>LOCAL SESSION METERING REGISTER</div>
+            </div>
+            <div class="sr-meta">
+              <span data-layout-ignore>RCPT-20261208-DEMO</span>
+              <span data-layout-ignore>demo-workspace</span>
+              <span class="sr-exact" data-layout-ignore>EXACT</span>
+            </div>
+
+            <div class="sr-rows">
+              <div id="sr-r0" class="sr-row">
+                <div>
+                  <div class="sr-mname">Claude Sonnet 4</div>
+                  <div class="sr-mmeta" data-layout-ignore>42 calls · in 1.2M · out 380k</div>
+                </div>
+                <div class="sr-mcost">$18.40</div>
+              </div>
+              <div id="sr-r1" class="sr-row">
+                <div>
+                  <div class="sr-mname">GPT-5.3 Codex</div>
+                  <div class="sr-mmeta" data-layout-ignore>19 calls · in 610k · out 190k</div>
+                </div>
+                <div class="sr-mcost">$16.25</div>
+              </div>
+              <div id="sr-r2" class="sr-row">
+                <div>
+                  <div class="sr-mname">Gemini 3 Pro</div>
+                  <div class="sr-mmeta" data-layout-ignore>88 calls · cache 24.5M · out 210k</div>
+                </div>
+                <div class="sr-mcost">$5.80</div>
+              </div>
+              <div id="sr-r3" class="sr-row">
+                <div>
+                  <div class="sr-mname">DeepSeek V4 Pro</div>
+                  <div class="sr-mmeta" data-layout-ignore>64 calls · in 1.8M · cache 18M</div>
+                </div>
+                <div class="sr-mcost">$1.70</div>
+              </div>
+            </div>
+
+            <div id="sr-total" class="sr-total">
+              <span>TOTAL (USD)</span>
+              <span class="sr-total-num">$42.15</span>
+            </div>
+
+            <div id="sr-bar" class="sr-barcode">
+              <svg viewBox="0 0 360 36" width="360" height="36" aria-hidden="true">
+                <rect x="0" y="0" width="8" height="36" fill="currentColor" />
+                <rect x="14" y="0" width="4" height="36" fill="currentColor" />
+                <rect x="24" y="0" width="12" height="36" fill="currentColor" />
+                <rect x="44" y="0" width="6" height="36" fill="currentColor" />
+                <rect x="56" y="0" width="14" height="36" fill="currentColor" />
+                <rect x="78" y="0" width="4" height="36" fill="currentColor" />
+                <rect x="90" y="0" width="10" height="36" fill="currentColor" />
+                <rect x="108" y="0" width="6" height="36" fill="currentColor" />
+                <rect x="122" y="0" width="16" height="36" fill="currentColor" />
+                <rect x="146" y="0" width="4" height="36" fill="currentColor" />
+                <rect x="158" y="0" width="12" height="36" fill="currentColor" />
+                <rect x="178" y="0" width="8" height="36" fill="currentColor" />
+                <rect x="194" y="0" width="6" height="36" fill="currentColor" />
+                <rect x="208" y="0" width="14" height="36" fill="currentColor" />
+                <rect x="230" y="0" width="4" height="36" fill="currentColor" />
+                <rect x="242" y="0" width="10" height="36" fill="currentColor" />
+                <rect x="260" y="0" width="8" height="36" fill="currentColor" />
+                <rect x="276" y="0" width="14" height="36" fill="currentColor" />
+                <rect x="298" y="0" width="6" height="36" fill="currentColor" />
+                <rect x="312" y="0" width="12" height="36" fill="currentColor" />
+                <rect x="332" y="0" width="8" height="36" fill="currentColor" />
+                <rect x="348" y="0" width="10" height="36" fill="currentColor" />
+              </svg>
+              <div class="sr-hash" data-layout-ignore>SHA256:9C9F21C2DC5E1AF9</div>
+            </div>
+          </div>
+          <div class="sr-zigzag sr-zz-bot" data-layout-ignore></div>
+        </div>
+      </div>
+
+      <div id="sr-part-b" class="sr-part-b" data-layout-allow-overflow>
+        <div class="sr-orbit-center">
+          <span id="sr-oc-1" class="sr-oc-w1">Tokens.</span>
+          <span id="sr-oc-2" class="sr-oc-w2">Cost.</span>
+          <span id="sr-oc-3" class="sr-oc-w3">Proof.</span>
+        </div>
+
+        <div id="sr-ring" class="sr-orbit-ring" data-layout-allow-overflow>
+          <div class="sr-orb sr-orb-top" style="border-color: #9a3412; background: #fcf8f2;">
+            <div class="sr-orb-head" style="color: #9a3412;">CLAUDE CODE</div>
+            <div class="sr-orb-sub">Claude Sonnet 4</div>
+            <div class="sr-orb-cost" style="color: #9a3412;">$18.40</div>
+          </div>
+          <div class="sr-orb sr-orb-right" style="border-color: #0369a1; background: #f8fcfe;">
+            <div class="sr-orb-head" style="color: #0369a1;">ANTIGRAVITY</div>
+            <div class="sr-orb-sub">Gemini 3 Pro</div>
+            <div class="sr-orb-cost" style="color: #0369a1;">$5.80</div>
+          </div>
+          <div class="sr-orb sr-orb-bot" style="border-color: #047857; background: #fafdfb;">
+            <div class="sr-orb-head" style="color: #047857;">CODEX CLI</div>
+            <div class="sr-orb-sub">GPT-5.3 Codex</div>
+            <div class="sr-orb-cost" style="color: #047857;">$16.25</div>
+          </div>
+          <div class="sr-orb sr-orb-left" style="border-color: #1d4ed8; background: #f9fbff;">
+            <div class="sr-orb-head" style="color: #1d4ed8;">GEMINI CLI</div>
+            <div class="sr-orb-sub">Gemini 2.5 Pro</div>
+            <div class="sr-orb-cost" style="color: #1d4ed8;">$2.10</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      gsap.set('#sr-part-b', { opacity: 0 });
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(
+        '#sr-copy',
+        { opacity: 0, x: -42, filter: 'blur(8px)' },
+        { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.36, ease: 'power4.out' },
+        0.04
+      );
+      tl.fromTo(
+        '#sr-wrap',
+        { opacity: 0, y: 100, scale: 0.88, rotateY: -12, rotateX: 8 },
+        { opacity: 1, y: 0, scale: 1, rotateY: 0, rotateX: 0, duration: 0.44, ease: 'expo.out' },
+        0.06
+      );
+
+      const rowStarts = [0.28, 0.74, 1.22, 1.6];
+      rowStarts.forEach((t, idx) => {
+        tl.fromTo(
+          `#sr-r${idx}`,
+          { opacity: 0, x: 26 },
+          { opacity: 1, x: 0, duration: 0.2, ease: 'power3.out' },
+          t
+        );
+      });
+
+      tl.fromTo(
+        '#sr-total',
+        { opacity: 0, scale: 0.88 },
+        { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(1.7)' },
+        3.35
+      );
+      tl.fromTo(
+        '#sr-bar',
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' },
+        3.52
+      );
+
+      tl.fromTo(
+        '#sr-part-a',
+        { opacity: 1, scale: 1, filter: 'blur(0px)' },
+        { opacity: 0, scale: 0.78, filter: 'blur(10px)', duration: 0.2, ease: 'power4.in', immediateRender: false },
+        4.0
+      );
+      tl.fromTo(
+        '#sr-part-b',
+        { opacity: 0 },
+        { opacity: 1, duration: 0.14, ease: 'none' },
+        4.14
+      );
+      tl.fromTo('#sr-oc-1', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power3.out' }, 4.18);
+      tl.fromTo('#sr-oc-2', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power3.out' }, 4.48);
+      tl.fromTo('#sr-oc-3', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power3.out' }, 4.78);
+
+      // End scale 1.0 so 30px font stays >= 30px (above 28px floor), no overlap with exit
+      tl.fromTo(
+        '#sr-ring',
+        { scale: 1.55, rotation: -35, opacity: 0 },
+        { scale: 1, rotation: 16, opacity: 1, duration: 1.96, ease: 'power2.out' },
+        4.16
+      );
+      tl.fromTo(
+        '#sr-ring',
+        { scale: 1, rotation: 16 },
+        { scale: 1.45, rotation: 48, opacity: 0, duration: 0.2, ease: 'power3.in', immediateRender: false },
+        6.14
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['scene-receipt'] = tl;
+    })();
+  </script>
+</template>

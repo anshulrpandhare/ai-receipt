@@ -1,0 +1,387 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #080d1a;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .se-dark {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, #101b38 0%, #080d1a 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .se-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1.5px, transparent 1.5px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+    .se-ghost {
+      position: absolute;
+      width: 580px;
+      height: 820px;
+      border-radius: 28px;
+      border: 4px dashed rgba(96, 165, 250, 0.18);
+      background: rgba(15, 23, 42, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+      padding: 54px;
+      pointer-events: none;
+    }
+    .se-ghost-bar {
+      height: 22px;
+      border-radius: 99px;
+      background: rgba(59, 130, 246, 0.16);
+    }
+    .se-ghost-bar.accent {
+      background: rgba(245, 158, 11, 0.22);
+      width: 68%;
+    }
+    .se-slot-stage {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 1520px;
+      height: 280px;
+    }
+    .se-phrase {
+      position: absolute;
+      font-size: 118px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      color: #f8fafc;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .se-light-w { font-weight: 300; color: #cbd5e1; }
+    .se-bold-w { font-weight: 800; color: #ffffff; }
+    .se-amber-w { font-weight: 900; color: #fbbf24; }
+
+    .se-studio {
+      position: absolute;
+      inset: 0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      z-index: 20;
+    }
+    .se-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      height: 132px;
+    }
+    .se-mark {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      background: #103ee6;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 46px;
+      font-weight: 800;
+      box-shadow: 0 20px 44px rgba(16, 62, 230, 0.28);
+      flex-shrink: 0;
+    }
+    .se-word-mask {
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 8px 0;
+    }
+    .se-word {
+      font-size: 92px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #0f172a;
+      line-height: 1.12;
+      white-space: nowrap;
+    }
+    .se-word-accent {
+      color: #103ee6;
+      font-weight: 400;
+      margin-left: 18px;
+    }
+    .se-cmd-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 22px 18px 34px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+    }
+    .se-prompt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 700;
+      color: #103ee6;
+    }
+    .se-typed {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 700;
+      color: #0f172a;
+      min-width: 220px;
+      white-space: nowrap;
+    }
+    .se-ch { display: inline-block; }
+    .se-btn {
+      padding: 18px 36px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      white-space: nowrap;
+      transform-origin: center center;
+    }
+    .se-zoom-fill {
+      position: absolute;
+      width: 240px;
+      height: 82px;
+      border-radius: 999px;
+      background: #0f172a;
+      left: 50%;
+      top: 50%;
+      margin-left: -120px;
+      margin-top: -41px;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .se-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 112px;
+      height: 112px;
+      z-index: 40;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.25));
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-escalation" data-width="1920" data-height="1080">
+    <div id="se-clip" class="clip" data-start="0" data-duration="5.4" data-track-index="0">
+      <div id="se-dark" class="se-dark">
+        <div class="se-dots" data-layout-ignore></div>
+        <div id="se-ghost" class="se-ghost" data-layout-ignore>
+          <div class="se-ghost-bar accent"></div>
+          <div class="se-ghost-bar"></div>
+          <div class="se-ghost-bar" style="width: 78%"></div>
+          <div class="se-ghost-bar accent" style="width: 52%"></div>
+          <div class="se-ghost-bar"></div>
+        </div>
+
+        <div class="se-slot-stage">
+          <div id="se-p0" class="se-phrase">
+            <span class="se-light-w">Free</span> <span class="se-bold-w">tier?</span>
+          </div>
+          <div id="se-p1" class="se-phrase">
+            <span class="se-light-w">Pro</span> <span class="se-bold-w">plan?</span>
+          </div>
+          <div id="se-p2" class="se-phrase">
+            <span class="se-light-w">The</span> <span class="se-amber-w">real bill.</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="se-studio" class="se-studio">
+        <div class="se-brand-row">
+          <div id="se-mark" class="se-mark">R</div>
+          <div id="se-word-mask" class="se-word-mask">
+            <div id="se-word" class="se-word">Receipt<span class="se-word-accent">CLI &amp; MCP</span></div>
+          </div>
+        </div>
+
+        <div id="se-cmd-row" class="se-cmd-row">
+          <span class="se-prompt">&gt;</span>
+          <span class="se-typed" aria-label="!receipt">
+            <span id="se-t0" class="se-ch">!</span><span id="se-t1" class="se-ch">r</span><span id="se-t2" class="se-ch">e</span><span id="se-t3" class="se-ch">c</span><span id="se-t4" class="se-ch">e</span><span id="se-t5" class="se-ch">i</span><span id="se-t6" class="se-ch">p</span><span id="se-t7" class="se-ch">t</span>
+          </span>
+          <div id="se-btn" class="se-btn">Print Bill</div>
+        </div>
+
+        <div id="se-zoom-fill" class="se-zoom-fill" data-layout-ignore></div>
+
+        <div id="se-cursor" class="se-cursor" data-layout-ignore>
+          <svg viewBox="0 0 24 24" width="112" height="112">
+            <path d="M5 3 L5 19 L9 15 L12 22 L15 20.5 L11.5 14 L18 14 Z" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      gsap.set('#se-studio', { opacity: 0 });
+      gsap.set('#se-zoom-fill', { opacity: 0, scale: 0.2 });
+      gsap.set('#se-cursor', { opacity: 0, x: 1420, y: 1120 });
+
+      const tl = gsap.timeline({ paused: true });
+      const audio = window.__AFTERPARTY_AUDIO;
+
+      tl.fromTo(
+        '#se-ghost',
+        { opacity: 0.14, scale: 0.9 },
+        { opacity: 0.36, scale: 1, duration: 0.28, ease: 'power3.out' },
+        0
+      );
+
+      tl.fromTo(
+        '#se-p0',
+        { opacity: 0, scale: 1.14, filter: 'blur(10px)' },
+        { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.16, ease: 'power4.out' },
+        0
+      );
+      tl.fromTo(
+        '#se-p0',
+        { opacity: 1, y: 0, filter: 'blur(0px)' },
+        { opacity: 0, y: -36, filter: 'blur(8px)', duration: 0.12, ease: 'power3.in', immediateRender: false },
+        0.64
+      );
+
+      tl.fromTo(
+        '#se-p1',
+        { opacity: 0, y: 36, filter: 'blur(8px)' },
+        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.16, ease: 'power4.out' },
+        0.74
+      );
+      tl.fromTo(
+        '#se-p1',
+        { opacity: 1, y: 0, filter: 'blur(0px)' },
+        { opacity: 0, y: -36, filter: 'blur(8px)', duration: 0.12, ease: 'power3.in', immediateRender: false },
+        1.48
+      );
+
+      // 3-word phrase (floor 1.05s) on from 1.56s -> 2.92s (1.36s visible)
+      tl.fromTo(
+        '#se-p2',
+        { opacity: 0, scale: 0.88, filter: 'blur(10px)' },
+        { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.2, ease: 'back.out(1.4)' },
+        1.56
+      );
+
+      if (audio && Array.isArray(audio.frames)) {
+        [0.45, 1.1, 1.85].forEach((t) => {
+          const f = Math.min(audio.frames.length - 1, Math.round((2.6 + t) * audio.fps));
+          const bass = audio.frames[f] ? audio.frames[f][1] : 0.6;
+          tl.fromTo(
+            '#se-ghost',
+            { scale: 1 },
+            { scale: 1 + bass * 0.045, duration: 0.18, ease: 'power2.out' },
+            t
+          );
+        });
+      }
+
+      tl.fromTo(
+        '#se-dark',
+        { opacity: 1 },
+        { opacity: 0, duration: 0.1, ease: 'power2.in', immediateRender: false },
+        2.84
+      );
+      tl.fromTo(
+        '#se-studio',
+        { opacity: 0 },
+        { opacity: 1, duration: 0.08, ease: 'none' },
+        2.88
+      );
+
+      tl.fromTo(
+        '#se-mark',
+        { scale: 0.6, x: 240, rotate: -14, opacity: 0 },
+        { scale: 1, x: 240, rotate: 0, opacity: 1, duration: 0.22, ease: 'back.out(1.7)' },
+        2.9
+      );
+      tl.fromTo(
+        '#se-mark',
+        { x: 240 },
+        { x: 0, duration: 0.34, ease: 'expo.out', immediateRender: false },
+        3.22
+      );
+      tl.fromTo(
+        '#se-word-mask',
+        { clipPath: 'inset(0 100% 0 0)' },
+        { clipPath: 'inset(0 0% 0 0)', duration: 0.36, ease: 'expo.out' },
+        3.24
+      );
+
+      tl.fromTo(
+        '#se-cmd-row',
+        { opacity: 0, y: 28, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'power3.out' },
+        3.35
+      );
+      for (let i = 0; i < 8; i++) {
+        tl.fromTo(
+          `#se-t${i}`,
+          { opacity: 0, y: 6 },
+          { opacity: 1, y: 0, duration: 0.05, ease: 'none' },
+          3.52 + i * 0.06
+        );
+      }
+
+      tl.fromTo(
+        '#se-cursor',
+        { opacity: 0, x: 1380, y: 980 },
+        { opacity: 1, x: 1125, y: 635, duration: 0.44, ease: 'power3.out' },
+        4.32
+      );
+      tl.fromTo(
+        '#se-cursor',
+        { scale: 1 },
+        { scale: 0.86, duration: 0.08, ease: 'power2.in', immediateRender: false },
+        4.76
+      );
+      tl.fromTo(
+        '#se-btn',
+        { scale: 1, backgroundColor: '#0f172a' },
+        { scale: 0.92, backgroundColor: '#103ee6', duration: 0.08, ease: 'power2.in', immediateRender: false },
+        4.76
+      );
+      tl.fromTo(
+        '#se-btn',
+        { scale: 0.92 },
+        { scale: 1.04, duration: 0.1, ease: 'back.out(2)', immediateRender: false },
+        4.84
+      );
+
+      // Non-overlapping zoom fill tweens
+      tl.fromTo(
+        '#se-zoom-fill',
+        { opacity: 0, scale: 0.8, x: 175, y: 108 },
+        { opacity: 1, scale: 1.2, x: 175, y: 108, duration: 0.08, ease: 'none' },
+        4.86
+      );
+      tl.fromTo(
+        '#se-zoom-fill',
+        { scale: 1.2, x: 175, y: 108 },
+        { scale: 28, x: 0, y: 0, duration: 0.46, ease: 'power4.in', immediateRender: false },
+        4.94
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['scene-escalation'] = tl;
+    })();
+  </script>
+</template>

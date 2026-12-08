@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "audio": "assets/music/don-toliver-after-party-30s.mp3",
+  "beats": [
+    {
+      "time": 0.025,
+      "strength": 0.146
+    },
+    {
+      "time": 0.555,
+      "strength": 0.367
+    },
+    {
+      "time": 1.105,
+      "strength": 0.4
+    },
+    {
+      "time": 1.655,
+      "strength": 0.352
+    },
+    {
+      "time": 2.205,
+      "strength": 0.422
+    },
+    {
+      "time": 2.765,
+      "strength": 0.881
+    },
+    {
+      "time": 3.315,
+      "strength": 0.589
+    },
+    {
+      "time": 3.855,
+      "strength": 0.916
+    },
+    {
+      "time": 4.395,
+      "strength": 0.55
+    },
+    {
+      "time": 4.945,
+      "strength": 0.305
+    },
+    {
+      "time": 5.535,
+      "strength": 0.877
+    },
+    {
+      "time": 6.095,
+      "strength": 0.641
+    },
+    {
+      "time": 6.655,
+      "strength": 0.913
+    },
+    {
+      "time": 7.185,
+      "strength": 0.645
+    },
+    {
+      "time": 7.735,
+      "strength": 0.788
+    },
+    {
+      "time": 8.245,
+      "strength": 0.453
+    },
+    {
+      "time": 8.735,
+      "strength": 0.814
+    },
+    {
+      "time": 9.215,
+      "strength": 0.552
+    },
+    {
+      "time": 9.765,
+      "strength": 0.834
+    },
+    {
+      "time": 10.325,
+      "strength": 0.649
+    },
+    {
+      "time": 10.875,
+      "strength": 0.339
+    },
+    {
+      "time": 11.415,
+      "strength": 0.746
+    },
+    {
+      "time": 11.975,
+      "strength": 0.646
+    },
+    {
+      "time": 12.535,
+      "strength": 0.824
+    },
+    {
+      "time": 13.075,
+      "strength": 0.614
+    },
+    {
+      "time": 13.625,
+      "strength": 0.768
+    },
+    {
+      "time": 14.095,
+      "strength": 0.405
+    },
+    {
+      "time": 14.585,
+      "strength": 0.247
+    },
+    {
+      "time": 15.095,
+      "strength": 0.122
+    },
+    {
+      "time": 15.645,
+      "strength": 0.143
+    },
+    {
+      "time": 16.195,
+      "strength": 0.124
+    },
+    {
+      "time": 16.745,
+      "strength": 0.195
+    },
+    {
+      "time": 17.305,
+      "strength": 0.785
+    },
+    {
+      "time": 17.865,
+      "strength": 0.64
+    },
+    {
+      "time": 18.415,
+      "strength": 0.842
+    },
+    {
+      "time": 18.965,
+      "strength": 0.635
+    },
+    {
+      "time": 19.515,
+      "strength": 0.791
+    },
+    {
+      "time": 19.965,
+      "strength": 0.402
+    },
+    {
+      "time": 20.435,
+      "strength": 0.903
+    },
+    {
+      "time": 20.985,
+      "strength": 0.588
+    },
+    {
+      "time": 21.545,
+      "strength": 0.858
+    },
+    {
+      "time": 22.095,
+      "strength": 0.565
+    },
+    {
+      "time": 22.665,
+      "strength": 0.272
+    },
+    {
+      "time": 23.205,
+      "strength": 0.871
+    },
+    {
+      "time": 23.935,
+      "strength": 0.576
+    },
+    {
+      "time": 24.485,
+      "strength": 0.907
+    },
+    {
+      "time": 25.045,
+      "strength": 0.853
+    },
+    {
+      "time": 25.585,
+      "strength": 0.655
+    },
+    {
+      "time": 26.145,
+      "strength": 1
+    },
+    {
+      "time": 26.685,
+      "strength": 0.627
+    },
+    {
+      "time": 27.245,
+      "strength": 0.828
+    },
+    {
+      "time": 27.795,
+      "strength": 0.623
+    },
+    {
+      "time": 28.355,
+      "strength": 0.433
+    },
+    {
+      "time": 28.905,
+      "strength": 0.159
+    },
+    {
+      "time": 29.365,
+      "strength": 0.353
+    },
+    {
+      "time": 29.825,
+      "strength": 0.065
+    }
+  ]
+}

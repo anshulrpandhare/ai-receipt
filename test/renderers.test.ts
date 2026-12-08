@@ -221,7 +221,7 @@ describe('Receipt Renderers & Golden Snapshots', () => {
 
     const md = renderMarkdownReceipt(budgetedAudit);
     expect(md).toContain(
-      '| Model | Calls | Input | Output | Cached | Tokens | Cost | Cost Split | Rate (/1M) |'
+      '| Model | Calls | Input | Output | Cached | Tokens | Cost | Rate (/1M) |'
     );
     expect(md).toContain('Prompt Cache Saved');
     expect(md).toContain('#### By Project');
@@ -230,12 +230,15 @@ describe('Receipt Renderers & Golden Snapshots', () => {
     const term = renderTerminalReceipt(budgetedAudit, { color: false });
     expect(term).toContain('Budget (weekly)');
     expect(term).toContain('rate/1M: in $3 | out $15 | cache $0.30');
-    expect(term).toContain('cost: in $0.04 | out $0.04 | cache $0.0024');
+    expect(term).not.toContain('cost: in ');
+    expect(term.indexOf('rate/1M: in $3')).toBeLessThan(term.indexOf('3 calls |'));
     expect(term).toContain('Cache Saved');
 
     const html = renderHtmlReceipt(budgetedAudit);
     expect(html).toContain('Budget (weekly)');
     expect(html).toContain('rate/1M: in $3');
+    expect(html).not.toContain('cost: in ');
+    expect(html.indexOf('rate/1M: in $3')).toBeLessThan(html.indexOf('3 calls &middot;'));
     expect(html).toContain('Cache Saved');
   });
 });

@@ -2,12 +2,7 @@ import { buildBarcodeModules } from '../integrity.js';
 import { formatMoney, formatWithCommas } from '../money.js';
 import { loadTheme } from '../themes.js';
 import type { AnyReceipt, ThemePack } from '../types.js';
-import {
-  formatModelCostSplit,
-  formatModelExtras,
-  formatModelRateSummary,
-  getModelsList,
-} from './helpers.js';
+import { formatModelExtras, formatModelRateSummary, getModelsList } from './helpers.js';
 
 export interface HtmlRenderOptions {
   theme?: ThemePack;
@@ -78,16 +73,14 @@ export function renderHtmlReceipt(data: AnyReceipt, options: HtmlRenderOptions =
                 : 'PRICE UNKNOWN';
             const costClass = m.costStatus === 'KNOWN' ? 'cost' : 'cost unknown';
             const extras = formatModelExtras(m);
-            const costSplit = formatModelCostSplit(m, data.currency, ' · ');
             const rateLine = formatModelRateSummary(m, ' · ');
             return `
             <tr class="item-row">
               <td>
                 <div class="model-name">${esc(m.displayName)} <span class="pill">${esc(m.accuracy)}</span></div>
+                ${rateLine ? `<div class="model-rate">${esc(rateLine)}</div>` : ''}
                 <div class="model-meta">${m.calls} call${m.calls === 1 ? '' : 's'} &middot; in ${formatWithCommas(m.inputTokens)} &middot; out ${formatWithCommas(m.outputTokens)}</div>
                 ${extras.length > 0 ? `<div class="model-meta">${esc(extras.join(' · '))}</div>` : ''}
-                ${costSplit ? `<div class="model-rate">${esc(costSplit)}</div>` : ''}
-                ${rateLine ? `<div class="model-rate">${esc(rateLine)}</div>` : ''}
               </td>
               <td class="${costClass}">${esc(costStr)}</td>
             </tr>`;
@@ -343,11 +336,10 @@ export function renderHtmlReceipt(data: AnyReceipt, options: HtmlRenderOptions =
       margin-top: 3px;
     }
     .model-rate {
-      font-size: 9.5px;
-      color: var(--muted);
-      opacity: 0.88;
-      margin-top: 2px;
-      letter-spacing: 0.01em;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 3px;
     }
     .cost {
       text-align: right;

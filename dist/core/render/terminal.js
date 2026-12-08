@@ -1,7 +1,7 @@
 import { renderAsciiBarcode } from '../integrity.js';
 import { formatMoney, formatWithCommas } from '../money.js';
 import { loadTheme } from '../themes.js';
-import { formatCompactUsdRate, formatModelCostSplit, formatModelExtras, formatModelRateSummary, getModelsList, wrapTextLines, } from './helpers.js';
+import { formatCompactUsdRate, formatModelExtras, formatModelRateSummary, getModelsList, wrapTextLines, } from './helpers.js';
 const RESET = '\u001b[0m';
 const BOLD = '\u001b[1m';
 const DIM = '\u001b[2m';
@@ -68,23 +68,17 @@ export function renderTerminalReceipt(data, options = {}) {
             const costStr = m.costStatus === 'KNOWN' ? formatMoney(m.totalCostPico, data.currency) : 'PRICE UNKNOWN';
             const headerLeft = `${m.displayName} [${tag}]`;
             out.push(boxLine(paint(BOLD, twoCol(headerLeft, m.costStatus === 'KNOWN' ? costStr : paint(YELLOW, costStr), inner))));
+            const rateLine = formatModelRateSummary(m);
+            if (rateLine) {
+                for (const rline of wrapTextLines(`  ${rateLine}`, inner)) {
+                    out.push(boxLine(paint(BOLD, rline)));
+                }
+            }
             out.push(boxLine(paint(DIM, `  ${m.calls} call${m.calls === 1 ? '' : 's'} | in ${formatWithCommas(m.inputTokens)} | out ${formatWithCommas(m.outputTokens)}`)));
             const extras = formatModelExtras(m);
             if (extras.length > 0) {
                 for (const wline of wrapTextLines(`  ${extras.join(' | ')}`, inner)) {
                     out.push(boxLine(paint(DIM, wline)));
-                }
-            }
-            const splitLine = formatModelCostSplit(m, data.currency);
-            if (splitLine) {
-                for (const sline of wrapTextLines(`  ${splitLine}`, inner)) {
-                    out.push(boxLine(paint(DIM, sline)));
-                }
-            }
-            const rateLine = formatModelRateSummary(m);
-            if (rateLine) {
-                for (const rline of wrapTextLines(`  ${rateLine}`, inner)) {
-                    out.push(boxLine(paint(DIM, rline)));
                 }
             }
         }

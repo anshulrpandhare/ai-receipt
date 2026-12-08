@@ -3,7 +3,6 @@ import { formatMoney, formatWithCommas } from '../money.js';
 import { loadTheme } from '../themes.js';
 import type { AnyReceipt, ThemePack, ThemePalette } from '../types.js';
 import {
-  formatModelCostSplit,
   formatModelExtras,
   formatModelRateSummary,
   getModelsList,
@@ -175,6 +174,11 @@ export function renderSvgReceipt(data: AnyReceipt, options: SvgRenderOptions = {
         anchor: 'end',
       });
       y += 16;
+      const rateLine = formatModelRateSummary(m);
+      if (rateLine) {
+        addText(contentLeft + 8, y, rateLine, { size: 10, weight: 700, fill: palette.ink });
+        y += 14;
+      }
       addText(
         contentLeft + 8,
         y,
@@ -186,16 +190,6 @@ export function renderSvgReceipt(data: AnyReceipt, options: SvgRenderOptions = {
       if (extras.length > 0) {
         addText(contentLeft + 8, y, extras.join(' | '), { size: 10, fill: palette.muted });
         y += 14;
-      }
-      const splitLine = formatModelCostSplit(m, data.currency);
-      if (splitLine) {
-        addText(contentLeft + 8, y, splitLine, { size: 9, fill: palette.muted });
-        y += 12;
-      }
-      const rateLine = formatModelRateSummary(m);
-      if (rateLine) {
-        addText(contentLeft + 8, y, rateLine, { size: 9, fill: palette.muted });
-        y += 12;
       }
       y += 4;
     }

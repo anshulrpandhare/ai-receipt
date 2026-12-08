@@ -1,5 +1,5 @@
 import { formatMoney, formatWithCommas } from '../money.js';
-import { formatModelCostSplit, formatModelRateSummary } from './helpers.js';
+import { formatModelRateSummary } from './helpers.js';
 function mdEscape(s) {
     return s.replaceAll('|', '\\|').replace(/\r?\n/g, ' ');
 }
@@ -21,13 +21,12 @@ export function renderMarkdownReceipt(data) {
         lines.push(`- **Budget (${data.budget.period}):** ${data.budget.spentUsd} / ${data.budget.limitUsd} (${data.budget.percentUsed}%${data.budget.exceeded ? ' — EXCEEDED' : ''})`);
     }
     lines.push('');
-    lines.push('| Model | Calls | Input | Output | Cached | Tokens | Cost | Cost Split | Rate (/1M) |', '| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |');
+    lines.push('| Model | Calls | Input | Output | Cached | Tokens | Cost | Rate (/1M) |', '| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |');
     for (const m of models) {
         const cached = m.cachedReadTokens + m.cachedWriteTokens;
         const cost = m.costStatus === 'KNOWN' ? formatMoney(m.totalCostPico, data.currency) : '`PRICE UNKNOWN`';
-        const splitRaw = formatModelCostSplit(m, data.currency, ' · ')?.replace(/^cost:\s*/, '') ?? '-';
         const rateRaw = formatModelRateSummary(m, ' · ')?.replace(/^rate\/1M:\s*/, '') ?? '-';
-        lines.push(`| ${mdEscape(m.displayName)} | ${formatWithCommas(m.calls)} | ${formatWithCommas(m.inputTokens)} | ${formatWithCommas(m.outputTokens)} | ${formatWithCommas(cached)} | ${formatWithCommas(m.totalTokens)} | ${cost} | ${mdEscape(splitRaw)} | ${mdEscape(rateRaw)} |`);
+        lines.push(`| ${mdEscape(m.displayName)} | ${formatWithCommas(m.calls)} | ${formatWithCommas(m.inputTokens)} | ${formatWithCommas(m.outputTokens)} | ${formatWithCommas(cached)} | ${formatWithCommas(m.totalTokens)} | ${cost} | ${mdEscape(rateRaw)} |`);
     }
     if (data.kind === 'audit' && data.byProject.length > 0) {
         lines.push('', '#### By Project', '', '| Project | Host | Sessions | Tokens | Cost |', '| :--- | :--- | ---: | ---: | ---: |');

@@ -4,7 +4,6 @@ import { loadTheme } from '../themes.js';
 import type { AnyReceipt, CurrencySpec, PriceEntry, ThemePack } from '../types.js';
 import {
   formatCompactUsdRate,
-  formatModelCostSplit,
   formatModelExtras,
   formatModelRateSummary,
   getModelsList,
@@ -100,6 +99,12 @@ export function renderTerminalReceipt(
           )
         )
       );
+      const rateLine = formatModelRateSummary(m);
+      if (rateLine) {
+        for (const rline of wrapTextLines(`  ${rateLine}`, inner)) {
+          out.push(boxLine(paint(BOLD, rline)));
+        }
+      }
       out.push(
         boxLine(
           paint(
@@ -112,18 +117,6 @@ export function renderTerminalReceipt(
       if (extras.length > 0) {
         for (const wline of wrapTextLines(`  ${extras.join(' | ')}`, inner)) {
           out.push(boxLine(paint(DIM, wline)));
-        }
-      }
-      const splitLine = formatModelCostSplit(m, data.currency);
-      if (splitLine) {
-        for (const sline of wrapTextLines(`  ${splitLine}`, inner)) {
-          out.push(boxLine(paint(DIM, sline)));
-        }
-      }
-      const rateLine = formatModelRateSummary(m);
-      if (rateLine) {
-        for (const rline of wrapTextLines(`  ${rateLine}`, inner)) {
-          out.push(boxLine(paint(DIM, rline)));
         }
       }
     }
