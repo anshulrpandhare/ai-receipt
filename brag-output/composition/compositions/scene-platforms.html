@@ -1,0 +1,228 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 192px;
+      font-family: 'Inter', sans-serif;
+    }
+    .sp-wrap {
+      width: 100%;
+      max-width: 1520px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .sp-cmd {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      background: #17191f;
+      border: 1px solid #2e323d;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      color: #f4f4f5;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+    .sp-prompt {
+      color: #f59e0b;
+      font-weight: 700;
+    }
+    .sp-head {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #f4f4f5;
+      line-height: 1.15;
+    }
+    .sp-head-accent {
+      color: #f59e0b;
+    }
+    .sp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+    .sp-chip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 18px;
+      border-radius: 12px;
+      background: #17191f;
+      border: 1px solid #323644;
+      color: #f4f4f5;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .sp-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 99px;
+      background: #f59e0b;
+      flex-shrink: 0;
+    }
+    .sp-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding-top: 8px;
+    }
+    .sp-formats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sp-fmt-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      color: #b4b4be;
+      margin-right: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .sp-fmt {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #232630;
+      border: 1px solid #3d4252;
+      color: #fdfbf7;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .sp-privacy {
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: #14281d;
+      border: 1px solid #16a34a;
+      color: #4ade80;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="scene-platforms"
+    data-start="0"
+    data-duration="4"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="sp-clip" class="clip" data-start="0" data-duration="4" data-track-index="0" style="width: 100%; display: flex; justify-content: center;">
+      <div class="sp-wrap">
+        <div id="sp-cmd" class="sp-cmd">
+          <span class="sp-prompt">$</span>
+          <span>npx -y github:anshulrpandhare/ai-receipt print</span>
+        </div>
+
+        <h2 id="sp-head" class="sp-head">
+          <span class="sp-head-accent">10 AI Platforms.</span> 7 Export Formats.
+        </h2>
+
+        <div class="sp-grid">
+          <div id="sp-p0" class="sp-chip"><span class="sp-dot"></span><span>Antigravity</span></div>
+          <div id="sp-p1" class="sp-chip"><span class="sp-dot"></span><span>Claude Code</span></div>
+          <div id="sp-p2" class="sp-chip"><span class="sp-dot"></span><span>Codex CLI</span></div>
+          <div id="sp-p3" class="sp-chip"><span class="sp-dot"></span><span>Gemini CLI</span></div>
+          <div id="sp-p4" class="sp-chip"><span class="sp-dot"></span><span>DeepSeek</span></div>
+          <div id="sp-p5" class="sp-chip"><span class="sp-dot"></span><span>Cline / Roo</span></div>
+          <div id="sp-p6" class="sp-chip"><span class="sp-dot"></span><span>Continue</span></div>
+          <div id="sp-p7" class="sp-chip"><span class="sp-dot"></span><span>Aider</span></div>
+          <div id="sp-p8" class="sp-chip"><span class="sp-dot"></span><span>OpenCode</span></div>
+          <div id="sp-p9" class="sp-chip"><span class="sp-dot"></span><span>--file Logs</span></div>
+        </div>
+
+        <div id="sp-bottom" class="sp-bottom">
+          <div class="sp-formats">
+            <span class="sp-fmt-label">Exports</span>
+            <span class="sp-fmt">PDF</span>
+            <span class="sp-fmt">HTML</span>
+            <span class="sp-fmt">PNG</span>
+            <span class="sp-fmt">SVG</span>
+            <span class="sp-fmt">CSV</span>
+            <span class="sp-fmt">MD</span>
+            <span class="sp-fmt">JSON</span>
+          </div>
+          <div class="sp-privacy">Zero telemetry &middot; Local only</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      '#sp-cmd',
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.34, ease: 'power3.out' },
+      0.0
+    );
+    tl.fromTo(
+      '#sp-head',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+      0.11
+    );
+    const chips = [
+      '#sp-p0', '#sp-p1', '#sp-p2', '#sp-p3', '#sp-p4',
+      '#sp-p5', '#sp-p6', '#sp-p7', '#sp-p8', '#sp-p9'
+    ];
+    chips.forEach((sel, idx) => {
+      tl.fromTo(
+        sel,
+        { opacity: 0, y: 20, scale: 0.95 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.30, ease: 'power3.out' },
+        0.38 + idx * 0.065
+      );
+    });
+    tl.fromTo(
+      '#sp-bottom',
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+      1.15
+    );
+    tl.fromTo(
+      '#sp-cmd',
+      { opacity: 1, y: 0 },
+      { opacity: 0, y: -10, duration: 0.24, ease: 'power2.in', immediateRender: false },
+      3.74
+    );
+    tl.fromTo(
+      '#sp-head',
+      { opacity: 1, y: 0 },
+      { opacity: 0, y: -10, duration: 0.24, ease: 'power2.in', immediateRender: false },
+      3.74
+    );
+    chips.forEach((sel) => {
+      tl.fromTo(
+        sel,
+        { opacity: 1, y: 0 },
+        { opacity: 0, y: -10, duration: 0.22, ease: 'power2.in', immediateRender: false },
+        3.74
+      );
+    });
+    tl.fromTo(
+      '#sp-bottom',
+      { opacity: 1, y: 0 },
+      { opacity: 0, y: -10, duration: 0.22, ease: 'power2.in', immediateRender: false },
+      3.74
+    );
+    window.__timelines['scene-platforms'] = tl;
+  </script>
+</template>

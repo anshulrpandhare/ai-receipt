@@ -1,0 +1,1092 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 11,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"bg-layer\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#bg-layer",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"bg-layer\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#sd-head\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#sd-head",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\compositions\\scene-dashboard.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#sd-card\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#sd-card",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\compositions\\scene-dashboard.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.08s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#sd-tab-week\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#sd-tab-week",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\compositions\\scene-dashboard.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.73s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#sh-term\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#sh-term",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\compositions\\scene-hook.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#sh-title\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#sh-title",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\compositions\\scene-hook.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.95s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#sp-cmd\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#sp-cmd",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\compositions\\scene-platforms.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#sp-head\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#sp-head",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\compositions\\scene-platforms.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.11s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#sp-bottom\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#sp-bottom",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\compositions\\scene-platforms.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.15s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#sr-copy\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#sr-copy",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\compositions\\scene-receipt.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.02s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#sr-paper\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#sr-paper",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\anshu\\OneDrive\\Desktop\\Github project\\brag-output\\composition\\compositions\\scene-receipt.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.02s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      }
+    ],
+    "filesScanned": 6
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 6,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-enter\" is 0.01s but its slot (data-duration) is 0.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s2-impact\" is 0.19s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-total\" is 0.11s but its slot (data-duration) is 0.35s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s4-impact\" is 0.19s but its slot (data-duration) is 0.40s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s4-stamp\" is 0.11s but its slot (data-duration) is 0.35s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-outro-bell\" is 1.48s but its slot (data-duration) is 2.20s — the slot is shortened to the media length when rendered. Set data-duration to ~1.48s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "20",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 20,
+    "samples": [
+      1.111,
+      3.333,
+      5.556,
+      7.778,
+      10,
+      12.222,
+      14.444,
+      16.667,
+      18.889
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.111,
+      5.556,
+      10,
+      14.444,
+      18.889
+    ],
+    "checked": 78,
+    "passed": 78
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 7,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"ai-chat ~ session\" renders at 18 px for 2.88 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "ai-chat ~ session",
+        "selector": "span.sh-label",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-hook.html",
+        "bbox": {
+          "x": 669.89,
+          "y": 389.15,
+          "width": 183.04,
+          "height": 22.93
+        },
+        "time": 0.125,
+        "times": [
+          0.125
+        ],
+        "fontPx": 17.94,
+        "floorPx": 28,
+        "seconds": 2.875,
+        "elements": [
+          {
+            "selector": "span.sh-label",
+            "text": "ai-chat ~ session",
+            "fontPx": 17.94,
+            "time": 0.125,
+            "seconds": 2.875
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"48M tokens on a free plan. Want the real bill?\" (10 words) is on screen 1.97 s (±0.01 s), under its 2.63 s floor: hold it about 0.5 s + 0.3 s a word (3.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "48M tokens on a free plan. Want the real bill?",
+        "selector": "#sh-title",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-hook.html",
+        "bbox": {
+          "x": 536.58,
+          "y": 575.92,
+          "width": 846.8299999999998,
+          "height": 160.17999999999995
+        },
+        "time": 1,
+        "words": 10,
+        "seconds": 1.969,
+        "floorSeconds": 2.625,
+        "measured": [
+          {
+            "time": 0.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1,
+            "opacity": 0.54,
+            "heightPx": 160
+          },
+          {
+            "time": 1.125,
+            "opacity": 0.94,
+            "heightPx": 160
+          },
+          {
+            "time": 1.25,
+            "opacity": 1,
+            "heightPx": 160
+          },
+          {
+            "time": 1.375,
+            "opacity": 1,
+            "heightPx": 160
+          },
+          {
+            "time": 2.5,
+            "opacity": 1,
+            "heightPx": 160
+          },
+          {
+            "time": 2.625,
+            "opacity": 1,
+            "heightPx": 160
+          },
+          {
+            "time": 2.75,
+            "opacity": 1,
+            "heightPx": 160
+          },
+          {
+            "time": 2.875,
+            "opacity": 0.92,
+            "heightPx": 160
+          },
+          {
+            "time": 3,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 18 text elements stay under it for 0.5 s or more, the smallest \"SHA256:9C9F21C2DC5E1AF9\" at 15 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "SHA256:9C9F21C2DC5E1AF9",
+        "selector": "div.sr-hash",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-receipt.html",
+        "bbox": {
+          "x": 1156.69,
+          "y": 841.64,
+          "width": 234.61,
+          "height": 20
+        },
+        "time": 6.125,
+        "times": [
+          3.125,
+          3.125,
+          3.125,
+          3.125,
+          3.125,
+          3.625,
+          3.625,
+          3.625,
+          4.25,
+          4.25,
+          4.25,
+          4.75,
+          4.75,
+          4.75,
+          5.25,
+          5.25,
+          5.25,
+          6.125
+        ],
+        "fontPx": 14.93,
+        "floorPx": 28,
+        "seconds": 1.875,
+        "elements": [
+          {
+            "selector": "div.sr-hash",
+            "text": "SHA256:9C9F21C2DC5E1AF9",
+            "fontPx": 14.93,
+            "time": 6.125,
+            "seconds": 1.875
+          },
+          {
+            "selector": "div.sr-tagline",
+            "text": "LOCAL SESSION METERING REGISTER",
+            "fontPx": 15.74,
+            "time": 3.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "span.sr-pill",
+            "text": "EXACT",
+            "fontPx": 15.74,
+            "time": 3.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#sr-r0 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "42 calls · in 1.2M · out 380k",
+            "fontPx": 15.92,
+            "time": 3.625,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#sr-r1 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "19 calls · in 610k · out 190k",
+            "fontPx": 15.92,
+            "time": 4.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#sr-r2 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "88 calls · cache 24.5M · out 210k",
+            "fontPx": 15.92,
+            "time": 4.75,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#sr-r3 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "64 calls · in 1.8M · cache 18.0M",
+            "fontPx": 15.92,
+            "time": 5.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sr-meta > span:nth-of-type(1)",
+            "text": "RCPT-20261208-DEMO01",
+            "fontPx": 17.71,
+            "time": 3.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.sr-meta > span:nth-of-type(2)",
+            "text": "demo-workspace",
+            "fontPx": 17.71,
+            "time": 3.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "span.sr-kicker",
+            "text": "EXACT PICO-DOLLAR MATH",
+            "fontPx": 20,
+            "time": 3.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#sr-r0 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Claude Sonnet 4",
+            "fontPx": 21.9,
+            "time": 3.625,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#sr-r1 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "GPT-6.2 Astra",
+            "fontPx": 21.9,
+            "time": 4.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#sr-r2 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Gemini 4 Hydrogen",
+            "fontPx": 21.9,
+            "time": 4.75,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#sr-r3 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Nemotron 3 Ultra",
+            "fontPx": 21.9,
+            "time": 5.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#sr-r0 > div:nth-of-type(2)",
+            "text": "$18.40",
+            "fontPx": 23.89,
+            "time": 3.625,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#sr-r1 > div:nth-of-type(2)",
+            "text": "$16.25",
+            "fontPx": 23.89,
+            "time": 4.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#sr-r2 > div:nth-of-type(2)",
+            "text": "$5.80",
+            "fontPx": 23.89,
+            "time": 4.75,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#sr-r3 > div:nth-of-type(2)",
+            "text": "$1.70",
+            "fontPx": 23.89,
+            "time": 5.25,
+            "seconds": 2.75
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 16 text elements stay under it for 0.5 s or more, the smallest \"TOTAL (USD)\" at 16 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "TOTAL (USD)",
+        "selector": "div.sd-grand-label",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-dashboard.html",
+        "bbox": {
+          "x": 1375.58,
+          "y": 354.1,
+          "width": 105.22,
+          "height": 20.93
+        },
+        "time": 8.25,
+        "times": [
+          8.125,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25,
+          8.25
+        ],
+        "fontPx": 15.91,
+        "floorPx": 28,
+        "seconds": 4.75,
+        "elements": [
+          {
+            "selector": "div.sd-grand-label",
+            "text": "TOTAL (USD)",
+            "fontPx": 15.91,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-meta",
+            "text": "ui://receipt/app.html · EXACT",
+            "fontPx": 17.89,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-budget-head > span:nth-of-type(1)",
+            "text": "Weekly Budget",
+            "fontPx": 18.89,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-budget-head > span:nth-of-type(2)",
+            "text": "$42.15 / $50.00 (84.3%)",
+            "fontPx": 18.89,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-tabs > span:nth-of-type(1)",
+            "text": "Session",
+            "fontPx": 19.88,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-tabs > span:nth-of-type(2)",
+            "text": "Today",
+            "fontPx": 19.88,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#sd-tab-week",
+            "text": "Week",
+            "fontPx": 19.88,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-tabs > span:nth-of-type(4)",
+            "text": "Month",
+            "fontPx": 19.88,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-tabs > span:nth-of-type(5)",
+            "text": "All Time",
+            "fontPx": 19.88,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-price-sync",
+            "text": "5,459+ Catalog Prices Auto-Synced",
+            "fontPx": 20,
+            "time": 8.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.sd-models > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Claude Sonnet 4",
+            "fontPx": 21.87,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-models > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "$18.40",
+            "fontPx": 21.87,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-models > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "GPT-6.2 Astra",
+            "fontPx": 21.87,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-models > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "$16.25",
+            "fontPx": 21.87,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-models > div:nth-of-type(3) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Gemini 4 Hydrogen",
+            "fontPx": 21.87,
+            "time": 8.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.sd-models > div:nth-of-type(3) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "$5.80",
+            "fontPx": 21.87,
+            "time": 8.25,
+            "seconds": 4.75
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 21 text elements stay under it for 0.5 s or more, the smallest \"Exports\" at 18 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Exports",
+        "selector": "span.sp-fmt-label",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-platforms.html",
+        "bbox": {
+          "x": 280,
+          "y": 715.83,
+          "width": 85.69,
+          "height": 23
+        },
+        "time": 14.25,
+        "times": [
+          13.125,
+          13.125,
+          13.5,
+          13.5,
+          13.625,
+          13.75,
+          13.75,
+          13.875,
+          13.875,
+          14,
+          14,
+          14.125,
+          14.25,
+          14.25,
+          14.25,
+          14.25,
+          14.25,
+          14.25,
+          14.25,
+          14.25,
+          14.25
+        ],
+        "fontPx": 18,
+        "floorPx": 28,
+        "seconds": 2.75,
+        "elements": [
+          {
+            "selector": "span.sp-fmt-label",
+            "text": "Exports",
+            "fontPx": 18,
+            "time": 14.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sp-formats > span:nth-of-type(2)",
+            "text": "PDF",
+            "fontPx": 18,
+            "time": 14.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sp-formats > span:nth-of-type(3)",
+            "text": "HTML",
+            "fontPx": 18,
+            "time": 14.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sp-formats > span:nth-of-type(4)",
+            "text": "PNG",
+            "fontPx": 18,
+            "time": 14.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sp-formats > span:nth-of-type(5)",
+            "text": "SVG",
+            "fontPx": 18,
+            "time": 14.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sp-formats > span:nth-of-type(6)",
+            "text": "CSV",
+            "fontPx": 18,
+            "time": 14.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sp-formats > span:nth-of-type(7)",
+            "text": "MD",
+            "fontPx": 18,
+            "time": 14.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sp-formats > span:nth-of-type(8)",
+            "text": "JSON",
+            "fontPx": 18,
+            "time": 14.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sp-privacy",
+            "text": "Zero telemetry · Local only",
+            "fontPx": 19,
+            "time": 14.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#sp-p1 > span:nth-of-type(2)",
+            "text": "Claude Code",
+            "fontPx": 19.56,
+            "time": 13.5,
+            "seconds": 3.5
+          },
+          {
+            "selector": "#sp-p2 > span:nth-of-type(2)",
+            "text": "Codex CLI",
+            "fontPx": 19.76,
+            "time": 13.625,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#sp-p4 > span:nth-of-type(2)",
+            "text": "DeepSeek",
+            "fontPx": 19.77,
+            "time": 13.75,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#sp-p6 > span:nth-of-type(2)",
+            "text": "Continue",
+            "fontPx": 19.79,
+            "time": 13.875,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#sp-p8 > span:nth-of-type(2)",
+            "text": "OpenCode",
+            "fontPx": 19.8,
+            "time": 14,
+            "seconds": 3
+          },
+          {
+            "selector": "#sp-p0 > span:nth-of-type(2)",
+            "text": "Antigravity",
+            "fontPx": 19.87,
+            "time": 13.5,
+            "seconds": 3.5
+          },
+          {
+            "selector": "#sp-p9 > span:nth-of-type(2)",
+            "text": "--file Logs",
+            "fontPx": 19.91,
+            "time": 14.125,
+            "seconds": 2.875
+          },
+          {
+            "selector": "#sp-p3 > span:nth-of-type(2)",
+            "text": "Gemini CLI",
+            "fontPx": 19.95,
+            "time": 13.75,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#sp-p5 > span:nth-of-type(2)",
+            "text": "Cline / Roo",
+            "fontPx": 19.95,
+            "time": 13.875,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#sp-p7 > span:nth-of-type(2)",
+            "text": "Aider",
+            "fontPx": 19.96,
+            "time": 14,
+            "seconds": 3
+          },
+          {
+            "selector": "span.sp-prompt",
+            "text": "$",
+            "fontPx": 24,
+            "time": 13.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#sp-cmd > span:nth-of-type(2)",
+            "text": "npx -y github:anshulrpandhare/ai-receipt print",
+            "fontPx": 24,
+            "time": 13.125,
+            "seconds": 3.875
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements stay under it for 0.5 s or more, the smallest \"AI RECEIPT // APACHE-2.0\" at 18 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "AI RECEIPT // APACHE-2.0",
+        "selector": "#so-badge",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-outro.html",
+        "bbox": {
+          "x": 800.16,
+          "y": 358.4,
+          "width": 319.68,
+          "height": 23
+        },
+        "time": 17.125,
+        "times": [
+          17.125,
+          17.625
+        ],
+        "fontPx": 18,
+        "floorPx": 28,
+        "seconds": 2.875,
+        "elements": [
+          {
+            "selector": "#so-badge",
+            "text": "AI RECEIPT // APACHE-2.0",
+            "fontPx": 18,
+            "time": 17.125,
+            "seconds": 2.875
+          },
+          {
+            "selector": "#so-repo",
+            "text": "github.com/anshulrpandhare/ai-receipt",
+            "fontPx": 25.84,
+            "time": 17.625,
+            "seconds": 2.375
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 160
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

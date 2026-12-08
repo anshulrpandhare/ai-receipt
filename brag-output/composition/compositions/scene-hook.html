@@ -1,0 +1,169 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 110px 190px;
+      font-family: 'Inter', sans-serif;
+    }
+    .sh-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 44px;
+      width: 100%;
+      max-width: 1200px;
+    }
+    .sh-terminal {
+      width: 820px;
+      background: #17191f;
+      border: 2px solid #303440;
+      border-radius: 18px;
+      padding: 28px 36px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+    .sh-chrome {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .sh-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+    }
+    .sh-dot-r { background: #ef4444; }
+    .sh-dot-y { background: #f59e0b; }
+    .sh-dot-g { background: #22c55e; }
+    .sh-label {
+      margin-left: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      color: #b4b4be;
+    }
+    .sh-cmd-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 46px;
+      font-weight: 700;
+      color: #f4f4f5;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .sh-prompt {
+      color: #f59e0b;
+    }
+    .sh-typed {
+      display: inline-flex;
+    }
+    .sh-char {
+      display: inline-block;
+      opacity: 0;
+    }
+    .sh-caret {
+      display: inline-block;
+      width: 22px;
+      height: 48px;
+      background: #f59e0b;
+      border-radius: 3px;
+    }
+    .sh-headline {
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 68px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: #f4f4f5;
+      margin: 0;
+    }
+    .sh-accent {
+      color: #f59e0b;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-hook" data-width="1920" data-height="1080">
+    <div id="sh-clip" class="clip" data-start="0" data-duration="3">
+      <div class="sh-wrap">
+        <div id="sh-term" class="sh-terminal">
+          <div class="sh-chrome">
+            <span class="sh-dot sh-dot-r"></span>
+            <span class="sh-dot sh-dot-y"></span>
+            <span class="sh-dot sh-dot-g"></span>
+            <span class="sh-label" data-layout-ignore>ai-chat ~ session</span>
+          </div>
+          <div class="sh-cmd-line">
+            <span class="sh-prompt">&gt;</span>
+            <span class="sh-typed">
+              <span class="sh-char" id="sh-c0">!</span>
+              <span class="sh-char" id="sh-c1">r</span>
+              <span class="sh-char" id="sh-c2">e</span>
+              <span class="sh-char" id="sh-c3">c</span>
+              <span class="sh-char" id="sh-c4">e</span>
+              <span class="sh-char" id="sh-c5">i</span>
+              <span class="sh-char" id="sh-c6">p</span>
+              <span class="sh-char" id="sh-c7">t</span>
+            </span>
+            <span id="sh-caret" class="sh-caret"></span>
+          </div>
+        </div>
+
+        <h1 id="sh-title" class="sh-headline">
+          48M tokens on a <span class="sh-accent">free plan.</span><br />
+          Want the real bill?
+        </h1>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Keep terminal visible on frame 0 so the opening frame is crisp and readable
+    tl.fromTo(
+      '#sh-term',
+      { opacity: 1, y: 0, scale: 1 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.10, ease: 'none' },
+      0.0
+    );
+    // Reveal headline early (0.12s) so it stays readable > 2.65s while !receipt types
+    tl.fromTo(
+      '#sh-title',
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.34, ease: 'power4.out' },
+      0.12
+    );
+    // Typing !receipt synced to 8 keystroke ticks (0.20s .. 0.76s)
+    for (let i = 0; i < 8; i++) {
+      tl.fromTo(
+        `#sh-c${i}`,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.04, ease: 'none' },
+        0.2 + i * 0.08
+      );
+    }
+    tl.fromTo(
+      '#sh-caret',
+      { opacity: 1 },
+      { opacity: 0, duration: 0.15, ease: 'none' },
+      1.05
+    );
+    tl.fromTo(
+      '#sh-term',
+      { opacity: 1, y: 0 },
+      { opacity: 0, y: -16, duration: 0.18, ease: 'power3.in', immediateRender: false },
+      2.80
+    );
+    tl.fromTo(
+      '#sh-title',
+      { opacity: 1, y: 0 },
+      { opacity: 0, y: -12, duration: 0.18, ease: 'power3.in', immediateRender: false },
+      2.80
+    );
+    window.__timelines['scene-hook'] = tl;
+  </script>
+</template>

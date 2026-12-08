@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Receipt — AI Token Cost Register</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0c0d10;
+        color: #f4f4f5;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0c0d10;
+      }
+      .stage-bg {
+        position: absolute;
+        inset: 0;
+        background: #0c0d10;
+      }
+      .ambient-glow {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1320px;
+        height: 820px;
+        margin-left: -660px;
+        margin-top: -410px;
+        border-radius: 9999px;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(245, 158, 11, 0.22) 0%,
+          rgba(180, 83, 9, 0.08) 45%,
+          rgba(12, 13, 16, 0) 75%
+        );
+        opacity: 0.45;
+        pointer-events: none;
+      }
+      .stage-vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(12, 13, 16, 0) 52%,
+          rgba(0, 0, 0, 0.45) 100%
+        );
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="20"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="scene-bg"
+        class="clip"
+        data-composition-id="scene-bg"
+        data-composition-src="compositions/scene-bg.html"
+        data-start="0"
+        data-duration="20"
+        data-track-index="0"
+        data-track-kind="graphics"
+        style="z-index: 1"
+      ></div>
+
+      <div
+        id="scene-hook"
+        class="clip"
+        data-composition-id="scene-hook"
+        data-composition-src="compositions/scene-hook.html"
+        data-start="0"
+        data-duration="3"
+        data-track-index="1"
+        data-track-kind="graphics"
+        style="z-index: 2"
+      ></div>
+      <div
+        id="scene-receipt"
+        class="clip"
+        data-composition-id="scene-receipt"
+        data-composition-src="compositions/scene-receipt.html"
+        data-start="3"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        style="z-index: 2"
+      ></div>
+      <div
+        id="scene-dashboard"
+        class="clip"
+        data-composition-id="scene-dashboard"
+        data-composition-src="compositions/scene-dashboard.html"
+        data-start="8"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        style="z-index: 2"
+      ></div>
+      <div
+        id="scene-platforms"
+        class="clip"
+        data-composition-id="scene-platforms"
+        data-composition-src="compositions/scene-platforms.html"
+        data-start="13"
+        data-duration="4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        style="z-index: 2"
+      ></div>
+      <div
+        id="scene-outro"
+        class="clip"
+        data-composition-id="scene-outro"
+        data-composition-src="compositions/scene-outro.html"
+        data-start="17"
+        data-duration="3"
+        data-track-index="1"
+        data-track-kind="graphics"
+        style="z-index: 2"
+      ></div>
+
+      <!-- Music bed (109.96 BPM upbeat acoustic groove), smoothly faded down over outro -->
+      <audio
+        id="bg-music"
+        class="clip"
+        data-start="0"
+        data-duration="20"
+        data-track-index="2"
+        data-volume="0.30"
+        data-fade-in="0.35"
+        data-fade-out="2.6"
+        src="assets/music/happy-beats-business-moves-vol-10-by-ende-dot-app.mp3"
+      ></audio>
+
+      <!-- Non-overlapping tactile SFX lane (keystrokes, card placement, switch, impacts, bell) -->
+      <audio id="sfx-k1" class="clip" data-start="0.28" data-duration="0.07" data-track-index="3" data-volume="0.55" src="assets/sfx/keyboard/keypress-001.wav"></audio>
+      <audio id="sfx-k2" class="clip" data-start="0.36" data-duration="0.07" data-track-index="3" data-volume="0.55" src="assets/sfx/keyboard/keypress-002.wav"></audio>
+      <audio id="sfx-k3" class="clip" data-start="0.44" data-duration="0.07" data-track-index="3" data-volume="0.55" src="assets/sfx/keyboard/keypress-003.wav"></audio>
+      <audio id="sfx-k4" class="clip" data-start="0.52" data-duration="0.07" data-track-index="3" data-volume="0.55" src="assets/sfx/keyboard/keypress-004.wav"></audio>
+      <audio id="sfx-k5" class="clip" data-start="0.60" data-duration="0.07" data-track-index="3" data-volume="0.55" src="assets/sfx/keyboard/keypress-005.wav"></audio>
+      <audio id="sfx-k6" class="clip" data-start="0.68" data-duration="0.07" data-track-index="3" data-volume="0.55" src="assets/sfx/keyboard/keypress-006.wav"></audio>
+      <audio id="sfx-k7" class="clip" data-start="0.76" data-duration="0.07" data-track-index="3" data-volume="0.55" src="assets/sfx/keyboard/keypress-007.wav"></audio>
+      <audio id="sfx-k8" class="clip" data-start="0.84" data-duration="0.07" data-track-index="3" data-volume="0.55" src="assets/sfx/keyboard/keypress-008.wav"></audio>
+      <audio id="sfx-enter" class="clip" data-start="0.95" data-duration="0.11" data-track-index="3" data-volume="0.65" src="assets/sfx/interface/drop_001.ogg"></audio>
+
+      <audio id="sfx-s2-impact" class="clip" data-start="3.01" data-duration="0.18" data-track-index="3" data-volume="0.72" src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+      <audio id="sfx-row1" class="clip" data-start="3.55" data-duration="0.30" data-track-index="3" data-volume="0.58" src="assets/sfx/casino/card-slide-1.ogg"></audio>
+      <audio id="sfx-row2" class="clip" data-start="4.10" data-duration="0.30" data-track-index="3" data-volume="0.58" src="assets/sfx/casino/card-place-1.ogg"></audio>
+      <audio id="sfx-row3" class="clip" data-start="4.64" data-duration="0.30" data-track-index="3" data-volume="0.58" src="assets/sfx/casino/card-slide-1.ogg"></audio>
+      <audio id="sfx-row4" class="clip" data-start="5.19" data-duration="0.30" data-track-index="3" data-volume="0.58" src="assets/sfx/casino/card-place-1.ogg"></audio>
+      <audio id="sfx-total" class="clip" data-start="5.85" data-duration="0.11" data-track-index="3" data-volume="0.64" src="assets/sfx/interface/drop_001.ogg"></audio>
+
+      <audio id="sfx-s3-in" class="clip" data-start="8.00" data-duration="0.35" data-track-index="3" data-volume="0.62" src="assets/sfx/casino/card-slide-1.ogg"></audio>
+      <audio id="sfx-s3-switch" class="clip" data-start="8.73" data-duration="0.30" data-track-index="3" data-volume="0.68" src="assets/sfx/interface/switch_007.ogg"></audio>
+
+      <audio id="sfx-s4-impact" class="clip" data-start="13.00" data-duration="0.18" data-track-index="3" data-volume="0.70" src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+      <audio id="sfx-s4-stamp" class="clip" data-start="14.20" data-duration="0.11" data-track-index="3" data-volume="0.60" src="assets/sfx/interface/drop_001.ogg"></audio>
+
+      <audio id="sfx-outro-bell" class="clip" data-start="17.35" data-duration="1.48" data-track-index="3" data-volume="0.72" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines['main'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
