@@ -447,6 +447,9 @@ export function renderHtmlReceipt(data, options = {}) {
         <span class="label">TOTAL (${esc(data.currency.code)})</span>
         <span class="amount">${esc(formatMoney(data.totals.grandTotalPico, data.currency))}</span>
       </div>
+      ${data.budget
+        ? `<div class="totals-row"><span class="muted">Budget (${esc(data.budget.period)})</span><span>${esc(data.budget.spentUsd)} / ${esc(data.budget.limitUsd)} (${data.budget.percentUsed}%)</span></div>`
+        : ''}
       <hr class="solid" />
 
       ${warningsHtml}

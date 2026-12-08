@@ -1,5 +1,5 @@
 import type { TriggerPrefix } from '../core/types.js';
-export type OutputFormat = 'terminal' | 'html' | 'svg' | 'png' | 'pdf' | 'json';
+export type OutputFormat = 'terminal' | 'html' | 'svg' | 'png' | 'pdf' | 'json' | 'csv' | 'md';
 export interface ParsedTriggerCommand {
     matched: boolean;
     prefix?: TriggerPrefix;

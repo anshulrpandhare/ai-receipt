@@ -98,6 +98,19 @@ export interface UsageTotals {
     subtotalPico: bigint;
     grandTotalPico: bigint;
 }
+export interface BudgetConfig {
+    dailyUsd?: string;
+    weeklyUsd?: string;
+    monthlyUsd?: string;
+}
+export interface BudgetStatus {
+    period: 'daily' | 'weekly' | 'monthly';
+    limitUsd: string;
+    spentUsd: string;
+    remainingUsd: string;
+    percentUsed: number;
+    exceeded: boolean;
+}
 export interface ReceiptData {
     kind: 'receipt';
     receiptNumber: string;
@@ -115,6 +128,7 @@ export interface ReceiptData {
     unknownModels: string[];
     warnings: string[];
     totals: UsageTotals;
+    budget?: BudgetStatus;
     roundingRule: string;
     disclaimer: string;
     integrityHash: string;
@@ -155,6 +169,7 @@ export interface AuditData {
     unknownModels: string[];
     warnings: string[];
     totals: UsageTotals;
+    budget?: BudgetStatus;
     roundingRule: string;
     disclaimer: string;
     integrityHash: string;

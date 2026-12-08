@@ -42,7 +42,7 @@ export function resolveHome(ctx?: AdapterContext): string {
  */
 export async function* streamLines(filePath: string): AsyncIterable<string> {
   if (!existsSync(filePath)) return;
-  const stream = createReadStream(filePath, { encoding: 'utf8', highWaterMark: 64 * 1024 });
+  const stream = createReadStream(filePath, { encoding: 'utf8', highWaterMark: 256 * 1024 });
   const rl = createInterface({ input: stream, crlfDelay: Infinity });
   try {
     for await (const line of rl) {

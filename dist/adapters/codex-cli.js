@@ -38,6 +38,11 @@ export class CodexCliAdapter {
         let lastCumTotalSignature = '';
         let seq = 0;
         for await (const line of streamLines(filePath)) {
+            if (!line.includes('"token_count"') &&
+                !line.includes('"turn_context"') &&
+                !line.includes('"session_meta"')) {
+                continue;
+            }
             const obj = safeJsonParse(line);
             if (!obj)
                 continue;

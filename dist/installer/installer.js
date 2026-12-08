@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
-import { detectInstallableHosts, patchHostConfigContent, readExistingFileOrNull, } from './hosts.js';
+import { detectInstallableHosts, getServerSpecForHost, patchHostConfigContent, readExistingFileOrNull, } from './hosts.js';
 import { getSupportFilesForHost } from './templates.js';
 export function getDefaultServerSpec() {
     const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -47,8 +47,9 @@ export function planInstallChanges(options = {}) {
         : detectedHosts.filter((h) => h.detected);
     const changes = [];
     for (const h of targetHosts) {
+        const hostSpec = getServerSpecForHost(serverSpec, h.host);
         const before = readExistingFileOrNull(h.configPath);
-        const after = patchHostConfigContent(h.host, before, 'install', serverSpec);
+        const after = patchHostConfigContent(h.host, before, 'install', hostSpec);
         const action = before === null ? 'create' : before === after ? 'noop' : 'modify';
         changes.push({
             path: h.configPath,
@@ -59,7 +60,7 @@ export function planInstallChanges(options = {}) {
             diff: computeLineDiff(h.configPath, before, after),
         });
         if (withCommands) {
-            for (const sf of getSupportFilesForHost(h.host, homeDir, trigger, serverSpec)) {
+            for (const sf of getSupportFilesForHost(h.host, homeDir, trigger, hostSpec)) {
                 const sfBefore = readExistingFileOrNull(sf.path);
                 const sfAction = sfBefore === null ? 'create' : sfBefore === sf.content ? 'noop' : 'modify';
                 changes.push({

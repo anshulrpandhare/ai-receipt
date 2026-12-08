@@ -68,6 +68,21 @@ export function loadUserConfig(homeDir = homedir()) {
             defaults.onlinePricing.ttlHours = op['ttlHours'];
         }
     }
+    if (raw['budget'] && typeof raw['budget'] === 'object') {
+        const b = raw['budget'];
+        const parsedBudget = {};
+        for (const key of ['dailyUsd', 'weeklyUsd', 'monthlyUsd']) {
+            const val = b[key];
+            const str = typeof val === 'string' ? val.trim() : typeof val === 'number' ? String(val) : '';
+            if (str) {
+                parseDecimalToScaledInt(str, 6);
+                parsedBudget[key] = str;
+            }
+        }
+        if (parsedBudget.dailyUsd || parsedBudget.weeklyUsd || parsedBudget.monthlyUsd) {
+            defaults.budget = parsedBudget;
+        }
+    }
     if (raw['currency'] && typeof raw['currency'] === 'object') {
         const c = raw['currency'];
         const code = typeof c['code'] === 'string' && c['code'].trim() ? c['code'].trim() : 'USD';

@@ -13,6 +13,8 @@ export * from './core/render/svg.js';
 export * from './core/render/png.js';
 export * from './core/render/pdf.js';
 export * from './core/render/json.js';
+export * from './core/render/csv.js';
+export * from './core/render/markdown.js';
 export * from './adapters/interface.js';
 export * from './adapters/registry.js';
 export * from './config/config.js';

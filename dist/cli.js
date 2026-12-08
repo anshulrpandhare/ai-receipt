@@ -4,8 +4,7 @@ import { getDefaultConfig, loadUserConfig, saveUserConfig } from './config/confi
 import { listAvailableThemes } from './core/themes.js';
 import { detectInstallableHosts } from './installer/hosts.js';
 import { executeInstallPlan, formatHostDetectionTable } from './installer/installer.js';
-import { startMcpStdioServer } from './mcp/server.js';
-import { generateAuditReport, generateSessionReceipt, getFunctionsGuideText, listTrackedProjects, renderReceiptFormat, syncPricingCatalog, } from './service.js';
+import { generateAuditReport, generateSessionReceipt, generateStatusLine, getFunctionsGuideText, listTrackedProjects, renderReceiptFormat, runReceiptDoctor, syncPricingCatalog, } from './service.js';
 import { parseTriggerInput } from './triggers/parser.js';
 function parseCliArgs(argv) {
     const positional = [];
@@ -35,6 +34,8 @@ function parseCliArgs(argv) {
                     key !== 'png' &&
                     key !== 'svg' &&
                     key !== 'json' &&
+                    key !== 'csv' &&
+                    key !== 'md' &&
                     key !== 'help' &&
                     key !== 'version') {
                     flags[key] = next;
@@ -71,6 +72,8 @@ Usage:
   receipt [options]                      Print receipt right inside CLI (add --pdf/--html/--print for printable file)
   receipt print [options]                Print terminal bill AND save print-ready PDF + HTML bills
   receipt audit <window> [all] [options] Bill a time window (today|yesterday|week|month|all|last N days|YYYY-MM-DD..YYYY-MM-DD)
+  receipt statusline [options]           Fast 1-line summary (Today + Week) for shell/status bars
+  receipt doctor                         Diagnose Node, configs, price cache, and host registrations
   receipt trigger "<text>" [options]     Evaluate a chat trigger (!receipt / @receipt / #receipt)
   receipt projects [--host <id> | --all] List tracked current and older projects
   receipt sessions [--host <id>]         List discovered local sessions
@@ -79,12 +82,12 @@ Usage:
   receipt pricing sync [--all]           Fetch public model prices online into ~/.receipt/price-cache.json
   receipt install [options]              Register MCP server + commands in detected AI hosts
   receipt uninstall [options]            Remove MCP server + commands from AI hosts
-  receipt mcp                            Start stdio MCP server (exposes: receipt, audit, projects, functions)
+  receipt mcp [--host <id>]              Start stdio MCP server (optionally locked to one host)
   receipt config init                    Write default ~/.receipt/config.json if absent
 
 Options:
-  -f, --format <fmt>   terminal | html | svg | png | pdf | json (default: terminal)
-  --pdf / --html / --png / --svg / --json   Shorthand output format flags
+  -f, --format <fmt>   terminal | html | svg | png | pdf | json | csv | md (default: terminal)
+  --pdf / --html / --png / --svg / --json / --csv / --md   Shorthand output format flags
   --print              Save both print-ready PDF and HTML alongside the CLI receipt
   --host <id>          claude-code | gemini-cli | codex-cli | antigravity | deepseek-harness | cline | continue | aider | opencode | generic | all
   --file <path>        Explicit transcript file (JSON, JSONL, .jsonl.zstd, or Markdown)
@@ -118,16 +121,18 @@ function validateFormat(raw) {
         fmt === 'svg' ||
         fmt === 'png' ||
         fmt === 'pdf' ||
-        fmt === 'json') {
+        fmt === 'json' ||
+        fmt === 'csv' ||
+        fmt === 'md') {
         return fmt;
     }
-    throw new Error(`Unsupported output format "${raw}". Use: terminal, html, svg, png, pdf, json.`);
+    throw new Error(`Unsupported output format "${raw}". Use: terminal, html, svg, png, pdf, json, csv, md.`);
 }
 function resolveCliFormat(flags) {
     const explicit = asString(flags['format']);
     if (explicit)
         return validateFormat(explicit);
-    for (const fmt of ['pdf', 'html', 'png', 'svg', 'json']) {
+    for (const fmt of ['pdf', 'html', 'png', 'svg', 'json', 'csv', 'md']) {
         if (flags[fmt])
             return fmt;
     }
@@ -170,8 +175,33 @@ export async function runCli(argv) {
     const homeDir = asString(flags['home']);
     const noColor = Boolean(flags['no-color']) || Boolean(process.env['NO_COLOR']);
     if (sub === 'mcp') {
-        await startMcpStdioServer();
+        const defaultHost = asString(flags['host']);
+        const { startMcpStdioServer } = await import('./mcp/server.js');
+        await startMcpStdioServer({ ...(defaultHost ? { defaultHost } : {}) });
         return 0;
+    }
+    if (sub === 'statusline') {
+        const hostArg = asString(flags['host']) ?? 'all';
+        const offline = Boolean(flags['offline']);
+        const timezone = asString(flags['tz']);
+        const st = await generateStatusLine({
+            host: hostArg,
+            ...(homeDir ? { homeDir } : {}),
+            ...(offline ? { offline: true } : {}),
+            ...(timezone ? { timezone } : {}),
+        });
+        if (flags['json']) {
+            console.log(JSON.stringify(st));
+        }
+        else {
+            console.log(st.text);
+        }
+        return 0;
+    }
+    if (sub === 'doctor') {
+        const report = runReceiptDoctor({ ...(homeDir ? { homeDir } : {}) });
+        console.log(report.formatted);
+        return report.ok ? 0 : 1;
     }
     if (sub === 'functions' || sub === 'funcions' || sub === 'commands') {
         console.log(getFunctionsGuideText());

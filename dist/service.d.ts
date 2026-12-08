@@ -57,6 +57,35 @@ export declare function syncPricingCatalog(options?: {
 }>;
 export declare function generateSessionReceipt(options?: ReceiptRequestOptions): Promise<ReceiptData>;
 export declare function generateAuditReport(options: AuditRequestOptions): Promise<AuditData>;
+export interface StatusLineResult {
+    text: string;
+    todayCostFormatted: string;
+    todayTokens: number;
+    weekCostFormatted: string;
+    weekTokens: number;
+    currencyCode: string;
+    budgetExceeded: boolean;
+}
+export declare function generateStatusLine(options?: {
+    host?: HostId | 'all';
+    homeDir?: string;
+    offline?: boolean;
+    timezone?: string;
+    now?: Date;
+}): Promise<StatusLineResult>;
+export interface DoctorCheck {
+    name: string;
+    ok: boolean;
+    detail: string;
+}
+export interface DoctorReport {
+    ok: boolean;
+    checks: DoctorCheck[];
+    formatted: string;
+}
+export declare function runReceiptDoctor(options?: {
+    homeDir?: string;
+}): DoctorReport;
 export declare function listTrackedProjects(options?: {
     host?: HostId | 'all';
     homeDir?: string;

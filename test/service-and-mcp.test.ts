@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -7,9 +7,11 @@ import { createReceiptMcpServer } from '../src/mcp/server.js';
 import {
   generateAuditReport,
   generateSessionReceipt,
+  generateStatusLine,
   getFunctionsGuideText,
   listTrackedProjects,
   renderReceiptFormat,
+  runReceiptDoctor,
 } from '../src/service.js';
 
 describe('Service, CLI, and MCP Server', () => {
@@ -100,14 +102,54 @@ describe('Service, CLI, and MCP Server', () => {
         ])
       ).toBe(0);
       expect(await runCli(['functions'])).toBe(0);
+      expect(await runCli(['statusline', '--home', printHome, '--offline', '--json'])).toBe(0);
+      expect(
+        await runCli([
+          '--home',
+          printHome,
+          '--host',
+          'claude-code',
+          '--file',
+          resolve('fixtures', 'claude-code-session.jsonl'),
+          '--csv',
+          '--no-color',
+        ])
+      ).toBe(0);
+      expect(
+        await runCli([
+          '--home',
+          printHome,
+          '--host',
+          'claude-code',
+          '--file',
+          resolve('fixtures', 'claude-code-session.jsonl'),
+          '--md',
+          '--no-color',
+        ])
+      ).toBe(0);
+
+      const st = await generateStatusLine({ homeDir: printHome, offline: true });
+      expect(st.text).toContain('Receipt | Today:');
+
+      const doc = runReceiptDoctor({ homeDir: printHome });
+      expect(doc.ok).toBe(true);
+      expect(doc.formatted).toContain('RECEIPT DOCTOR');
+      expect(await runCli(['doctor', '--home', printHome])).toBe(0);
     } finally {
       logSpy.mockRestore();
       rmSync(printHome, { recursive: true, force: true });
     }
   });
 
-  it('registers receipt and audit tools on MCP server', () => {
-    const server = createReceiptMcpServer();
+  it('registers receipt/audit tools, host lock, and self-contained MCP App resource', () => {
+    const server = createReceiptMcpServer({ defaultHost: 'deepseek-harness' });
     expect(server).toBeDefined();
+
+    const uiBundle = resolve('ui', 'receipt-app.html');
+    expect(existsSync(uiBundle)).toBe(true);
+    const html = readFileSync(uiBundle, 'utf8');
+    expect(html).toContain('Receipt Interactive Dashboard');
+    expect(html).not.toMatch(/<(?:script|link|img|iframe)[^>]+(?:src|href)\s*=\s*["']https?:\/\//i);
+    expect(html).not.toMatch(/\bfetch\s*\(/);
   });
 });

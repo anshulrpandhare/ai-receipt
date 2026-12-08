@@ -1,6 +1,6 @@
 import { deduplicateEvents } from './dedupe.js';
 import { computeReceiptHash } from './integrity.js';
-import { DEFAULT_CURRENCY, ROUNDING_RULE } from './money.js';
+import { DEFAULT_CURRENCY, ROUNDING_RULE, formatMoney, parseDecimalToScaledInt, PICO_PER_USD, } from './money.js';
 import { PricingEngine } from './pricing.js';
 export const RECEIPT_DISCLAIMER = 'ESTIMATE FOR PERSONAL BOOKKEEPING ONLY — NOT AN INVOICE OR TAX DOCUMENT. ' +
     'Figures may differ from provider billing. Not affiliated with or endorsed by any AI provider; ' +
@@ -8,16 +8,34 @@ export const RECEIPT_DISCLAIMER = 'ESTIMATE FOR PERSONAL BOOKKEEPING ONLY — NO
 export function getLocalTimezone() {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 }
+const DATE_FORMATTER_CACHE = new Map();
+function getDateFormatter(timezone) {
+    let fmt = DATE_FORMATTER_CACHE.get(timezone);
+    if (!fmt) {
+        fmt = new Intl.DateTimeFormat('en-CA', {
+            timeZone: timezone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+        });
+        if (DATE_FORMATTER_CACHE.size >= 32) {
+            const firstKey = DATE_FORMATTER_CACHE.keys().next().value;
+            if (firstKey !== undefined)
+                DATE_FORMATTER_CACHE.delete(firstKey);
+        }
+        DATE_FORMATTER_CACHE.set(timezone, fmt);
+    }
+    return fmt;
+}
 /**
  * Formats an instant into `YYYY-MM-DD` in the specified IANA timezone (DST-aware).
  */
 export function formatLocalDate(date, timezone) {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: timezone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-    }).formatToParts(date);
+    const formatted = getDateFormatter(timezone).format(date);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(formatted)) {
+        return formatted;
+    }
+    const parts = getDateFormatter(timezone).formatToParts(date);
     const year = parts.find((p) => p.type === 'year')?.value ?? '1970';
     const month = parts.find((p) => p.type === 'month')?.value ?? '01';
     const day = parts.find((p) => p.type === 'day')?.value ?? '01';
@@ -141,16 +159,70 @@ function makeReceiptNumber(seed, date) {
         .toUpperCase();
     return `RCPT-${stamp}-${shortHash}`;
 }
-function aggregateModels(events, pricing) {
+function createModelResolverCache(pricing) {
+    const cache = new Map();
+    return (rawModel) => {
+        const key = rawModel || 'unknown';
+        let hit = cache.get(key);
+        if (!hit) {
+            hit = pricing.resolveModel(key);
+            cache.set(key, hit);
+        }
+        return hit;
+    };
+}
+function isSyntheticZeroEvent(model, tokens) {
+    return model.trim().toLowerCase() === '<synthetic>' && tokens === 0;
+}
+export function evaluateBudgetStatus(spentPicoUsd, currency, budget, periodHint) {
+    if (!budget)
+        return undefined;
+    const order = periodHint === 'daily'
+        ? ['daily', 'weekly', 'monthly']
+        : periodHint === 'weekly'
+            ? ['weekly', 'monthly', 'daily']
+            : ['monthly', 'weekly', 'daily'];
+    let selectedPeriod;
+    let limitStr;
+    for (const p of order) {
+        const raw = p === 'daily' ? budget.dailyUsd : p === 'weekly' ? budget.weeklyUsd : budget.monthlyUsd;
+        if (raw) {
+            selectedPeriod = p;
+            limitStr = raw;
+            break;
+        }
+    }
+    if (!selectedPeriod || !limitStr)
+        return undefined;
+    const limitPico = parseDecimalToScaledInt(limitStr, 6) * (PICO_PER_USD / 1000000n);
+    if (limitPico <= 0n)
+        return undefined;
+    const exceeded = spentPicoUsd > limitPico;
+    const remainingPico = exceeded ? 0n : limitPico - spentPicoUsd;
+    const pctScaled = Number((spentPicoUsd * 1000n) / limitPico);
+    const percentUsed = Math.round(pctScaled) / 10;
+    return {
+        period: selectedPeriod,
+        limitUsd: formatMoney(limitPico, currency),
+        spentUsd: formatMoney(spentPicoUsd, currency),
+        remainingUsd: formatMoney(remainingPico, currency),
+        percentUsed,
+        exceeded,
+    };
+}
+function aggregateModels(events, pricing, resolveCached = createModelResolverCache(pricing)) {
     const buckets = new Map();
     let globalExact = false;
     let globalEstimated = false;
     for (const ev of events) {
-        const key = ev.model || 'unknown';
-        let b = buckets.get(key);
+        const rawKey = ev.model || 'unknown';
+        const resolved = resolveCached(rawKey);
+        const bucketKey = resolved.status === 'KNOWN' ? `known:${resolved.canonicalModelId}` : `unk:${rawKey}`;
+        let b = buckets.get(bucketKey);
         if (!b) {
             b = {
-                model: key,
+                model: resolved.status === 'KNOWN' ? resolved.canonicalModelId : rawKey,
+                resolved,
                 calls: 0,
                 inputTokens: 0,
                 outputTokens: 0,
@@ -163,7 +235,7 @@ function aggregateModels(events, pricing) {
                 hasExact: false,
                 hasEstimated: false,
             };
-            buckets.set(key, b);
+            buckets.set(bucketKey, b);
         }
         b.calls += ev.calls;
         b.inputTokens += ev.inputTokens;
@@ -202,13 +274,17 @@ function aggregateModels(events, pricing) {
         grandTotalPico: 0n,
     };
     for (const b of buckets.values()) {
-        const resolved = pricing.resolveModel(b.model);
+        const resolved = b.resolved;
         const totalTokens = b.inputTokens +
             b.outputTokens +
             b.cachedReadTokens +
             b.cachedWriteTokens +
             b.extraReasoningTokens +
             b.toolTokens;
+        if (resolved.status === 'UNKNOWN' && isSyntheticZeroEvent(b.model, totalTokens)) {
+            totals.calls += b.calls;
+            continue;
+        }
         let inputCostPico = 0n;
         let outputCostPico = 0n;
         let cachedCostPico = 0n;
@@ -307,9 +383,14 @@ export function aggregateSessionReceipt(rawEvents, options) {
         .sort();
     const periodStart = sortedTimestamps[0] ?? generatedAt;
     const periodEnd = sortedTimestamps[sortedTimestamps.length - 1] ?? generatedAt;
-    const { lines, unknownModels, warnings, totals, accuracy } = aggregateModels(events, pricing);
+    const resolveCached = createModelResolverCache(pricing);
+    const { lines, unknownModels, warnings, totals, accuracy } = aggregateModels(events, pricing, resolveCached);
     if (events.length === 0) {
         warnings.push('No model usage events found in this session.');
+    }
+    const budget = evaluateBudgetStatus(totals.grandTotalPico, currency, options.budget, 'daily');
+    if (budget?.exceeded) {
+        warnings.push(`Budget alert (${budget.period}): spent ${budget.spentUsd} exceeds limit of ${budget.limitUsd}.`);
     }
     const receiptNumber = options.receiptNumber ??
         makeReceiptNumber(`${options.host}:${options.sessionId}`, generatedAtDate);
@@ -345,6 +426,7 @@ export function aggregateSessionReceipt(rawEvents, options) {
         unknownModels,
         warnings,
         totals,
+        ...(budget ? { budget } : {}),
         roundingRule: ROUNDING_RULE,
         disclaimer: RECEIPT_DISCLAIMER,
         integrityHash,
@@ -353,6 +435,7 @@ export function aggregateSessionReceipt(rawEvents, options) {
 export function aggregateAuditReport(rawEvents, options) {
     const deduped = deduplicateEvents(rawEvents);
     const pricing = options.pricing ?? new PricingEngine();
+    const resolveCached = createModelResolverCache(pricing);
     const currency = options.currency ?? DEFAULT_CURRENCY;
     const timezone = options.timezone ?? getLocalTimezone();
     const weekStartsOn = options.weekStartsOn ?? 'monday';
@@ -376,16 +459,26 @@ export function aggregateAuditReport(rawEvents, options) {
         }
     }
     const filteredEvents = inWindow.map((x) => x.event);
-    const { lines, unknownModels, warnings, totals, accuracy } = aggregateModels(filteredEvents, pricing);
+    const { lines, unknownModels, warnings, totals, accuracy } = aggregateModels(filteredEvents, pricing, resolveCached);
     if (filteredEvents.length === 0) {
         warnings.push(`No usage events matched audit window ${window.label}.`);
+    }
+    const winNorm = options.windowExpr.trim().toLowerCase();
+    const periodHint = winNorm === 'today' || winNorm === 'yesterday'
+        ? 'daily'
+        : winNorm === 'week' || winNorm === 'this week'
+            ? 'weekly'
+            : 'monthly';
+    const budget = evaluateBudgetStatus(totals.grandTotalPico, currency, options.budget, periodHint);
+    if (budget?.exceeded) {
+        warnings.push(`Budget alert (${budget.period}): spent ${budget.spentUsd} exceeds limit of ${budget.limitUsd}.`);
     }
     // Per-day breakdown
     const dayMap = new Map();
     // Per-project breakdown
     const projMap = new Map();
     for (const { event, dateLocal } of inWindow) {
-        const resolved = pricing.resolveModel(event.model);
+        const resolved = resolveCached(event.model);
         const extraReasoning = event.reasoningIncludedInOutput || event.reasoningTokens <= 0 ? 0 : event.reasoningTokens;
         const evTokens = event.inputTokens +
             event.outputTokens +
@@ -502,6 +595,7 @@ export function aggregateAuditReport(rawEvents, options) {
         unknownModels,
         warnings,
         totals,
+        ...(budget ? { budget } : {}),
         roundingRule: ROUNDING_RULE,
         disclaimer: RECEIPT_DISCLAIMER,
         integrityHash,

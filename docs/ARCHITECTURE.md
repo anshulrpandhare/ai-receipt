@@ -53,11 +53,11 @@ flowchart LR
 
 ### 3. Delivery Surfaces (`src/service.ts`, `src/mcp/`, `src/installer/`, `src/cli.ts`)
 
-- [`src/service.ts`](../src/service.ts): Orchestrates discovery, parsing, aggregation, rendering, and saving output artifacts to `~/.receipt/output/`.
-- [`src/mcp/server.ts`](../src/mcp/server.ts): Stdio MCP server exposing `receipt` and `audit` tools. Returns the compact text receipt plus a clickable `file:///` link to the rendered HTML/PNG/PDF file.
+- [`src/service.ts`](../src/service.ts): Orchestrates bounded parallel discovery, streaming/Zstd parsing, cached pricing resolution, aggregation, `statusline`, `doctor`, rendering (`terminal`, `html`, `svg`, `png`, `pdf`, `json`, `csv`, `md`), and artifact output under `~/.receipt/output/`.
+- [`src/mcp/server.ts`](../src/mcp/server.ts) & [`ui-src/mcp-app.ts`](../ui-src/mcp-app.ts): Stdio MCP server (`receipt`, `audit`, `projects`, `functions`, `sync_prices`) + self-contained interactive MCP App dashboard resource (`ui://receipt/app.html` -> `ui/receipt-app.html`) with app-only `receipt_app_query` refresh.
 - [`src/triggers/parser.ts`](../src/triggers/parser.ts): Parses `!receipt`, `@receipt`, and `#receipt` trigger strings and audit window arguments.
-- [`src/installer/`](../src/installer/installer.ts): Detects hosts, computes line diffs, prompts for confirmation, creates `.receipt-bak-*` backups, patches JSON/TOML configs, and writes host command/skill/plugin templates.
-- [`src/cli.ts`](../src/cli.ts) & [`bin/receipt.js`](../bin/receipt.js): Optional developer CLI and `npx` entrypoint.
+- [`src/installer/`](../src/installer/installer.ts): Detects 8 host targets, computes line diffs, creates `.receipt-bak-*` backups, patches JSON/TOML/YAML configs with `--host <id>` isolation locks, and writes host command/skill/rule/plugin templates.
+- [`src/cli.ts`](../src/cli.ts) & [`bin/receipt.js`](../bin/receipt.js): Developer & user CLI (`receipt`, `receipt print`, `receipt audit`, `receipt statusline`, `receipt doctor`, `receipt pricing sync`) and `npx` entrypoint.
 
 ---
 

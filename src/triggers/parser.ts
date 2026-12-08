@@ -1,6 +1,6 @@
 import type { TriggerPrefix } from '../core/types.js';
 
-export type OutputFormat = 'terminal' | 'html' | 'svg' | 'png' | 'pdf' | 'json';
+export type OutputFormat = 'terminal' | 'html' | 'svg' | 'png' | 'pdf' | 'json' | 'csv' | 'md';
 
 export interface ParsedTriggerCommand {
   matched: boolean;
@@ -13,7 +13,16 @@ export interface ParsedTriggerCommand {
 }
 
 const VALID_PREFIXES: readonly TriggerPrefix[] = ['!receipt', '@receipt', '#receipt'];
-const VALID_FORMATS = new Set<string>(['terminal', 'html', 'svg', 'png', 'pdf', 'json']);
+const VALID_FORMATS = new Set<string>([
+  'terminal',
+  'html',
+  'svg',
+  'png',
+  'pdf',
+  'json',
+  'csv',
+  'md',
+]);
 
 /**
  * Parses trigger strings such as:

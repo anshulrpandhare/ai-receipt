@@ -13,6 +13,7 @@ export interface HostDetectionResult {
     notes: string;
 }
 export declare function detectInstallableHosts(homeDir?: string): HostDetectionResult[];
+export declare function getServerSpecForHost(baseSpec: McpServerCommandSpec, host: InstallableHostId): McpServerCommandSpec;
 export declare function patchHostConfigContent(host: InstallableHostId, existingContent: string | null, action: 'install' | 'uninstall', serverSpec: McpServerCommandSpec): string;
 export declare function readExistingFileOrNull(filePath: string): string | null;
 export declare function parentDir(filePath: string): string;

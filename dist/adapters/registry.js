@@ -27,27 +27,39 @@ export function getAdapter(host) {
     }
     return found;
 }
-export async function discoverAllSessions(hostFilter, ctx) {
+export async function discoverAllSessions(hostFilter, ctx, opts) {
     const adapters = hostFilter && hostFilter !== 'all' ? [getAdapter(hostFilter)] : ALL_ADAPTERS;
+    const perAdapter = await Promise.all(adapters.map((adapter) => adapter.discoverSessions(ctx)));
+    const minMs = opts?.minModifiedAt?.getTime();
     const all = [];
-    for (const adapter of adapters) {
-        const found = await adapter.discoverSessions(ctx);
-        all.push(...found);
+    for (const list of perAdapter) {
+        for (const s of list) {
+            if (minMs !== undefined && s.modifiedAt.getTime() < minMs) {
+                continue;
+            }
+            all.push(s);
+        }
     }
     all.sort((a, b) => b.modifiedAt.getTime() - a.modifiedAt.getTime());
     return all;
 }
 export async function collectEventsForSessions(sessions) {
-    const events = [];
-    for (const sess of sessions) {
-        const adapter = getAdapter(sess.host);
-        for await (const ev of adapter.parseFile(sess.filePath, {
-            sessionId: sess.sessionId,
-            projectName: sess.projectName,
-        })) {
-            events.push(ev);
-        }
+    const CONCURRENCY = 8;
+    const chunks = new Array(sessions.length);
+    for (let start = 0; start < sessions.length; start += CONCURRENCY) {
+        const end = Math.min(start + CONCURRENCY, sessions.length);
+        await Promise.all(sessions.slice(start, end).map(async (sess, offset) => {
+            const adapter = getAdapter(sess.host);
+            const list = [];
+            for await (const ev of adapter.parseFile(sess.filePath, {
+                sessionId: sess.sessionId,
+                projectName: sess.projectName,
+            })) {
+                list.push(ev);
+            }
+            chunks[start + offset] = list;
+        }));
     }
-    return events;
+    return chunks.flat();
 }
 //# sourceMappingURL=registry.js.map

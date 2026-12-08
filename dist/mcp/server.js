@@ -1,8 +1,21 @@
-import { pathToFileURL } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+import { renderCsvReceipt } from '../core/render/csv.js';
+import { renderJsonReceipt } from '../core/render/json.js';
+import { renderMarkdownReceipt } from '../core/render/markdown.js';
 import { generateAuditReport, generateSessionReceipt, getFunctionsGuideText, listTrackedProjects, renderReceiptFormat, syncPricingCatalog, } from '../service.js';
+export const RECEIPT_APP_URI = 'ui://receipt/app.html';
+export const RECEIPT_APP_MIME = 'text/html;profile=mcp-app';
+const APP_TOOL_META = {
+    ui: { resourceUri: RECEIPT_APP_URI },
+    'com.google.antigravity/ui': {
+        entrypoints: [{ type: 'aux_pane', title: 'Receipt' }],
+    },
+};
 const HOST_ENUM = z.enum([
     'claude-code',
     'gemini-cli',
@@ -15,7 +28,27 @@ const HOST_ENUM = z.enum([
     'aider',
     'generic',
 ]);
-const FORMAT_ENUM = z.enum(['html', 'svg', 'png', 'pdf', 'json', 'terminal']);
+const FORMAT_ENUM = z.enum(['html', 'svg', 'png', 'pdf', 'json', 'csv', 'md', 'terminal']);
+function loadMcpAppHtml() {
+    const __dirname = dirname(fileURLToPath(import.meta.url));
+    const uiPath = join(__dirname, '..', '..', 'ui', 'receipt-app.html');
+    if (existsSync(uiPath)) {
+        return readFileSync(uiPath, 'utf8');
+    }
+    return '<!DOCTYPE html><html><body><pre>Receipt UI bundle not built. Run npm run build:ui.</pre></body></html>';
+}
+function buildAppStructuredPayload(data, filePath) {
+    const base = JSON.parse(renderJsonReceipt(data));
+    const csvText = renderCsvReceipt(data);
+    const markdownText = renderMarkdownReceipt(data);
+    if (filePath)
+        base['filePath'] = filePath;
+    if (csvText.length + markdownText.length < 100_000) {
+        base['csvText'] = csvText;
+        base['markdownText'] = markdownText;
+    }
+    return base;
+}
 function formatChatReceiptReply(terminalText, format, filePath) {
     if (!filePath) {
         return terminalText;
@@ -23,7 +56,15 @@ function formatChatReceiptReply(terminalText, format, filePath) {
     const fileUri = pathToFileURL(filePath).href;
     return `${terminalText}\n\n[Open ${format.toUpperCase()} Receipt](${fileUri})\nFile path: ${filePath}`;
 }
-function detectImplicitHost() {
+function detectImplicitHost(defaultHost) {
+    if (defaultHost)
+        return defaultHost;
+    const envHost = process.env['RECEIPT_HOST']?.trim();
+    if (envHost) {
+        const parsed = HOST_ENUM.safeParse(envHost);
+        if (parsed.success)
+            return parsed.data;
+    }
     if (process.env['CODEX_HOME'] || process.env['CODEX_CI'])
         return 'codex-cli';
     if (process.env['CLAUDECODE'] || process.env['CLAUDE_CODE_ENTRYPOINT'])
@@ -36,15 +77,30 @@ function detectImplicitHost() {
         return 'deepseek-harness';
     return undefined;
 }
-export function createReceiptMcpServer() {
+export function createReceiptMcpServer(options = {}) {
     const server = new McpServer({
         name: 'ai-receipt',
         version: '0.1.0',
     });
+    server.registerResource('Receipt Dashboard', RECEIPT_APP_URI, {
+        description: 'Interactive local AI usage receipt and cost breakdown UI.',
+        mimeType: RECEIPT_APP_MIME,
+        _meta: { ui: { prefersBorder: false } },
+    }, () => ({
+        contents: [
+            {
+                uri: RECEIPT_APP_URI,
+                mimeType: RECEIPT_APP_MIME,
+                text: loadMcpAppHtml(),
+            },
+        ],
+    }));
     server.registerTool('receipt', {
+        title: 'Session Usage Receipt',
         description: 'Generate a local AI usage receipt for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends prompts, transcripts, or usage telemetry over the network; auto-syncs public pricing catalogs for unknown models unless offline=true.',
+        _meta: APP_TOOL_META,
         inputSchema: {
-            host: HOST_ENUM.optional().describe('Caller host app (always pass your own host: antigravity, claude-code, codex-cli, gemini-cli, or opencode).'),
+            host: HOST_ENUM.optional().describe('Caller host app (always pass your own host: antigravity, claude-code, codex-cli, deepseek-harness, gemini-cli, or opencode).'),
             sessionId: z
                 .string()
                 .optional()
@@ -65,7 +121,7 @@ export function createReceiptMcpServer() {
                 .describe('Disable automatic online lookup for unknown model prices.'),
         },
     }, async (args) => {
-        const resolvedHost = args.host ?? detectImplicitHost();
+        const resolvedHost = args.host ?? detectImplicitHost(options.defaultHost);
         const data = await generateSessionReceipt({
             ...(resolvedHost ? { host: resolvedHost } : {}),
             ...(args.filePath ? { filePath: args.filePath } : {}),
@@ -83,10 +139,13 @@ export function createReceiptMcpServer() {
                     text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
                 },
             ],
+            structuredContent: buildAppStructuredPayload(data, rendered.filePath),
         };
     });
     server.registerTool('audit', {
+        title: 'AI Usage Audit',
         description: 'Bill AI usage across a time window ("today", "yesterday", "week", "month", "all", "last N days", or "YYYY-MM-DD..YYYY-MM-DD"). Scoped to ONLY the calling host by default; set allHosts=true (or host="all") ONLY when the user explicitly asks for "all" (e.g. "!receipt audit week all").',
+        _meta: APP_TOOL_META,
         inputSchema: {
             window: z
                 .string()
@@ -117,7 +176,7 @@ export function createReceiptMcpServer() {
                 .describe('Disable automatic online lookup for unknown model prices.'),
         },
     }, async (args) => {
-        const implicitHost = detectImplicitHost();
+        const implicitHost = detectImplicitHost(options.defaultHost);
         const targetHost = args.allHosts
             ? 'all'
             : (args.host ?? implicitHost ?? 'all');
@@ -138,6 +197,43 @@ export function createReceiptMcpServer() {
                     text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
                 },
             ],
+            structuredContent: buildAppStructuredPayload(data, rendered.filePath),
+        };
+    });
+    server.registerTool('receipt_app_query', {
+        description: 'App-only interactive refresh endpoint for the Receipt UI widget.',
+        _meta: { ui: { visibility: ['app'] } },
+        inputSchema: {
+            window: z.enum(['session', 'today', 'week', 'month', 'all']).default('week'),
+            host: HOST_ENUM.optional(),
+            allHosts: z.boolean().optional().default(false),
+            sessionId: z.string().optional(),
+        },
+    }, async (args) => {
+        const implicitHost = detectImplicitHost(options.defaultHost);
+        if (args.window === 'session') {
+            const resolvedHost = args.allHosts ? undefined : (args.host ?? implicitHost);
+            const data = await generateSessionReceipt({
+                ...(resolvedHost ? { host: resolvedHost } : {}),
+                ...(args.sessionId ? { sessionId: args.sessionId } : {}),
+            });
+            const rendered = await renderReceiptFormat(data, 'html', { color: false });
+            return {
+                content: [{ type: 'text', text: rendered.terminalText }],
+                structuredContent: buildAppStructuredPayload(data, rendered.filePath),
+            };
+        }
+        const targetHost = args.allHosts
+            ? 'all'
+            : (args.host ?? implicitHost ?? 'all');
+        const data = await generateAuditReport({
+            windowExpr: args.window,
+            host: targetHost,
+        });
+        const rendered = await renderReceiptFormat(data, 'html', { color: false });
+        return {
+            content: [{ type: 'text', text: rendered.terminalText }],
+            structuredContent: buildAppStructuredPayload(data, rendered.filePath),
         };
     });
     server.registerTool('projects', {
@@ -156,7 +252,7 @@ export function createReceiptMcpServer() {
     }, async (args) => {
         const targetHost = args.allHosts
             ? 'all'
-            : (args.host ?? detectImplicitHost() ?? 'all');
+            : (args.host ?? detectImplicitHost(options.defaultHost) ?? 'all');
         const items = await listTrackedProjects({ host: targetHost });
         if (items.length === 0) {
             return {
@@ -209,8 +305,8 @@ export function createReceiptMcpServer() {
     });
     return server;
 }
-export async function startMcpStdioServer() {
-    const server = createReceiptMcpServer();
+export async function startMcpStdioServer(options = {}) {
+    const server = createReceiptMcpServer(options);
     const transport = new StdioServerTransport();
     await server.connect(transport);
 }

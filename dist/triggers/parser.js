@@ -1,5 +1,14 @@
 const VALID_PREFIXES = ['!receipt', '@receipt', '#receipt'];
-const VALID_FORMATS = new Set(['terminal', 'html', 'svg', 'png', 'pdf', 'json']);
+const VALID_FORMATS = new Set([
+    'terminal',
+    'html',
+    'svg',
+    'png',
+    'pdf',
+    'json',
+    'csv',
+    'md',
+]);
 /**
  * Parses trigger strings such as:
  * - `!receipt`

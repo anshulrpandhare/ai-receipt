@@ -112,14 +112,19 @@ describe('Host Config Installer & Uninstaller', () => {
       );
       expect(readdirSync(home).some((f) => f.startsWith('.claude.json.receipt-bak-'))).toBe(true);
 
-      // Verify DeepSeek Harness & Cursor
-      expect(
-        readFileSync(join(home, '.dsh', 'profiles', 'desktop', 'cordis.patch.yml'), 'utf8')
-      ).toContain('id: mcp-receipt');
+      // Verify DeepSeek Harness & Cursor (with --host isolation locks)
+      const dshYml = readFileSync(
+        join(home, '.dsh', 'profiles', 'desktop', 'cordis.patch.yml'),
+        'utf8'
+      );
+      expect(dshYml).toContain('id: mcp-receipt');
+      expect(dshYml).toContain('--host');
+      expect(dshYml).toContain('deepseek-harness');
       const cursor = JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')) as {
-        mcpServers: Record<string, unknown>;
+        mcpServers: { receipt: { args: string[] } };
       };
-      expect(cursor.mcpServers['receipt']).toBeDefined();
+      expect(cursor.mcpServers.receipt.args).toBeDefined();
+      expect(existsSync(join(home, '.cursor', 'rules', 'receipt.mdc'))).toBe(true);
 
       // Now uninstall cleanly
       const uninstallRes = await executeInstallPlan('uninstall', {

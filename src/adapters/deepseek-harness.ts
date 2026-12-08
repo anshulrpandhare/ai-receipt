@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import * as zlib from 'node:zlib';
 import { decompress } from 'fzstd';
 import type { UsageEvent } from '../core/types.js';
 import {
@@ -89,6 +90,9 @@ export class DeepSeekHarnessAdapter implements TranscriptAdapter {
 
     for await (const line of lines) {
       seq++;
+      if (!line.includes('"assistant/message"') && !line.includes('"request/header"')) {
+        continue;
+      }
       const obj = safeJsonParse(line);
       if (!obj) continue;
 
@@ -176,9 +180,14 @@ export class DeepSeekHarnessAdapter implements TranscriptAdapter {
 async function* iterateZstdLines(filePath: string): AsyncIterable<string> {
   let text = '';
   try {
-    const compressed = new Uint8Array(readFileSync(filePath));
-    const decompressed = decompress(compressed);
-    text = Buffer.from(decompressed).toString('utf8');
+    const rawBuf = readFileSync(filePath);
+    const nativeZstd = (zlib as { zstdDecompressSync?: (b: Buffer) => Buffer }).zstdDecompressSync;
+    if (typeof nativeZstd === 'function') {
+      text = nativeZstd(rawBuf).toString('utf8');
+    } else {
+      const decompressed = decompress(new Uint8Array(rawBuf));
+      text = Buffer.from(decompressed).toString('utf8');
+    }
   } catch {
     return;
   }

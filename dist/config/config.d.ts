@@ -1,4 +1,4 @@
-import type { CurrencySpec, PriceEntry, TriggerPrefix, WeekStartsOn } from '../core/types.js';
+import type { BudgetConfig, CurrencySpec, PriceEntry, TriggerPrefix, WeekStartsOn } from '../core/types.js';
 export type PriceOverrideEntry = Partial<PriceEntry> & {
     inputPerMillion: string;
     outputPerMillion: string;
@@ -13,6 +13,7 @@ export interface ReceiptUserConfig {
         enabled: boolean;
         ttlHours: number;
     };
+    budget?: BudgetConfig;
     priceOverrides: Record<string, PriceOverrideEntry>;
 }
 export declare function getReceiptHomeDir(homeDir?: string): string;

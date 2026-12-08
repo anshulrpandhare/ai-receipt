@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import type { TriggerPrefix } from '../core/types.js';
 import {
   detectInstallableHosts,
+  getServerSpecForHost,
   patchHostConfigContent,
   readExistingFileOrNull,
   type HostDetectionResult,
@@ -90,8 +91,9 @@ export function planInstallChanges(options: InstallOptions = {}): {
   const changes: PlannedFileChange[] = [];
 
   for (const h of targetHosts) {
+    const hostSpec = getServerSpecForHost(serverSpec, h.host);
     const before = readExistingFileOrNull(h.configPath);
-    const after = patchHostConfigContent(h.host, before, 'install', serverSpec);
+    const after = patchHostConfigContent(h.host, before, 'install', hostSpec);
     const action = before === null ? 'create' : before === after ? 'noop' : 'modify';
     changes.push({
       path: h.configPath,
@@ -103,7 +105,7 @@ export function planInstallChanges(options: InstallOptions = {}): {
     });
 
     if (withCommands) {
-      for (const sf of getSupportFilesForHost(h.host, homeDir, trigger, serverSpec)) {
+      for (const sf of getSupportFilesForHost(h.host, homeDir, trigger, hostSpec)) {
         const sfBefore = readExistingFileOrNull(sf.path);
         const sfAction = sfBefore === null ? 'create' : sfBefore === sf.content ? 'noop' : 'modify';
         changes.push({

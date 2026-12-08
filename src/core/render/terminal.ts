@@ -139,6 +139,11 @@ export function renderTerminalReceipt(
   out.push(dashed());
   const grandStr = formatMoney(data.totals.grandTotalPico, data.currency);
   out.push(boxLine(paint(BOLD, twoCol(`TOTAL (${data.currency.code})`, grandStr, inner))));
+  if (data.budget) {
+    const label = `Budget (${data.budget.period})`;
+    const val = `${data.budget.spentUsd} / ${data.budget.limitUsd} (${data.budget.percentUsed}%)`;
+    out.push(boxLine(twoCol(label, val, inner)));
+  }
   out.push(solid());
 
   if (data.warnings.length > 0) {

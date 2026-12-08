@@ -2,7 +2,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DEFAULT_CURRENCY, parseDecimalToScaledInt } from '../core/money.js';
-import type { CurrencySpec, PriceEntry, TriggerPrefix, WeekStartsOn } from '../core/types.js';
+import type {
+  BudgetConfig,
+  CurrencySpec,
+  PriceEntry,
+  TriggerPrefix,
+  WeekStartsOn,
+} from '../core/types.js';
 
 export type PriceOverrideEntry = Partial<PriceEntry> & {
   inputPerMillion: string;
@@ -19,6 +25,7 @@ export interface ReceiptUserConfig {
     enabled: boolean;
     ttlHours: number;
   };
+  budget?: BudgetConfig;
   priceOverrides: Record<string, PriceOverrideEntry>;
 }
 
@@ -95,6 +102,22 @@ export function loadUserConfig(homeDir: string = homedir()): ReceiptUserConfig {
       op['ttlHours'] > 0
     ) {
       defaults.onlinePricing.ttlHours = op['ttlHours'];
+    }
+  }
+
+  if (raw['budget'] && typeof raw['budget'] === 'object') {
+    const b = raw['budget'] as Record<string, unknown>;
+    const parsedBudget: BudgetConfig = {};
+    for (const key of ['dailyUsd', 'weeklyUsd', 'monthlyUsd'] as const) {
+      const val = b[key];
+      const str = typeof val === 'string' ? val.trim() : typeof val === 'number' ? String(val) : '';
+      if (str) {
+        parseDecimalToScaledInt(str, 6);
+        parsedBudget[key] = str;
+      }
+    }
+    if (parsedBudget.dailyUsd || parsedBudget.weeklyUsd || parsedBudget.monthlyUsd) {
+      defaults.budget = parsedBudget;
     }
   }
 

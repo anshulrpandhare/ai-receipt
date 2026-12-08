@@ -81,7 +81,7 @@ args = ["-y", "github:anshulrpandhare/ai-receipt", "mcp"]
 
 ## Step 3: Add In-Chat Triggers & App-Scoping Rules
 
-Always configure triggers so:
+Always register each host with `--host <host-id>` in `args` so it stays strictly scoped even if an LLM omits the `host` argument, and configure triggers so:
 
 1. **`!receipt`** bills ONLY the current chat (pass `host` + current `sessionId` when known).
 2. **`!receipt audit <window>`** bills ONLY the current app (`host: "<this-host>"`) unless the user adds `all` (`!receipt audit week all` -> `allHosts: true`).

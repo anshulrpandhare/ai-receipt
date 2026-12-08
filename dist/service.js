@@ -2,17 +2,17 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { collectEventsForSessions, discoverAllSessions, getAdapter } from './adapters/registry.js';
-import { getReceiptHomeDir, loadUserConfig } from './config/config.js';
-import { aggregateAuditReport, aggregateSessionReceipt } from './core/aggregate.js';
+import { getReceiptHomeDir, loadUserConfig, resolveConfigFilePath, } from './config/config.js';
+import { aggregateAuditReport, aggregateSessionReceipt, getLocalTimezone, resolveAuditWindow, } from './core/aggregate.js';
+import { formatMoney, formatWithCommas } from './core/money.js';
 import { getPriceCachePath, loadOnlinePriceCache, shouldRefreshPriceCache, syncOnlinePrices, } from './core/online-pricing.js';
-import { PricingEngine } from './core/pricing.js';
-import { renderHtmlReceipt } from './core/render/html.js';
+import { loadBundledPricingTable, PricingEngine } from './core/pricing.js';
+import { renderCsvReceipt } from './core/render/csv.js';
 import { renderJsonReceipt } from './core/render/json.js';
-import { renderPdfReceipt } from './core/render/pdf.js';
-import { renderPngReceipt } from './core/render/png.js';
-import { renderSvgReceipt } from './core/render/svg.js';
+import { renderMarkdownReceipt } from './core/render/markdown.js';
 import { renderTerminalReceipt } from './core/render/terminal.js';
 import { loadTheme } from './core/themes.js';
+import { detectInstallableHosts, readExistingFileOrNull } from './installer/hosts.js';
 function buildCurrency(config, opts) {
     return {
         code: opts.currencyCode ?? config.currency.code,
@@ -159,17 +159,38 @@ export async function generateSessionReceipt(options = {}) {
         sessionId: targetSession.sessionId,
         currency,
         pricing,
+        ...(config.budget ? { budget: config.budget } : {}),
         ...(options.timezone ? { timezone: options.timezone } : {}),
         ...(options.now ? { generatedAt: options.now } : {}),
     });
+}
+function computeWindowMinModifiedAt(windowExpr, now, timezone, weekStartsOn) {
+    const norm = windowExpr.trim().toLowerCase();
+    if (norm === 'all' || norm === 'lifetime' || norm === 'ever') {
+        return undefined;
+    }
+    try {
+        const win = resolveAuditWindow(windowExpr, now, timezone, weekStartsOn);
+        if (win.startDateLocal <= '1970-01-01')
+            return undefined;
+        // 48-hour cushion accounts for cross-timezone timestamps and multi-day active sessions.
+        return new Date(Date.parse(`${win.startDateLocal}T00:00:00Z`) - 48 * 60 * 60 * 1000);
+    }
+    catch {
+        return undefined;
+    }
 }
 export async function generateAuditReport(options) {
     const homeDir = options.homeDir ?? homedir();
     const config = loadUserConfig(homeDir);
     const currency = buildCurrency(config, options);
     const ctx = { homeDir };
+    const now = options.now ?? new Date();
+    const timezone = options.timezone ?? getLocalTimezone();
+    const weekStartsOn = options.weekStartsOn ?? config.weekStartsOn;
     const hostFilter = options.host ?? 'all';
-    const sessions = await discoverAllSessions(hostFilter, ctx);
+    const minModifiedAt = computeWindowMinModifiedAt(options.windowExpr, now, timezone, weekStartsOn);
+    const sessions = await discoverAllSessions(hostFilter, ctx, minModifiedAt ? { minModifiedAt } : undefined);
     const events = await collectEventsForSessions(sessions);
     const pricing = await resolvePricingForEvents(events, homeDir, config, options);
     const themeId = options.theme ?? config.defaultTheme ?? (hostFilter === 'all' ? 'default' : hostFilter);
@@ -178,12 +199,131 @@ export async function generateAuditReport(options) {
         themeId,
         windowExpr: options.windowExpr,
         ...(options.projectFilter ? { projectFilter: options.projectFilter } : {}),
-        weekStartsOn: options.weekStartsOn ?? config.weekStartsOn,
+        weekStartsOn,
         currency,
         pricing,
-        ...(options.timezone ? { timezone: options.timezone } : {}),
-        ...(options.now ? { now: options.now } : {}),
+        ...(config.budget ? { budget: config.budget } : {}),
+        timezone,
+        now,
     });
+}
+export async function generateStatusLine(options = {}) {
+    const homeDir = options.homeDir ?? homedir();
+    const config = loadUserConfig(homeDir);
+    const currency = buildCurrency(config, {});
+    const now = options.now ?? new Date();
+    const timezone = options.timezone ?? getLocalTimezone();
+    const hostFilter = options.host ?? 'all';
+    const minModifiedAt = computeWindowMinModifiedAt('week', now, timezone, config.weekStartsOn);
+    const sessions = await discoverAllSessions(hostFilter, { homeDir }, minModifiedAt ? { minModifiedAt } : undefined);
+    const events = await collectEventsForSessions(sessions);
+    const pricing = await resolvePricingForEvents(events, homeDir, config, {
+        ...(options.offline !== undefined ? { offline: options.offline } : {}),
+        now,
+    });
+    const today = aggregateAuditReport(events, {
+        host: hostFilter,
+        themeId: 'default',
+        windowExpr: 'today',
+        weekStartsOn: config.weekStartsOn,
+        currency,
+        pricing,
+        ...(config.budget ? { budget: config.budget } : {}),
+        timezone,
+        now,
+    });
+    const week = aggregateAuditReport(events, {
+        host: hostFilter,
+        themeId: 'default',
+        windowExpr: 'week',
+        weekStartsOn: config.weekStartsOn,
+        currency,
+        pricing,
+        ...(config.budget ? { budget: config.budget } : {}),
+        timezone,
+        now,
+    });
+    const todayCostFormatted = formatMoney(today.totals.grandTotalPico, currency);
+    const weekCostFormatted = formatMoney(week.totals.grandTotalPico, currency);
+    const budgetExceeded = Boolean(today.budget?.exceeded || week.budget?.exceeded);
+    const budgetSuffix = today.budget
+        ? ` · Budget: ${today.budget.percentUsed}%${today.budget.exceeded ? '!' : ''}`
+        : '';
+    const text = `Receipt | Today: ${todayCostFormatted} (${formatWithCommas(today.totals.totalTokens)} tok) · Wk: ${weekCostFormatted}${budgetSuffix}`;
+    return {
+        text,
+        todayCostFormatted,
+        todayTokens: today.totals.totalTokens,
+        weekCostFormatted,
+        weekTokens: week.totals.totalTokens,
+        currencyCode: currency.code,
+        budgetExceeded,
+    };
+}
+export function runReceiptDoctor(options = {}) {
+    const homeDir = options.homeDir ?? homedir();
+    const checks = [];
+    const nodeMajor = Number.parseInt(process.versions.node.split('.')[0] ?? '0', 10);
+    checks.push({
+        name: 'Node.js runtime',
+        ok: nodeMajor >= 20,
+        detail: `v${process.versions.node} (requires >=20)`,
+    });
+    const bundled = loadBundledPricingTable();
+    checks.push({
+        name: 'Bundled pricing catalog',
+        ok: Object.keys(bundled.models).length > 0,
+        detail: `${Object.keys(bundled.models).length} verified models (updated ${bundled.updatedAt})`,
+    });
+    const cfgPath = resolveConfigFilePath(homeDir);
+    try {
+        const cfg = loadUserConfig(homeDir);
+        checks.push({
+            name: 'User config',
+            ok: true,
+            detail: existsSync(cfgPath)
+                ? `${cfgPath} (onlinePricing=${cfg.onlinePricing.enabled}, overrides=${Object.keys(cfg.priceOverrides).length})`
+                : `defaults active (no ${cfgPath} yet)`,
+        });
+    }
+    catch (err) {
+        checks.push({
+            name: 'User config',
+            ok: false,
+            detail: err instanceof Error ? err.message : String(err),
+        });
+    }
+    const cache = loadOnlinePriceCache(homeDir);
+    checks.push({
+        name: 'Online pricing cache',
+        ok: true,
+        detail: cache
+            ? `${Object.keys(cache.models).length} cached models (synced ${cache.fetchedAt.slice(0, 10)}) -> ${getPriceCachePath(homeDir)}`
+            : 'Not cached yet (auto-syncs on first unlisted model or via `receipt pricing sync`)',
+    });
+    for (const h of detectInstallableHosts(homeDir)) {
+        if (!h.detected)
+            continue;
+        const raw = readExistingFileOrNull(h.configPath);
+        const hasReceipt = Boolean(raw && raw.includes('receipt'));
+        const hasHostLock = Boolean(raw && raw.includes(`--host`) && raw.includes(h.host));
+        checks.push({
+            name: `Host: ${h.displayName}`,
+            ok: hasReceipt,
+            detail: !hasReceipt
+                ? `Detected at ${h.configPath} — NOT registered (run \`receipt install --host ${h.host}\`)`
+                : hasHostLock
+                    ? `Registered with --host ${h.host} lock (${h.configPath})`
+                    : `Registered (${h.configPath}); tip: run \`receipt install --host ${h.host}\` to lock --host`,
+        });
+    }
+    const ok = checks.every((c) => c.ok);
+    const formatted = [
+        'RECEIPT DOCTOR',
+        '────────────────────────────────────────────────────────────',
+        ...checks.map((c) => `[${c.ok ? 'PASS' : 'FAIL'}] ${c.name}: ${c.detail}`),
+    ].join('\n');
+    return { ok, checks, formatted };
 }
 export async function listTrackedProjects(options = {}) {
     const homeDir = options.homeDir ?? homedir();
@@ -254,26 +394,40 @@ export async function renderReceiptFormat(data, format, options = {}) {
         case 'terminal':
             content = terminalText;
             break;
-        case 'html':
+        case 'html': {
+            const { renderHtmlReceipt } = await import('./core/render/html.js');
             content = renderHtmlReceipt(data, { theme, initialMode: options.mode ?? 'auto' });
             break;
-        case 'svg':
+        }
+        case 'svg': {
+            const { renderSvgReceipt } = await import('./core/render/svg.js');
             content = renderSvgReceipt(data, {
                 theme,
                 mode: options.mode === 'dark' ? 'dark' : 'light',
             });
             break;
-        case 'png':
+        }
+        case 'png': {
+            const { renderPngReceipt } = await import('./core/render/png.js');
             content = renderPngReceipt(data, {
                 theme,
                 mode: options.mode === 'dark' ? 'dark' : 'light',
             });
             break;
-        case 'pdf':
+        }
+        case 'pdf': {
+            const { renderPdfReceipt } = await import('./core/render/pdf.js');
             content = await renderPdfReceipt(data, { theme });
             break;
+        }
         case 'json':
             content = renderJsonReceipt(data);
+            break;
+        case 'csv':
+            content = renderCsvReceipt(data);
+            break;
+        case 'md':
+            content = renderMarkdownReceipt(data);
             break;
     }
     let filePath;

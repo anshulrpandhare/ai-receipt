@@ -189,4 +189,47 @@ describe('aggregation, mixed accuracy, unknown models, and TZ/DST audit windows'
     expect(audit.byModel).toHaveLength(2);
     expect(audit.totals.calls).toBe(2);
   });
+
+  it('merges canonical model variants, ignores zero-token <synthetic>, and evaluates budgets', () => {
+    const merged = aggregateAuditReport(
+      [
+        makeEvent({
+          dedupeKey: 'm1',
+          model: 'claude-sonnet-4-20250514',
+          timestamp: '2026-12-07T10:00:00Z',
+          inputTokens: 1_000_000,
+          outputTokens: 0,
+        }),
+        makeEvent({
+          dedupeKey: 'm2',
+          model: 'claude-sonnet-4',
+          timestamp: '2026-12-07T11:00:00Z',
+          inputTokens: 0,
+          outputTokens: 1_000_000,
+        }),
+        makeEvent({
+          dedupeKey: 'syn1',
+          model: '<synthetic>',
+          timestamp: '2026-12-07T11:05:00Z',
+          inputTokens: 0,
+          outputTokens: 0,
+        }),
+      ],
+      {
+        host: 'claude-code',
+        themeId: 'claude-code',
+        windowExpr: 'today',
+        timezone: 'UTC',
+        now: new Date('2026-12-07T12:00:00Z'),
+        budget: { dailyUsd: '10.00' },
+      }
+    );
+
+    expect(merged.byModel).toHaveLength(1);
+    expect(merged.byModel[0]!.calls).toBe(2);
+    expect(merged.unknownModels).toHaveLength(0);
+    expect(merged.budget?.period).toBe('daily');
+    expect(merged.budget?.exceeded).toBe(true);
+    expect(merged.warnings.some((w) => w.includes('Budget alert'))).toBe(true);
+  });
 });

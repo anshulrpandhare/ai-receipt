@@ -7,7 +7,6 @@ export const LITELLM_PRICES_URL =
   'https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json';
 
 export const DEFAULT_PRICE_CACHE_TTL_HOURS = 24;
-const MIN_RECHECK_UNKNOWN_MS = 5 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8_000;
 
 const ALLOWED_CATALOG_URLS = new Set([OPENROUTER_MODELS_URL, LITELLM_PRICES_URL]);
@@ -406,7 +405,7 @@ export function shouldRefreshPriceCache(
   if (!Number.isFinite(fetchedMs)) return true;
   const ageMs = Math.max(0, nowMs - fetchedMs);
   const ttlMs = Math.max(1, ttlHours) * 60 * 60 * 1000;
-  // Refresh if cache expired, or if we have unknown models and it's older than 5 minutes
-  // (avoids hammering endpoints inside a single rapid loop while still resolving newly added models).
-  return ageMs > ttlMs || ageMs > MIN_RECHECK_UNKNOWN_MS;
+  // Respect the configured TTL once a catalog snapshot is cached; callers can pass
+  // --refresh-pricing or run `receipt pricing sync` for an immediate refresh.
+  return ageMs > ttlMs;
 }

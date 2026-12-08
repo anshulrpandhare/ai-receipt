@@ -1,5 +1,5 @@
 import { PricingEngine } from './pricing.js';
-import type { AuditData, CurrencySpec, HostId, ReceiptData, UsageEvent, WeekStartsOn } from './types.js';
+import type { AuditData, BudgetConfig, BudgetStatus, CurrencySpec, HostId, ReceiptData, UsageEvent, WeekStartsOn } from './types.js';
 export declare const RECEIPT_DISCLAIMER: string;
 export interface AggregateSessionOptions {
     host: HostId;
@@ -9,6 +9,7 @@ export interface AggregateSessionOptions {
     timezone?: string;
     currency?: CurrencySpec;
     pricing?: PricingEngine;
+    budget?: BudgetConfig;
     generatedAt?: Date;
     receiptNumber?: string;
 }
@@ -21,6 +22,7 @@ export interface AggregateAuditOptions {
     weekStartsOn?: WeekStartsOn;
     currency?: CurrencySpec;
     pricing?: PricingEngine;
+    budget?: BudgetConfig;
     now?: Date;
     receiptNumber?: string;
 }
@@ -44,6 +46,7 @@ export declare function getDayOfWeekUtc(ymd: string): number;
  * "last N days", or "YYYY-MM-DD..YYYY-MM-DD") in the target local timezone.
  */
 export declare function resolveAuditWindow(expr: string, now?: Date, timezone?: string, weekStartsOn?: WeekStartsOn): DateWindow;
+export declare function evaluateBudgetStatus(spentPicoUsd: bigint, currency: CurrencySpec, budget: BudgetConfig | undefined, periodHint: 'daily' | 'weekly' | 'monthly'): BudgetStatus | undefined;
 export declare function aggregateSessionReceipt(rawEvents: Iterable<UsageEvent>, options: AggregateSessionOptions): ReceiptData;
 export declare function aggregateAuditReport(rawEvents: Iterable<UsageEvent>, options: AggregateAuditOptions): AuditData;
 //# sourceMappingURL=aggregate.d.ts.map

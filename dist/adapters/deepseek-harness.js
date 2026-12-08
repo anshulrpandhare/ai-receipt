@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import * as zlib from 'node:zlib';
 import { decompress } from 'fzstd';
 import { asNum, asStr, resolveHome, safeJsonParse, streamLines, walkFiles, } from './interface.js';
 function decodeDshWorkspaceName(encodedDir) {
@@ -59,6 +60,9 @@ export class DeepSeekHarnessAdapter {
             : streamLines(filePath);
         for await (const line of lines) {
             seq++;
+            if (!line.includes('"assistant/message"') && !line.includes('"request/header"')) {
+                continue;
+            }
             const obj = safeJsonParse(line);
             if (!obj)
                 continue;
@@ -132,9 +136,15 @@ export class DeepSeekHarnessAdapter {
 async function* iterateZstdLines(filePath) {
     let text = '';
     try {
-        const compressed = new Uint8Array(readFileSync(filePath));
-        const decompressed = decompress(compressed);
-        text = Buffer.from(decompressed).toString('utf8');
+        const rawBuf = readFileSync(filePath);
+        const nativeZstd = zlib.zstdDecompressSync;
+        if (typeof nativeZstd === 'function') {
+            text = nativeZstd(rawBuf).toString('utf8');
+        }
+        else {
+            const decompressed = decompress(new Uint8Array(rawBuf));
+            text = Buffer.from(decompressed).toString('utf8');
+        }
     }
     catch {
         return;

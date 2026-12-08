@@ -33,9 +33,15 @@ npx -y github:anshulrpandhare/ai-receipt
 # Print inside CLI + save print-ready PDF & HTML bills:
 npx -y github:anshulrpandhare/ai-receipt print
 
-# Audit this week (or all-time across old projects):
+# Audit this week (or all-time across old projects) + export PDF / CSV / Markdown:
 npx -y github:anshulrpandhare/ai-receipt audit week
 npx -y github:anshulrpandhare/ai-receipt audit all --pdf
+npx -y github:anshulrpandhare/ai-receipt audit week --csv
+npx -y github:anshulrpandhare/ai-receipt audit week --md
+
+# Ultra-fast 1-line terminal status bar & self-diagnostics:
+npx -y github:anshulrpandhare/ai-receipt statusline
+npx -y github:anshulrpandhare/ai-receipt doctor
 ```
 
 <p align="center">
@@ -46,19 +52,21 @@ npx -y github:anshulrpandhare/ai-receipt audit all --pdf
 
 ## 💬 In-Chat Commands (`!receipt functions`)
 
-| What You Type                       | What It Does                                                         |
-| :---------------------------------- | :------------------------------------------------------------------- |
-| **`!receipt`**                      | Bill for **this exact chat** only                                    |
-| **`!receipt audit today`**          | Today's bill for **this app only**                                   |
-| **`!receipt audit week`**           | This week's bill for **this app only**                               |
-| **`!receipt audit week all`**       | This week's bill **across ALL your AI apps**                         |
-| **`!receipt audit all`**            | **All-time** usage for this app _(includes old & archived projects)_ |
-| **`!receipt projects`**             | List all current & older projects _(add `all` for every app)_        |
-| **`!receipt project <name>`**       | Bill a specific **old or current project**                           |
-| **`!receipt html` / `png` / `pdf`** | Render & link your bill as HTML, PNG, PDF, SVG, or JSON              |
-| **`!receipt functions`**            | Show all available commands inside chat                              |
+| What You Type                                      | What It Does                                                           |
+| :------------------------------------------------- | :--------------------------------------------------------------------- |
+| **`!receipt`**                                     | Bill for **this exact chat** only                                      |
+| **`!receipt audit today`**                         | Today's bill for **this app only**                                     |
+| **`!receipt audit week`**                          | This week's bill for **this app only**                                 |
+| **`!receipt audit week all`**                      | This week's bill **across ALL your AI apps**                           |
+| **`!receipt audit all`**                           | **All-time** usage for this app _(includes old & archived projects)_   |
+| **`!receipt projects`**                            | List all current & older projects _(add `all` for every app)_          |
+| **`!receipt project <name>`**                      | Bill a specific **old or current project**                             |
+| **`!receipt html` / `png` / `pdf` / `csv` / `md`** | Render & link your bill as HTML, PNG, PDF, SVG, CSV, Markdown, or JSON |
+| **`!receipt functions`**                           | Show all available commands inside chat                                |
 
-> 💡 **Free plan or ChatGPT Pro / Claude Max?** Receipt uses verified public API rates to show the **API-equivalent retail worth** of the tokens you used.
+> 💡 **Interactive In-Chat Widget & Budgets:** On MCP Apps-compatible hosts (such as Antigravity), `!receipt` and `!receipt audit` also open an interactive inline/side-pane dashboard with clickable `Session / Today / Week / Month / All` tabs, `This App / All Apps` toggle, spend bars, and optional daily/weekly/monthly budget alerts (`~/.receipt/config.json`).
+>
+> 💡 **Free plan or ChatGPT Pro / Claude Max?** Receipt uses verified public API rates + live catalog cache to show the **API-equivalent retail worth** of the tokens you used.
 
 ---
 

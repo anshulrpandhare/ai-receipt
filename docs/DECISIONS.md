@@ -68,3 +68,8 @@ All autonomous engineering decisions made while building **Receipt** (`ai-receip
 
 - **Decision**: When a transcript contains a model missing from `~/.receipt/config.json` overrides and `pricing/prices.json`, automatically fetch the read-only public OpenRouter (fallback LiteLLM) model pricing JSON catalog into `~/.receipt/price-cache.json` (24h TTL) via a single isolated module (`src/core/online-pricing.ts`), using zero user/session/model query parameters. Provide `--offline`, `RECEIPT_OFFLINE=1`, and `"onlinePricing": false` to enforce zero network calls whenever requested.
 - **Rationale**: Keeps up automatically with new Frontier and OpenRouter/NIM models (`gpt-6.2-astra`, `gemini-4-hydrogen-tiered-high`, `nvidia/nemotron-3-ultra-550b-a55b`, etc.) without transmitting prompts or per-model telemetry.
+
+## ADR-014: Interactive MCP App UI (SEP-1865), Spend Budgets, Exports & Host-Locked MCP
+
+- **Decision**: Bundle an offline self-contained MCP App UI (`ui/receipt-app.html` using `@modelcontextprotocol/ext-apps` at build time) wired via `ui://receipt/app.html` with `aux_pane` entrypoint, add optional spend budgets (`dailyUsd`/`weeklyUsd`/`monthlyUsd`), CSV/Markdown exporters (`--csv`, `--md`), fast `receipt statusline`, `receipt doctor`, canonical model row consolidation, and `--host <id>` locking on `receipt mcp`.
+- **Rationale**: Prevents cross-app misattribution when hosts omit caller metadata, cuts multi-GB log parsing latency using native `zlib.zstdDecompressSync` + line pre-filtering + cached `Intl.DateTimeFormat` + lazy imports, and upgrades in-chat UX from static links to an interactive widget alongside full CLI/terminal support.

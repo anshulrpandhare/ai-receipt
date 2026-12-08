@@ -55,6 +55,7 @@ export function renderJsonReceipt(data: AnyReceipt): string {
       subtotalPicoUsd: data.totals.subtotalPico.toString(),
       grandTotalPicoUsd: data.totals.grandTotalPico.toString(),
     },
+    ...(data.budget ? { budget: data.budget } : {}),
     roundingRule: data.roundingRule,
     disclaimer: data.disclaimer,
     integrityHash: data.integrityHash,

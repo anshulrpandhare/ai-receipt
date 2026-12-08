@@ -88,6 +88,8 @@ describe('Triggers and User Config', () => {
     });
     expect(parseTriggerInput('hello world').matched).toBe(false);
     expect(parseTriggerInput('@receipt', '!receipt').matched).toBe(false);
+    expect(parseTriggerInput('!receipt csv').format).toBe('csv');
+    expect(parseTriggerInput('@receipt md').format).toBe('md');
   });
 
   it('loads defaults, ~/.receipt/config.json, and extensionless ~/.receipt/config', () => {
@@ -119,6 +121,17 @@ describe('Triggers and User Config', () => {
 
       const savedPath = saveUserConfig(loaded, home);
       expect(savedPath.endsWith('config.json')).toBe(true);
+      writeFileSync(
+        join(home, '.receipt', 'config.json'),
+        JSON.stringify({
+          budget: { dailyUsd: '5.00', weeklyUsd: '25.00' },
+          onlinePricing: { enabled: false, ttlHours: 12 },
+        })
+      );
+      const custom = loadUserConfig(home);
+      expect(custom.budget?.dailyUsd).toBe('5.00');
+      expect(custom.onlinePricing.enabled).toBe(false);
+      expect(custom.onlinePricing.ttlHours).toBe(12);
     } finally {
       rmSync(home, { recursive: true, force: true });
     }

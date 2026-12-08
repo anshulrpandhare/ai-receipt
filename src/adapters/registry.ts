@@ -34,13 +34,20 @@ export function getAdapter(host: HostId): TranscriptAdapter {
 
 export async function discoverAllSessions(
   hostFilter?: HostId | 'all',
-  ctx?: AdapterContext
+  ctx?: AdapterContext,
+  opts?: { minModifiedAt?: Date }
 ): Promise<SessionDescriptor[]> {
   const adapters = hostFilter && hostFilter !== 'all' ? [getAdapter(hostFilter)] : ALL_ADAPTERS;
+  const perAdapter = await Promise.all(adapters.map((adapter) => adapter.discoverSessions(ctx)));
+  const minMs = opts?.minModifiedAt?.getTime();
   const all: SessionDescriptor[] = [];
-  for (const adapter of adapters) {
-    const found = await adapter.discoverSessions(ctx);
-    all.push(...found);
+  for (const list of perAdapter) {
+    for (const s of list) {
+      if (minMs !== undefined && s.modifiedAt.getTime() < minMs) {
+        continue;
+      }
+      all.push(s);
+    }
   }
   all.sort((a, b) => b.modifiedAt.getTime() - a.modifiedAt.getTime());
   return all;
@@ -49,15 +56,25 @@ export async function discoverAllSessions(
 export async function collectEventsForSessions(
   sessions: SessionDescriptor[]
 ): Promise<UsageEvent[]> {
-  const events: UsageEvent[] = [];
-  for (const sess of sessions) {
-    const adapter = getAdapter(sess.host);
-    for await (const ev of adapter.parseFile(sess.filePath, {
-      sessionId: sess.sessionId,
-      projectName: sess.projectName,
-    })) {
-      events.push(ev);
-    }
+  const CONCURRENCY = 8;
+  const chunks: UsageEvent[][] = new Array<UsageEvent[]>(sessions.length);
+
+  for (let start = 0; start < sessions.length; start += CONCURRENCY) {
+    const end = Math.min(start + CONCURRENCY, sessions.length);
+    await Promise.all(
+      sessions.slice(start, end).map(async (sess, offset) => {
+        const adapter = getAdapter(sess.host);
+        const list: UsageEvent[] = [];
+        for await (const ev of adapter.parseFile(sess.filePath, {
+          sessionId: sess.sessionId,
+          projectName: sess.projectName,
+        })) {
+          list.push(ev);
+        }
+        chunks[start + offset] = list;
+      })
+    );
   }
-  return events;
+
+  return chunks.flat();
 }

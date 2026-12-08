@@ -8,6 +8,11 @@ export interface GeneratedSupportFile {
   description: string;
 }
 
+function formatTriggerList(trigger: TriggerPrefix): string {
+  const unique = Array.from(new Set<string>([trigger, '!receipt', '@receipt', '#receipt']));
+  return unique.map((t) => `\`${t}\``).join(', ');
+}
+
 export function getSupportFilesForHost(
   host: InstallableHostId,
   homeDir: string,
@@ -25,7 +30,7 @@ export function getSupportFilesForHost(
             'description: Print an AI usage receipt, project list, or time-window audit using the local receipt MCP tool',
             '---',
             '',
-            `Use the local \`receipt\`, \`audit\`, \`projects\`, or \`functions\` MCP tools (handles \`${trigger}\`, \`@receipt\`, \`#receipt\`, \`!receipt\`).`,
+            `Use the local \`receipt\`, \`audit\`, \`projects\`, or \`functions\` MCP tools (handles ${formatTriggerList(trigger)}).`,
             '- **Default scoping**: Always pass `host: "claude-code"` so only Claude Code usage is billed.',
             '- **`functions` / `help`**: Call the `functions` MCP tool.',
             '- **`projects`**: Call `projects` with `host: "claude-code"` (or `allHosts: true` if `$ARGUMENTS` includes `all`).',
@@ -69,7 +74,7 @@ export function getSupportFilesForHost(
             '---',
             'name: receipt',
             'description: >-',
-            `  Generate a local AI usage receipt, project list, or audit report when the user types ${trigger}, @receipt, #receipt, !receipt, or asks for token usage / session cost.`,
+            `  Generate a local AI usage receipt, project list, or audit report when the user types ${Array.from(new Set<string>([trigger, '!receipt', '@receipt', '#receipt'])).join(', ')}, or asks for token usage / session cost.`,
             '---',
             '',
             '# Receipt Skill',
@@ -126,7 +131,7 @@ export function getSupportFilesForHost(
           content: [
             '# Receipt Plugin Trigger Rule',
             '',
-            `When a user message begins with \`${trigger}\`, \`!receipt\`, \`@receipt\`, or \`#receipt\`:`,
+            `When a user message begins with ${formatTriggerList(trigger)}:`,
             '- Always scope to `host: "antigravity"` by default.',
             '- If followed by `functions` or `help`, call the `functions` MCP tool.',
             '- If followed by `projects`, call `projects` with `host: "antigravity"` (or `allHosts: true` if `projects all`).',
@@ -156,9 +161,27 @@ export function getSupportFilesForHost(
       ];
     }
 
+    case 'cursor':
+      return [
+        {
+          path: join(homeDir, '.cursor', 'rules', 'receipt.mdc'),
+          description: 'Cursor MDC rule for !receipt / @receipt / #receipt triggers',
+          content: [
+            '---',
+            'description: Bill local AI usage via receipt MCP server on !receipt / @receipt / #receipt',
+            'alwaysApply: false',
+            '---',
+            '',
+            `When the user writes ${formatTriggerList(trigger)}:`,
+            '- Call the `receipt`, `audit`, `projects`, or `functions` MCP tool.',
+            '- Return the compact receipt and clickable `file:///` link.',
+            '',
+          ].join('\n'),
+        },
+      ];
+
     case 'claude-desktop':
     case 'deepseek-harness':
-    case 'cursor':
     case 'opencode':
       return [];
   }

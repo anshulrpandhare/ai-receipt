@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { aggregateAuditReport, aggregateSessionReceipt } from '../src/core/aggregate.js';
+import { renderCsvReceipt } from '../src/core/render/csv.js';
 import { renderHtmlReceipt } from '../src/core/render/html.js';
 import { renderJsonReceipt } from '../src/core/render/json.js';
+import { renderMarkdownReceipt } from '../src/core/render/markdown.js';
 import { renderPdfReceipt } from '../src/core/render/pdf.js';
 import { renderPngReceipt } from '../src/core/render/png.js';
 import { renderSvgReceipt } from '../src/core/render/svg.js';
@@ -198,5 +200,33 @@ describe('Receipt Renderers & Golden Snapshots', () => {
       ])
     );
     expect(loadTheme('non-existent-host').id).toBe('default');
+  });
+
+  it('renders CSV, Markdown, and optional budget indicators cleanly', () => {
+    const budgetedAudit = aggregateAuditReport(SAMPLE_EVENTS, {
+      host: 'all',
+      themeId: 'default',
+      windowExpr: 'week',
+      timezone: 'UTC',
+      now: new Date('2026-12-07T10:00:00Z'),
+      receiptNumber: 'RCPT-20261207-BUDG1',
+      budget: { weeklyUsd: '1.00' },
+    });
+
+    const csv = renderCsvReceipt(budgetedAudit);
+    expect(csv).toContain('receipt_number,kind,host,scope,model');
+    expect(csv).toContain('RCPT-20261207-BUDG1');
+    expect(csv).toContain('TOTAL,Grand Total');
+
+    const md = renderMarkdownReceipt(budgetedAudit);
+    expect(md).toContain('| Model | Calls | Input | Output | Cached | Tokens | Cost |');
+    expect(md).toContain('#### By Project');
+    expect(md).toContain('Budget (weekly)');
+
+    const term = renderTerminalReceipt(budgetedAudit, { color: false });
+    expect(term).toContain('Budget (weekly)');
+
+    const html = renderHtmlReceipt(budgetedAudit);
+    expect(html).toContain('Budget (weekly)');
   });
 });

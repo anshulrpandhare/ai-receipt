@@ -98,15 +98,34 @@ export function detectInstallableHosts(homeDir = homedir()) {
         },
     ];
 }
+const INSTALLABLE_HOST_LOCK_MAP = {
+    'claude-code': 'claude-code',
+    'claude-desktop': 'claude-code',
+    'gemini-cli': 'gemini-cli',
+    'codex-cli': 'codex-cli',
+    antigravity: 'antigravity',
+    'deepseek-harness': 'deepseek-harness',
+    opencode: 'opencode',
+};
+export function getServerSpecForHost(baseSpec, host) {
+    const lockedHost = INSTALLABLE_HOST_LOCK_MAP[host];
+    if (!lockedHost)
+        return baseSpec;
+    const args = [...baseSpec.args];
+    if (!args.includes('--host')) {
+        args.push('--host', lockedHost);
+    }
+    return {
+        ...baseSpec,
+        args,
+    };
+}
 function patchDeepSeekHarnessYaml(existingContent, action, serverSpec) {
     const base = existingContent ?? '';
     const blockRegex = /\r?\n?- insert:\r?\n\s+- id: mcp-receipt\r?\n\s+name: ["']@deepseek-ai\/dsh-mcp-client["']\r?\n\s+config:\r?\n\s+serverName: receipt\r?\n\s+transport: stdio\r?\n\s+command: [^\r\n]+\r?\n\s+args: \[[^\r\n]+\]\r?\n?/g;
+    const cleaned = base.replace(blockRegex, '\n').trimEnd();
     if (action === 'uninstall') {
-        const cleaned = base.replace(blockRegex, '\n').trimEnd();
         return cleaned ? `${cleaned}\n` : '';
-    }
-    if (base.includes('id: mcp-receipt')) {
-        return base;
     }
     const argsYaml = serverSpec.args.map((a) => JSON.stringify(a)).join(', ');
     const block = [
@@ -119,8 +138,10 @@ function patchDeepSeekHarnessYaml(existingContent, action, serverSpec) {
         `        command: ${serverSpec.command}`,
         `        args: [${argsYaml}]`,
     ].join('\n');
-    const trimmed = base.trimEnd();
-    return trimmed ? `${trimmed}\n${block}\n` : `${block}\n`;
+    if (base.includes('id: mcp-receipt') && !blockRegex.test(base)) {
+        return base;
+    }
+    return cleaned ? `${cleaned}\n${block}\n` : `${block}\n`;
 }
 export function patchHostConfigContent(host, existingContent, action, serverSpec) {
     if (host === 'deepseek-harness') {
