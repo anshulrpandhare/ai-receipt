@@ -75,6 +75,13 @@ export interface ResolvedPrice {
   entry?: PriceEntry;
 }
 
+export interface ModelRateSpec {
+  inputPerMillion: string;
+  outputPerMillion: string;
+  cachedReadPerMillion?: string;
+  cachedWritePerMillion?: string;
+}
+
 export interface ModelUsageLine {
   model: string;
   displayName: string;
@@ -95,7 +102,9 @@ export interface ModelUsageLine {
   inputCostPico: bigint;
   outputCostPico: bigint;
   cachedCostPico: bigint;
+  cacheSavingsPico: bigint;
   totalCostPico: bigint;
+  ratesPerMillion?: ModelRateSpec;
   priceSourceUrl?: string;
   priceRetrievedOn?: string;
   isOverride?: boolean;
@@ -113,6 +122,10 @@ export interface UsageTotals {
   subagentTokens: number;
   toolTokens: number;
   totalTokens: number;
+  inputCostPico: bigint;
+  outputCostPico: bigint;
+  cachedCostPico: bigint;
+  cacheSavingsPico: bigint;
   subtotalPico: bigint;
   grandTotalPico: bigint;
 }

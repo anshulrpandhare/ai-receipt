@@ -1,4 +1,4 @@
-import type { PriceEntry } from './types.js';
+import type { PriceEntry, PricingTable } from './types.js';
 export declare const OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models";
 export declare const LITELLM_PRICES_URL = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
 export declare const DEFAULT_PRICE_CACHE_TTL_HOURS = 24;
@@ -43,4 +43,13 @@ export interface SyncOnlinePricesOptions {
  */
 export declare function syncOnlinePrices(options: SyncOnlinePricesOptions): Promise<OnlinePriceCache>;
 export declare function shouldRefreshPriceCache(cache: OnlinePriceCache | undefined, hasUnknownModels: boolean, ttlHours: number, nowMs?: number): boolean;
+/**
+ * Deterministically merges freshly fetched public pricing entries into a bundled PricingTable
+ * for automated weekly PR refreshes, preserving curated display names, aliases, and key order.
+ */
+export declare function mergeBundledPricingCatalog(currentTable: PricingTable, remoteModels: Record<string, PriceEntry>, updatedDateIso: string): {
+    table: PricingTable;
+    updatedCount: number;
+    addedCount: number;
+};
 //# sourceMappingURL=online-pricing.d.ts.map

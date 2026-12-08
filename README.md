@@ -22,15 +22,16 @@ _See what your tokens are actually worth, even on free, Pro, or subscription pla
 
 ## Features
 
-| Feature                          | What You Get                                                                                                                        |
-| :------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
-| **Real Worth Tracker**           | Calculates API-equivalent dollar cost even when you are on free or flat-rate plans (`bigint` pico-dollar precision).                |
-| **Auto-Updated Prices**          | Syncs public OpenRouter & LiteLLM pricing catalogs automatically into `~/.receipt/price-cache.json` (`--offline` disables anytime). |
-| **Interactive Chat UI**          | Opens an inline / side-pane dashboard in MCP Apps hosts with **Session / Today / Week / Month / All** tabs & spend bars.            |
-| **Print & Export Anywhere**      | Print crisp bills in terminal **or** export Light/Dark **HTML**, **PDF**, **PNG**, **SVG**, **CSV**, **Markdown**, and **JSON**.    |
-| **App-Scoped + Cross-App**       | `!receipt` bills only this chat; `!receipt audit week` bills only this app; add `all` for a cross-app bill across every tool.       |
-| **Budgets, Status Bar & Doctor** | Optional daily/weekly/monthly spend alerts, 1-line `receipt statusline`, and `receipt doctor` health checks.                        |
-| **Private by Design**            | Zero prompt uploads, zero telemetry, and zero background daemons: only local metadata and token counts are read.                    |
+| Feature                          | What You Get                                                                                                                            |
+| :------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| **Real Worth & Rate Cards**      | Exact API-equivalent cost (`bigint` pico-dollars) with small per-model unit rates (`in/out/cache` per 1M), cost splits & cache savings. |
+| **Auto-Updated Prices**          | Syncs public OpenRouter & LiteLLM pricing catalogs automatically into `~/.receipt/price-cache.json` (`--offline` disables anytime).     |
+| **Interactive Chat UI**          | Opens an inline / side-pane dashboard in MCP Apps hosts with **Session / Today / Week / Month / All** tabs & spend bars.                |
+| **Terminal-First CLI**           | `receipt watch` live ticker, `receipt models` & `receipt estimate` calculator, shorthand `today`/`week`/`month`, `--open`, `--json`.    |
+| **Print & Export Anywhere**      | Print crisp bills in terminal **or** export Light/Dark **HTML**, **PDF**, **PNG**, **SVG**, **CSV**, **Markdown**, and **JSON**.        |
+| **App-Scoped + Cross-App**       | `!receipt` bills only this chat; `!receipt audit week` bills only this app; add `all` for a cross-app bill across every tool.           |
+| **Budgets, Status Bar & Doctor** | CLI `receipt config set`, daily/weekly/monthly spend alerts, 1-line `receipt statusline`, and `receipt doctor` health checks.           |
+| **Private by Design**            | Zero prompt uploads, zero telemetry, and zero background daemons: only local metadata and token counts are read.                        |
 
 ---
 
@@ -69,19 +70,27 @@ Then type **`!receipt`** or **`!receipt audit week`** right inside chat and clic
 ### 2. From Any Terminal CLI
 
 ```bash
-# Print a bill right in your terminal
+# Print a bill right in your terminal (with component costs + per-1M model rates)
 npx -y github:anshulrpandhare/ai-receipt
 
-# Print in terminal + save print-ready PDF & HTML bills
-npx -y github:anshulrpandhare/ai-receipt print
+# Print in terminal + open HTML/PDF bill directly in your browser/viewer
+npx -y github:anshulrpandhare/ai-receipt print --open
 
-# Audit usage & export (today | week | month | all)
-npx -y github:anshulrpandhare/ai-receipt audit week --pdf
+# Shorthand time-window audits (today | yesterday | week | month | all)
+npx -y github:anshulrpandhare/ai-receipt week --pdf
 npx -y github:anshulrpandhare/ai-receipt audit all --csv
 
-# 1-line shell status bar & setup check
+# Live terminal cost monitor (refreshes every 3s while an agent works)
+npx -y github:anshulrpandhare/ai-receipt watch
+
+# Search model pricing rates & compare cost before running a workload
+npx -y github:anshulrpandhare/ai-receipt models claude
+npx -y github:anshulrpandhare/ai-receipt estimate --in 500k --output 50k --cache 1m
+
+# 1-line shell status bar, setup check & CLI config updates
 npx -y github:anshulrpandhare/ai-receipt statusline
-npx -y github:anshulrpandhare/ai-receipt doctor
+npx -y github:anshulrpandhare/ai-receipt doctor --json
+npx -y github:anshulrpandhare/ai-receipt config set budget.dailyUsd 10.00
 
 # Auto-install across all detected apps on your PC
 npx -y github:anshulrpandhare/ai-receipt install

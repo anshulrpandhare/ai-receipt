@@ -54,12 +54,16 @@
     "THIRD_PARTY_NOTICES.md",
     "DISCLAIMER.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node ./scripts/build-mcp-app.mjs",
     "build:ui": "node ./scripts/build-mcp-app.mjs",
+    "refresh:prices": "node ./scripts/refresh-bundled-prices.mjs",
     "prepack": "npm run build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint src test bin",

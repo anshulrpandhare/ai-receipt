@@ -215,18 +215,27 @@ describe('Receipt Renderers & Golden Snapshots', () => {
 
     const csv = renderCsvReceipt(budgetedAudit);
     expect(csv).toContain('receipt_number,kind,host,scope,model');
+    expect(csv).toContain('rate_in_per_1m,rate_out_per_1m');
     expect(csv).toContain('RCPT-20261207-BUDG1');
     expect(csv).toContain('TOTAL,Grand Total');
 
     const md = renderMarkdownReceipt(budgetedAudit);
-    expect(md).toContain('| Model | Calls | Input | Output | Cached | Tokens | Cost |');
+    expect(md).toContain(
+      '| Model | Calls | Input | Output | Cached | Tokens | Cost | Cost Split | Rate (/1M) |'
+    );
+    expect(md).toContain('Prompt Cache Saved');
     expect(md).toContain('#### By Project');
     expect(md).toContain('Budget (weekly)');
 
     const term = renderTerminalReceipt(budgetedAudit, { color: false });
     expect(term).toContain('Budget (weekly)');
+    expect(term).toContain('rate/1M: in $3 | out $15 | cache $0.30');
+    expect(term).toContain('cost: in $0.04 | out $0.04 | cache $0.0024');
+    expect(term).toContain('Cache Saved');
 
     const html = renderHtmlReceipt(budgetedAudit);
     expect(html).toContain('Budget (weekly)');
+    expect(html).toContain('rate/1M: in $3');
+    expect(html).toContain('Cache Saved');
   });
 });

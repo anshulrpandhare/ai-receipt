@@ -3,7 +3,12 @@ import { buildBarcodeModules } from '../integrity.js';
 import { formatMoney, formatWithCommas } from '../money.js';
 import { loadTheme } from '../themes.js';
 import type { AnyReceipt, ThemePack } from '../types.js';
-import { formatModelExtras, getModelsList } from './helpers.js';
+import {
+  formatModelCostSplit,
+  formatModelExtras,
+  formatModelRateSummary,
+  getModelsList,
+} from './helpers.js';
 
 export interface PdfRenderOptions {
   theme?: ThemePack;
@@ -19,8 +24,8 @@ export async function renderPdfReceipt(
 
   const extraAuditRows = data.kind === 'audit' ? data.byDay.length + data.byProject.length + 6 : 0;
   const heightPt = Math.max(
-    510,
-    370 + models.length * 48 + extraAuditRows * 15 + data.warnings.length * 36
+    540,
+    395 + models.length * 76 + extraAuditRows * 16 + data.warnings.length * 38
   );
 
   const doc = new PDFDocument({
@@ -147,6 +152,14 @@ export async function renderPdfReceipt(
       if (extras.length > 0) {
         doc.text(` ${extras.join(' | ')}`, left, doc.y, { width: contentW });
       }
+      const splitLine = formatModelCostSplit(m, data.currency);
+      if (splitLine) {
+        doc.fontSize(6.4).text(` ${splitLine}`, left, doc.y, { width: contentW });
+      }
+      const rateLine = formatModelRateSummary(m);
+      if (rateLine) {
+        doc.fontSize(6.4).text(` ${rateLine}`, left, doc.y, { width: contentW });
+      }
       doc.y += 3;
     }
   }
@@ -181,6 +194,10 @@ export async function renderPdfReceipt(
   twoColLine('Total Calls', formatWithCommas(data.totals.calls), false, 8);
   twoColLine('Total Tokens', formatWithCommas(data.totals.totalTokens), false, 8);
   twoColLine('Subtotal', formatMoney(data.totals.subtotalPico, data.currency), false, 8);
+  if (data.totals.cacheSavingsPico > 0n) {
+    doc.font('Courier').fontSize(7.2).fillColor(palette.muted);
+    twoColLine('Cache Saved', formatMoney(data.totals.cacheSavingsPico, data.currency), false, 7.2);
+  }
   dashedRule();
   twoColLine(
     `TOTAL (${data.currency.code})`,

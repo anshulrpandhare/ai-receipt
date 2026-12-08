@@ -10,6 +10,7 @@ import {
   generateStatusLine,
   getFunctionsGuideText,
   listTrackedProjects,
+  parseTokenQuantity,
   renderReceiptFormat,
   runReceiptDoctor,
 } from '../src/service.js';
@@ -135,6 +136,50 @@ describe('Service, CLI, and MCP Server', () => {
       expect(doc.ok).toBe(true);
       expect(doc.formatted).toContain('RECEIPT DOCTOR');
       expect(await runCli(['doctor', '--home', printHome])).toBe(0);
+      expect(await runCli(['doctor', '--home', printHome, '--json'])).toBe(0);
+
+      // New terminal UX commands: models, estimate, config set, shorthand window
+      expect(parseTokenQuantity('50k')).toBe(50_000);
+      expect(parseTokenQuantity('1.5m')).toBe(1_500_000);
+      expect(() => parseTokenQuantity('abc')).toThrow();
+
+      expect(
+        await runCli(['models', 'claude', '--home', printHome, '--offline', '--no-color'])
+      ).toBe(0);
+      expect(await runCli(['models', '--home', printHome, '--offline', '--json'])).toBe(0);
+      expect(
+        await runCli([
+          'estimate',
+          'claude',
+          '--in',
+          '100k',
+          '--output',
+          '20k',
+          '--cache',
+          '50k',
+          '--home',
+          printHome,
+          '--offline',
+          '--no-color',
+        ])
+      ).toBe(0);
+      expect(
+        await runCli([
+          'estimate',
+          '--in',
+          '10k',
+          '--out',
+          '5k',
+          '--home',
+          printHome,
+          '--offline',
+          '--json',
+        ])
+      ).toBe(0);
+      expect(await runCli(['config', 'set', 'budget.dailyUsd', '12.50', '--home', printHome])).toBe(
+        0
+      );
+      expect(await runCli(['today', '--home', printHome, '--offline', '--no-color'])).toBe(0);
     } finally {
       logSpy.mockRestore();
       rmSync(printHome, { recursive: true, force: true });

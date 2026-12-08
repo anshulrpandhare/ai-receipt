@@ -181,3 +181,133 @@ export function saveUserConfig(config: ReceiptUserConfig, homeDir: string = home
   writeFileSync(path, JSON.stringify(config, null, 2) + '\n', 'utf8');
   return path;
 }
+
+function parseBoolFlag(raw: string, keyPath: string): boolean {
+  const norm = raw.trim().toLowerCase();
+  if (norm === 'true' || norm === '1' || norm === 'yes' || norm === 'on') return true;
+  if (norm === 'false' || norm === '0' || norm === 'no' || norm === 'off') return false;
+  throw new Error(`Invalid boolean value "${raw}" for ${keyPath} (expected true/false).`);
+}
+
+function assignBudgetPeriod(
+  config: ReceiptUserConfig,
+  period: 'dailyUsd' | 'weeklyUsd' | 'monthlyUsd',
+  rawValue: string
+): void {
+  const trimmed = rawValue.trim();
+  const clear = !trimmed || ['off', 'none', 'null', 'clear'].includes(trimmed.toLowerCase());
+  if (clear) {
+    if (config.budget) {
+      delete config.budget[period];
+      if (!config.budget.dailyUsd && !config.budget.weeklyUsd && !config.budget.monthlyUsd) {
+        delete config.budget;
+      }
+    }
+    return;
+  }
+  const val = parseDecimalToScaledInt(trimmed, 6);
+  if (val <= 0n) {
+    throw new Error(`Budget ${period} must be greater than zero (got "${rawValue}").`);
+  }
+  config.budget ??= {};
+  config.budget[period] = trimmed;
+}
+
+export function setUserConfigKey(
+  keyPath: string,
+  rawValue: string,
+  homeDir: string = homedir()
+): { path: string; config: ReceiptUserConfig } {
+  const config = loadUserConfig(homeDir);
+  const key = keyPath.trim();
+  const val = rawValue.trim();
+
+  switch (key) {
+    case 'trigger': {
+      if (val !== '!receipt' && val !== '@receipt' && val !== '#receipt') {
+        throw new Error(`Invalid trigger "${rawValue}". Use: !receipt, @receipt, or #receipt.`);
+      }
+      config.trigger = val;
+      break;
+    }
+    case 'defaultTheme':
+    case 'theme': {
+      if (!val || val.toLowerCase() === 'auto' || val.toLowerCase() === 'none') {
+        delete config.defaultTheme;
+      } else {
+        config.defaultTheme = val;
+      }
+      break;
+    }
+    case 'outputDir': {
+      if (!val) throw new Error('outputDir cannot be empty.');
+      config.outputDir = val;
+      break;
+    }
+    case 'weekStartsOn': {
+      if (val !== 'monday' && val !== 'sunday') {
+        throw new Error(`Invalid weekStartsOn "${rawValue}". Use: monday or sunday.`);
+      }
+      config.weekStartsOn = val;
+      break;
+    }
+    case 'currency':
+    case 'currency.code': {
+      if (!val) throw new Error('currency.code cannot be empty.');
+      config.currency.code = val.toUpperCase();
+      break;
+    }
+    case 'currency.symbol': {
+      if (!val) throw new Error('currency.symbol cannot be empty.');
+      config.currency.symbol = val;
+      break;
+    }
+    case 'currency.rate':
+    case 'currency.exchangeRate': {
+      const scaled = parseDecimalToScaledInt(val, 9);
+      if (scaled <= 0n) throw new Error('currency.exchangeRate must be greater than zero.');
+      config.currency.exchangeRate = val;
+      break;
+    }
+    case 'currency.decimals': {
+      const dec = Number.parseInt(val, 10);
+      if (!Number.isInteger(dec) || dec < 0 || dec > 6) {
+        throw new Error('currency.decimals must be an integer between 0 and 6.');
+      }
+      config.currency.decimals = dec;
+      break;
+    }
+    case 'onlinePricing':
+    case 'onlinePricing.enabled': {
+      config.onlinePricing.enabled = parseBoolFlag(val, key);
+      break;
+    }
+    case 'onlinePricing.ttlHours': {
+      const ttl = Number(val);
+      if (!Number.isFinite(ttl) || ttl <= 0) {
+        throw new Error('onlinePricing.ttlHours must be a positive number.');
+      }
+      config.onlinePricing.ttlHours = ttl;
+      break;
+    }
+    case 'budget.daily':
+    case 'budget.dailyUsd':
+      assignBudgetPeriod(config, 'dailyUsd', val);
+      break;
+    case 'budget.weekly':
+    case 'budget.weeklyUsd':
+      assignBudgetPeriod(config, 'weeklyUsd', val);
+      break;
+    case 'budget.monthly':
+    case 'budget.monthlyUsd':
+      assignBudgetPeriod(config, 'monthlyUsd', val);
+      break;
+    default:
+      throw new Error(
+        `Unknown config key "${keyPath}". Supported: trigger, defaultTheme, outputDir, weekStartsOn, currency.code, currency.symbol, currency.exchangeRate, currency.decimals, onlinePricing.enabled, onlinePricing.ttlHours, budget.dailyUsd, budget.weeklyUsd, budget.monthlyUsd.`
+      );
+  }
+
+  const path = saveUserConfig(config, homeDir);
+  return { path, config };
+}

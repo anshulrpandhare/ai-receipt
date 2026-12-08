@@ -193,6 +193,13 @@ const html = `<!DOCTYPE html>
       font-size: 11px;
       color: var(--muted);
     }
+    .model-rate {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      opacity: 0.88;
+      margin-top: 3px;
+    }
     .bar-track {
       height: 5px;
       background: var(--bg);

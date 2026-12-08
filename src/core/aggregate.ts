@@ -385,6 +385,10 @@ function aggregateModels(
     subagentTokens: 0,
     toolTokens: 0,
     totalTokens: 0,
+    inputCostPico: 0n,
+    outputCostPico: 0n,
+    cachedCostPico: 0n,
+    cacheSavingsPico: 0n,
     subtotalPico: 0n,
     grandTotalPico: 0n,
   };
@@ -407,6 +411,7 @@ function aggregateModels(
     let inputCostPico = 0n;
     let outputCostPico = 0n;
     let cachedCostPico = 0n;
+    let cacheSavingsPico = 0n;
     let totalCostPico = 0n;
     let costStatus: 'KNOWN' | 'UNKNOWN' = 'UNKNOWN';
 
@@ -423,7 +428,12 @@ function aggregateModels(
       inputCostPico = cost.inputCostPico;
       outputCostPico = cost.outputCostPico;
       cachedCostPico = cost.cachedCostPico;
+      cacheSavingsPico = cost.cacheSavingsPico;
       totalCostPico = cost.totalCostPico;
+      totals.inputCostPico += inputCostPico;
+      totals.outputCostPico += outputCostPico;
+      totals.cachedCostPico += cachedCostPico;
+      totals.cacheSavingsPico += cacheSavingsPico;
       totals.subtotalPico += totalCostPico;
       totals.grandTotalPico += totalCostPico;
     } else {
@@ -448,8 +458,21 @@ function aggregateModels(
       inputCostPico,
       outputCostPico,
       cachedCostPico,
+      cacheSavingsPico,
       totalCostPico,
     };
+    if (resolved.status === 'KNOWN' && resolved.entry) {
+      line.ratesPerMillion = {
+        inputPerMillion: resolved.entry.inputPerMillion,
+        outputPerMillion: resolved.entry.outputPerMillion,
+        ...(resolved.entry.cachedReadPerMillion !== undefined
+          ? { cachedReadPerMillion: resolved.entry.cachedReadPerMillion }
+          : {}),
+        ...(resolved.entry.cachedWritePerMillion !== undefined
+          ? { cachedWritePerMillion: resolved.entry.cachedWritePerMillion }
+          : {}),
+      };
+    }
     if (resolved.entry?.source_url) line.priceSourceUrl = resolved.entry.source_url;
     if (resolved.entry?.retrieved_on) line.priceRetrievedOn = resolved.entry.retrieved_on;
     if (resolved.entry?.isOverride !== undefined) line.isOverride = resolved.entry.isOverride;

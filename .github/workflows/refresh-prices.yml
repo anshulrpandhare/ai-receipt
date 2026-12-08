@@ -1,0 +1,35 @@
+name: Refresh Bundled Pricing Catalog
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run refresh:prices
+      - run: npm test
+      - name: Create Pull Request if pricing changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: 'chore(pricing): refresh bundled pricing catalog'
+          title: 'chore(pricing): weekly bundled price catalog refresh'
+          body: |
+            Automated weekly refresh of `pricing/prices.json` from public OpenRouter and LiteLLM pricing catalogs.
+
+            Verified with `npm run build && npm test`.
+          branch: automation/refresh-prices
+          delete-branch: true

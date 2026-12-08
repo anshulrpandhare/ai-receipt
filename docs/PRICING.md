@@ -9,13 +9,13 @@ Receipt resolves prices in the following deterministic order:
 3. **Cached Public Catalogs (`~/.receipt/price-cache.json`)**: Automatically synced read-only from public model price JSON catalogs (`https://openrouter.ai/api/v1/models`, fallback to LiteLLM's public JSON) whenever an unlisted model ID appears (24h cache TTL; zero user/prompt/model-query telemetry sent). Disable anytime with `--offline`, `RECEIPT_OFFLINE=1`, or `"onlinePricing": false`.
 4. **`PRICE UNKNOWN` Safeguard**: If a private or custom model still does not match any override, bundled entry, or public catalog, Receipt displays **`PRICE UNKNOWN`**, excludes that model from the currency subtotal and grand total, and prints a visible warning. It **never** falls back to a guessed rate.
 
-Run `receipt pricing sync` (or `receipt pricing sync --all` to also merge LiteLLM) to refresh the local cache manually.
+Run `receipt pricing sync` (or `receipt pricing sync --all` to also merge LiteLLM) to refresh the local cache manually, `receipt models [query]` to inspect rates per 1M tokens (`--provider`, `--json`), or `receipt estimate [query] --in 500k --output 50k` to estimate workload cost across models.
 
 ---
 
 ## Exact Money Arithmetic
 
-All calculations use JavaScript `bigint` in **pico-dollars** ($1\text{ USD} = 10^{12}\text{ pico-dollars}$):
+All calculations use JavaScript `bigint` in **pico-dollars** (`1 USD = 10^12 pico-dollars`):
 
 - A rate of `$1.00 / 1M tokens` equals `1_000_000n` pico-dollars per token.
 - Even fractional-cent rates like `$0.005 / 1M tokens` equal `5_000n` pico-dollars per token with zero floating-point error.
@@ -23,9 +23,9 @@ All calculations use JavaScript `bigint` in **pico-dollars** ($1\text{ USD} = 10
 
 ---
 
-## Manual Process for Updating `pricing/prices.json`
+## Automated & Manual Catalog Updates (`pricing/prices.json`)
 
-Prices are updated **manually** via pull request, never via automated runtime downloads:
+The bundled pricing catalog is refreshed weekly via `.github/workflows/refresh-prices.yml` (calling `scripts/refresh-bundled-prices.mjs`) which opens a tested PR whenever upstream rates change, and you can also update entries manually via pull request:
 
 1. Check the official pricing page for each provider (`https://www.anthropic.com/pricing`, `https://openai.com/api/pricing`, `https://ai.google.dev/gemini-api/docs/pricing`).
 2. Update or add entries in `pricing/prices.json` with string decimal rates (`"inputPerMillion"`, `"outputPerMillion"`, optional `"cachedReadPerMillion"` / `"cachedWritePerMillion"`), `source_url`, and today's `retrieved_on` date (`YYYY-MM-DD`).

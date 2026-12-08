@@ -2,7 +2,7 @@
 
 Receipt reads optional user configuration from `~/.receipt/config.json` (or `~/.receipt/config`).
 
-Run `receipt config init` to write a default configuration file.
+Run `receipt config init` to write a default configuration file, or update settings directly from terminal with `receipt config set <key> <value>` (for example `receipt config set budget.dailyUsd 10.00` or `receipt config set currency.code EUR`).
 
 ---
 

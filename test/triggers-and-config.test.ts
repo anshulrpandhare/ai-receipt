@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadUserConfig, saveUserConfig } from '../src/config/config.js';
+import { loadUserConfig, saveUserConfig, setUserConfigKey } from '../src/config/config.js';
 import { parseTriggerInput } from '../src/triggers/parser.js';
 
 describe('Triggers and User Config', () => {
@@ -132,6 +132,18 @@ describe('Triggers and User Config', () => {
       expect(custom.budget?.dailyUsd).toBe('5.00');
       expect(custom.onlinePricing.enabled).toBe(false);
       expect(custom.onlinePricing.ttlHours).toBe(12);
+
+      const { config: updated } = setUserConfigKey('budget.dailyUsd', '15.50', home);
+      expect(updated.budget?.dailyUsd).toBe('15.50');
+      setUserConfigKey('currency.code', 'eur', home);
+      setUserConfigKey('currency.symbol', '€', home);
+      setUserConfigKey('currency.exchangeRate', '0.92', home);
+      setUserConfigKey('budget.dailyUsd', 'off', home);
+      const reloaded = loadUserConfig(home);
+      expect(reloaded.currency.code).toBe('EUR');
+      expect(reloaded.currency.exchangeRate).toBe('0.92');
+      expect(reloaded.budget?.dailyUsd).toBeUndefined();
+      expect(() => setUserConfigKey('unknown.key', '1', home)).toThrow();
     } finally {
       rmSync(home, { recursive: true, force: true });
     }

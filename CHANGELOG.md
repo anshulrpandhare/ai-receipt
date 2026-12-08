@@ -5,6 +5,15 @@ All notable changes to **Receipt** (`ai-receipt`) will be documented in this fil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Per-model unit rate cards (`rate/1M: in/out/cache`) and per-component cost breakdowns (`cost: in/out/cache`) across all 8 receipt/audit renderers and the interactive MCP App dashboard.
+- Prompt Cache Savings tracking (`cacheSavingsPico` / `Cache Saved`) computed in exact pico-dollars whenever cached read tokens are billed below uncached input rates.
+- Terminal UX commands and flags: `receipt models [query]`, `receipt estimate --in <N> --output <N> --cache <N>`, `receipt watch` live monitor, shorthand time windows (`receipt today|yesterday|week|month|all`), `receipt config set <key> <value>`, `--open`, `--width`, TTY auto-width, and `--json` output across `doctor`, `projects`, `sessions`, `models`, and `estimate`.
+- Distribution and pricing automation: npm release workflow with provenance (`.github/workflows/release.yml`), weekly automated `pricing/prices.json` refresh workflow (`.github/workflows/refresh-prices.yml`), `scripts/refresh-bundled-prices.mjs`, and `publishConfig` / `format:check` + `npm pack --dry-run` in CI.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

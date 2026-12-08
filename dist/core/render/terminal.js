@@ -1,7 +1,7 @@
 import { renderAsciiBarcode } from '../integrity.js';
 import { formatMoney, formatWithCommas } from '../money.js';
 import { loadTheme } from '../themes.js';
-import { formatModelExtras, getModelsList, wrapTextLines } from './helpers.js';
+import { formatCompactUsdRate, formatModelCostSplit, formatModelExtras, formatModelRateSummary, getModelsList, wrapTextLines, } from './helpers.js';
 const RESET = '\u001b[0m';
 const BOLD = '\u001b[1m';
 const DIM = '\u001b[2m';
@@ -75,6 +75,18 @@ export function renderTerminalReceipt(data, options = {}) {
                     out.push(boxLine(paint(DIM, wline)));
                 }
             }
+            const splitLine = formatModelCostSplit(m, data.currency);
+            if (splitLine) {
+                for (const sline of wrapTextLines(`  ${splitLine}`, inner)) {
+                    out.push(boxLine(paint(DIM, sline)));
+                }
+            }
+            const rateLine = formatModelRateSummary(m);
+            if (rateLine) {
+                for (const rline of wrapTextLines(`  ${rateLine}`, inner)) {
+                    out.push(boxLine(paint(DIM, rline)));
+                }
+            }
         }
     }
     if (data.kind === 'audit' && data.byDay.length > 0) {
@@ -99,6 +111,9 @@ export function renderTerminalReceipt(data, options = {}) {
     out.push(boxLine(twoCol('Total Calls', formatWithCommas(data.totals.calls), inner)));
     out.push(boxLine(twoCol('Total Tokens', formatWithCommas(data.totals.totalTokens), inner)));
     out.push(boxLine(twoCol('Subtotal', formatMoney(data.totals.subtotalPico, data.currency), inner)));
+    if (data.totals.cacheSavingsPico > 0n) {
+        out.push(boxLine(paint(DIM, twoCol('Cache Saved', formatMoney(data.totals.cacheSavingsPico, data.currency), inner))));
+    }
     out.push(dashed());
     const grandStr = formatMoney(data.totals.grandTotalPico, data.currency);
     out.push(boxLine(paint(BOLD, twoCol(`TOTAL (${data.currency.code})`, grandStr, inner))));
@@ -131,5 +146,90 @@ export function renderTerminalReceipt(data, options = {}) {
     out.push(`└${'─'.repeat(width - 2)}┘`);
     out.push(zigBottom);
     return out.join('\n');
+}
+export function renderModelCatalogTable(items, options = {}) {
+    const useColor = options.color ?? false;
+    const paint = (code, s) => (useColor ? `${code}${s}${RESET}` : s);
+    if (items.length === 0) {
+        return 'No matching models found in catalog.';
+    }
+    const limit = options.limit ?? items.length;
+    const shown = items.slice(0, limit);
+    const cols = [
+        Math.min(14, Math.max(8, ...shown.map((x) => x.entry.provider.length))),
+        Math.min(34, Math.max(10, ...shown.map((x) => x.id.length + (x.isOverride ? 1 : 0)))),
+        9,
+        9,
+        10,
+        10,
+    ];
+    const row = (cells) => cells
+        .map((c, idx) => {
+        const w = cols[idx] ?? 10;
+        const truncated = c.length > w ? `${c.slice(0, w - 1)}…` : c;
+        return idx >= 2 && idx <= 5 ? truncated.padStart(w) : truncated.padEnd(w);
+    })
+        .join('  ');
+    const lines = [];
+    lines.push(paint(BOLD, row(['PROVIDER', 'MODEL ID', 'IN /1M', 'OUT /1M', 'CACHE RD', 'CACHE WR'])));
+    lines.push(paint(DIM, '─'.repeat(cols.reduce((a, b) => a + b, 0) + 10)));
+    for (const item of shown) {
+        const e = item.entry;
+        const label = item.isOverride ? `${item.id}*` : item.id;
+        lines.push(row([
+            e.provider,
+            label,
+            formatCompactUsdRate(e.inputPerMillion),
+            formatCompactUsdRate(e.outputPerMillion),
+            e.cachedReadPerMillion !== undefined ? formatCompactUsdRate(e.cachedReadPerMillion) : '-',
+            e.cachedWritePerMillion !== undefined ? formatCompactUsdRate(e.cachedWritePerMillion) : '-',
+        ]));
+    }
+    if (items.length > shown.length) {
+        lines.push(paint(DIM, `Showing ${shown.length} of ${items.length} models (use --limit <N> or pass a filter query).`));
+    }
+    else {
+        lines.push(paint(DIM, `${shown.length} model${shown.length === 1 ? '' : 's'} shown (USD per 1M tokens).`));
+    }
+    return lines.join('\n');
+}
+export function renderEstimateTable(rows, options) {
+    const useColor = options.color ?? false;
+    const paint = (code, s) => (useColor ? `${code}${s}${RESET}` : s);
+    if (rows.length === 0) {
+        return 'No matching models found to estimate.';
+    }
+    const limit = options.limit ?? 20;
+    const shown = rows.slice(0, limit);
+    const wModel = Math.min(32, Math.max(12, ...shown.map((r) => r.id.length)));
+    const wRate = 22;
+    const wMoney = 9;
+    const fmtLine = (c) => [
+        (c[0].length > wModel ? `${c[0].slice(0, wModel - 1)}…` : c[0]).padEnd(wModel),
+        (c[1].length > wRate ? `${c[1].slice(0, wRate - 1)}…` : c[1]).padEnd(wRate),
+        c[2].padStart(wMoney),
+        c[3].padStart(wMoney),
+        c[4].padStart(wMoney),
+        c[5].padStart(wMoney),
+    ].join('  ');
+    const lines = [];
+    lines.push(paint(BOLD, `COST ESTIMATE (${options.currency.code}) · in ${formatWithCommas(options.inputTokens)} | out ${formatWithCommas(options.outputTokens)} | cache ${formatWithCommas(options.cachedReadTokens)}`));
+    lines.push(paint(DIM, '─'.repeat(wModel + wRate + wMoney * 4 + 10)));
+    lines.push(paint(BOLD, fmtLine(['MODEL ID', 'RATES /1M (I/O/C)', 'IN COST', 'OUT COST', 'CACHE', 'TOTAL'])));
+    for (const r of shown) {
+        const rateCompact = `${formatCompactUsdRate(r.rates.inputPerMillion)}/${formatCompactUsdRate(r.rates.outputPerMillion)}/${r.rates.cachedReadPerMillion ? formatCompactUsdRate(r.rates.cachedReadPerMillion) : '-'}`;
+        lines.push(fmtLine([
+            r.id,
+            rateCompact,
+            formatMoney(r.inputCostPico, options.currency),
+            formatMoney(r.outputCostPico, options.currency),
+            formatMoney(r.cachedCostPico, options.currency),
+            formatMoney(r.totalCostPico, options.currency),
+        ]));
+    }
+    if (rows.length > shown.length) {
+        lines.push(paint(DIM, `Showing top ${shown.length} cheapest of ${rows.length} matching models.`));
+    }
+    return lines.join('\n');
 }
 //# sourceMappingURL=terminal.js.map

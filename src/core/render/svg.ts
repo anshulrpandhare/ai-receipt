@@ -2,7 +2,13 @@ import { buildBarcodeModules } from '../integrity.js';
 import { formatMoney, formatWithCommas } from '../money.js';
 import { loadTheme } from '../themes.js';
 import type { AnyReceipt, ThemePack, ThemePalette } from '../types.js';
-import { formatModelExtras, getModelsList, wrapTextLines } from './helpers.js';
+import {
+  formatModelCostSplit,
+  formatModelExtras,
+  formatModelRateSummary,
+  getModelsList,
+  wrapTextLines,
+} from './helpers.js';
 
 export interface SvgRenderOptions {
   mode?: 'light' | 'dark';
@@ -181,6 +187,16 @@ export function renderSvgReceipt(data: AnyReceipt, options: SvgRenderOptions = {
         addText(contentLeft + 8, y, extras.join(' | '), { size: 10, fill: palette.muted });
         y += 14;
       }
+      const splitLine = formatModelCostSplit(m, data.currency);
+      if (splitLine) {
+        addText(contentLeft + 8, y, splitLine, { size: 9, fill: palette.muted });
+        y += 12;
+      }
+      const rateLine = formatModelRateSummary(m);
+      if (rateLine) {
+        addText(contentLeft + 8, y, rateLine, { size: 9, fill: palette.muted });
+        y += 12;
+      }
       y += 4;
     }
   }
@@ -246,6 +262,15 @@ export function renderSvgReceipt(data: AnyReceipt, options: SvgRenderOptions = {
     size: 11,
     anchor: 'end',
   });
+  if (data.totals.cacheSavingsPico > 0n) {
+    y += 15;
+    addText(contentLeft, y, 'Cache Saved', { size: 10, fill: palette.muted });
+    addText(contentRight, y, formatMoney(data.totals.cacheSavingsPico, data.currency), {
+      size: 10,
+      fill: palette.muted,
+      anchor: 'end',
+    });
+  }
   y += 12;
   addDashed(y);
   y += 26;

@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { deduplicateEvents } from '../src/core/dedupe.js';
 import {
+  mergeBundledPricingCatalog,
   parseLiteLLMCatalog,
   parseOpenRouterCatalog,
   perTokenToPerMillionString,
@@ -253,5 +254,90 @@ describe('PricingEngine, online catalog sync, and deduplication', () => {
     ]);
     expect(deduped).toHaveLength(1);
     expect(deduped[0]!.outputTokens).toBe(310);
+  });
+
+  it('lists catalog models with filters, computes cache savings, and merges catalog refreshes cleanly', () => {
+    const engine = new PricingEngine({
+      overrides: {
+        'custom-local-model': {
+          provider: 'custom',
+          displayName: 'Custom Local',
+          inputPerMillion: '2.00',
+          outputPerMillion: '8.00',
+        },
+      },
+    });
+    const claudeModels = engine.listModels({ query: 'sonnet', provider: 'anthropic' });
+    expect(claudeModels.some((m) => m.id === 'claude-sonnet-4')).toBe(true);
+    const customList = engine.listModels({ provider: 'custom' });
+    expect(customList[0]?.isOverride).toBe(true);
+
+    const sonnet = engine.resolveModel('claude-sonnet-4').entry!;
+    const cost = engine.computeCost(sonnet, {
+      inputTokens: 1_000_000,
+      outputTokens: 0,
+      cachedReadTokens: 1_000_000,
+      cachedWriteTokens: 0,
+      reasoningTokens: 0,
+      reasoningIncludedInOutput: true,
+    });
+    // Cached read @ $0.30 vs input @ $3.00 -> saves $2.70 = 2.7e12 picoUsd
+    expect(cost.cachedCostPico).toBe(300_000_000_000n);
+    expect(cost.cacheSavingsPico).toBe(2_700_000_000_000n);
+
+    const baseTable = {
+      schemaVersion: 2,
+      currency: 'USD' as const,
+      updatedAt: '2026-12-01',
+      models: {
+        'claude-sonnet-4': {
+          provider: 'anthropic',
+          displayName: 'Claude Sonnet 4',
+          inputPerMillion: '3.00',
+          outputPerMillion: '15.00',
+          cachedReadPerMillion: '0.30',
+          source_url: 'https://anthropic.com/pricing',
+          retrieved_on: '2026-12-01',
+        },
+      },
+    };
+    const merged = mergeBundledPricingCatalog(
+      baseTable,
+      {
+        'anthropic/claude-sonnet-4': {
+          provider: 'anthropic',
+          displayName: 'Claude Sonnet 4 (OR)',
+          inputPerMillion: '3',
+          outputPerMillion: '15.0',
+          cachedReadPerMillion: '0.3',
+          source_url: 'https://openrouter.ai',
+          retrieved_on: '2026-12-08',
+        },
+        'openai/gpt-5-mini': {
+          provider: 'openai',
+          displayName: 'GPT-5 Mini',
+          inputPerMillion: '0.25',
+          outputPerMillion: '2.00',
+          source_url: 'https://openrouter.ai',
+          retrieved_on: '2026-12-08',
+        },
+        'openai/gpt-5:free': {
+          provider: 'openai',
+          displayName: 'Free Variant Ignored',
+          inputPerMillion: '0.00',
+          outputPerMillion: '0.00',
+          source_url: 'https://openrouter.ai',
+          retrieved_on: '2026-12-08',
+        },
+      },
+      '2026-12-08'
+    );
+    // Numerically identical sonnet rate should not count as an update; gpt-5-mini flagship added; :free skipped
+    expect(merged.updatedCount).toBe(0);
+    expect(merged.addedCount).toBe(1);
+    expect(merged.table.models['claude-sonnet-4']?.displayName).toBe('Claude Sonnet 4');
+    expect(merged.table.models['gpt-5-mini']?.inputPerMillion).toBe('0.25');
+    expect(merged.table.models['gpt-5:free']).toBeUndefined();
+    expect(merged.table.updatedAt).toBe('2026-12-08');
   });
 });

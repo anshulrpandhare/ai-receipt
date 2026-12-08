@@ -1,4 +1,5 @@
 import { formatMoney, formatWithCommas } from '../money.js';
+import { formatModelCostSplit, formatModelRateSummary } from './helpers.js';
 function mdEscape(s) {
     return s.replaceAll('|', '\\|').replace(/\r?\n/g, ' ');
 }
@@ -13,15 +14,20 @@ export function renderMarkdownReceipt(data) {
         : `Audit ${data.receiptNumber} (${data.host} · ${data.windowLabel})`;
     lines.push(`### ${mdEscape(title)}`, '');
     lines.push(`- **Period:** ${data.periodStart} to ${data.periodEnd}`, `- **Calls / Tokens:** ${formatWithCommas(data.totals.calls)} calls · ${formatWithCommas(data.totals.totalTokens)} tokens`, `- **Total (${data.currency.code}):** **${formatMoney(data.totals.grandTotalPico, data.currency)}** (${data.accuracy})`);
+    if (data.totals.cacheSavingsPico > 0n) {
+        lines.push(`- **Prompt Cache Saved:** ${formatMoney(data.totals.cacheSavingsPico, data.currency)}`);
+    }
     if (data.budget) {
         lines.push(`- **Budget (${data.budget.period}):** ${data.budget.spentUsd} / ${data.budget.limitUsd} (${data.budget.percentUsed}%${data.budget.exceeded ? ' — EXCEEDED' : ''})`);
     }
     lines.push('');
-    lines.push('| Model | Calls | Input | Output | Cached | Tokens | Cost |', '| :--- | ---: | ---: | ---: | ---: | ---: | ---: |');
+    lines.push('| Model | Calls | Input | Output | Cached | Tokens | Cost | Cost Split | Rate (/1M) |', '| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |');
     for (const m of models) {
         const cached = m.cachedReadTokens + m.cachedWriteTokens;
         const cost = m.costStatus === 'KNOWN' ? formatMoney(m.totalCostPico, data.currency) : '`PRICE UNKNOWN`';
-        lines.push(`| ${mdEscape(m.displayName)} | ${formatWithCommas(m.calls)} | ${formatWithCommas(m.inputTokens)} | ${formatWithCommas(m.outputTokens)} | ${formatWithCommas(cached)} | ${formatWithCommas(m.totalTokens)} | ${cost} |`);
+        const splitRaw = formatModelCostSplit(m, data.currency, ' · ')?.replace(/^cost:\s*/, '') ?? '-';
+        const rateRaw = formatModelRateSummary(m, ' · ')?.replace(/^rate\/1M:\s*/, '') ?? '-';
+        lines.push(`| ${mdEscape(m.displayName)} | ${formatWithCommas(m.calls)} | ${formatWithCommas(m.inputTokens)} | ${formatWithCommas(m.outputTokens)} | ${formatWithCommas(cached)} | ${formatWithCommas(m.totalTokens)} | ${cost} | ${mdEscape(splitRaw)} | ${mdEscape(rateRaw)} |`);
     }
     if (data.kind === 'audit' && data.byProject.length > 0) {
         lines.push('', '#### By Project', '', '| Project | Host | Sessions | Tokens | Cost |', '| :--- | :--- | ---: | ---: | ---: |');

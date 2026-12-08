@@ -352,4 +352,121 @@ export function shouldRefreshPriceCache(cache, hasUnknownModels, ttlHours, nowMs
     // --refresh-pricing or run `receipt pricing sync` for an immediate refresh.
     return ageMs > ttlMs;
 }
+const FLAGSHIP_MODEL_RE = /^(?:claude-(?:3|4|sonnet|opus|haiku)|gpt-(?:4|5|6)|o[134](?:-|$)|codex-|gemini-(?:2|3|4)|deepseek-(?:chat|reasoner|r1|v3)|qwen3|grok-(?:3|4))/i;
+function normalizeRateDecimal(raw) {
+    const s = raw.trim();
+    if (!s.includes('.'))
+        return s;
+    const trimmed = s.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '');
+    return trimmed || '0';
+}
+function ratesDiffer(a, b) {
+    if (normalizeRateDecimal(a.inputPerMillion) !== normalizeRateDecimal(b.inputPerMillion)) {
+        return true;
+    }
+    if (normalizeRateDecimal(a.outputPerMillion) !== normalizeRateDecimal(b.outputPerMillion)) {
+        return true;
+    }
+    if (b.cachedReadPerMillion !== undefined) {
+        if (a.cachedReadPerMillion === undefined ||
+            normalizeRateDecimal(a.cachedReadPerMillion) !== normalizeRateDecimal(b.cachedReadPerMillion)) {
+            return true;
+        }
+    }
+    if (b.cachedWritePerMillion !== undefined) {
+        if (a.cachedWritePerMillion === undefined ||
+            normalizeRateDecimal(a.cachedWritePerMillion) !==
+                normalizeRateDecimal(b.cachedWritePerMillion)) {
+            return true;
+        }
+    }
+    return false;
+}
+/**
+ * Deterministically merges freshly fetched public pricing entries into a bundled PricingTable
+ * for automated weekly PR refreshes, preserving curated display names, aliases, and key order.
+ */
+export function mergeBundledPricingCatalog(currentTable, remoteModels, updatedDateIso) {
+    const remoteLookup = new Map();
+    for (const [key, entry] of Object.entries(remoteModels)) {
+        const kLow = key.toLowerCase();
+        remoteLookup.set(kLow, entry);
+        const slash = kLow.indexOf('/');
+        if (slash > 0) {
+            const stripped = kLow.slice(slash + 1);
+            if (!remoteLookup.has(stripped)) {
+                remoteLookup.set(stripped, entry);
+            }
+        }
+    }
+    const nextModels = {};
+    const coveredKeys = new Set();
+    let updatedCount = 0;
+    let addedCount = 0;
+    for (const [id, cur] of Object.entries(currentTable.models)) {
+        coveredKeys.add(id.toLowerCase());
+        for (const a of cur.aliases ?? [])
+            coveredKeys.add(a.toLowerCase());
+        const candidates = [id.toLowerCase(), `${cur.provider.toLowerCase()}/${id.toLowerCase()}`];
+        for (const a of cur.aliases ?? []) {
+            candidates.push(a.toLowerCase());
+            candidates.push(`${cur.provider.toLowerCase()}/${a.toLowerCase()}`);
+        }
+        let match;
+        for (const cand of candidates) {
+            match = remoteLookup.get(cand);
+            if (match)
+                break;
+        }
+        if (match && ratesDiffer(cur, match)) {
+            const merged = {
+                ...cur,
+                inputPerMillion: match.inputPerMillion,
+                outputPerMillion: match.outputPerMillion,
+                retrieved_on: updatedDateIso,
+            };
+            if (match.cachedReadPerMillion !== undefined) {
+                merged.cachedReadPerMillion = match.cachedReadPerMillion;
+            }
+            if (match.cachedWritePerMillion !== undefined) {
+                merged.cachedWritePerMillion = match.cachedWritePerMillion;
+            }
+            nextModels[id] = merged;
+            updatedCount += 1;
+        }
+        else {
+            nextModels[id] = cur;
+        }
+    }
+    for (const [rawId, entry] of Object.entries(remoteModels)) {
+        if (rawId.includes(':'))
+            continue; // skip :free, :beta, :extended routing variants
+        const slash = rawId.indexOf('/');
+        const shortId = slash > 0 ? rawId.slice(slash + 1) : rawId;
+        if (!FLAGSHIP_MODEL_RE.test(shortId))
+            continue;
+        if (coveredKeys.has(shortId.toLowerCase()) || coveredKeys.has(rawId.toLowerCase()))
+            continue;
+        coveredKeys.add(shortId.toLowerCase());
+        nextModels[shortId] = {
+            ...entry,
+            retrieved_on: updatedDateIso,
+        };
+        addedCount += 1;
+    }
+    const sortedModels = {};
+    for (const key of Object.keys(nextModels).sort()) {
+        sortedModels[key] = nextModels[key];
+    }
+    const changed = updatedCount > 0 || addedCount > 0;
+    return {
+        table: {
+            ...currentTable,
+            updatedAt: changed ? updatedDateIso : currentTable.updatedAt,
+            models: sortedModels,
+        },
+        updatedCount,
+        addedCount,
+    };
+}
 //# sourceMappingURL=online-pricing.js.map

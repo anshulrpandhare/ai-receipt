@@ -1,4 +1,6 @@
+import { type ReceiptUserConfig } from './config/config.js';
 import { type OnlinePriceCache, type PriceFetchFn } from './core/online-pricing.js';
+import { type CatalogTableItem, type EstimateRow } from './core/render/terminal.js';
 import type { AnyReceipt, AuditData, HostId, ReceiptData } from './core/types.js';
 import type { OutputFormat } from './triggers/parser.js';
 export interface ReceiptRequestOptions {
@@ -46,6 +48,38 @@ export interface RenderOutputResult {
     terminalText: string;
     filePath?: string;
 }
+declare function buildCurrency(config: ReceiptUserConfig, opts: {
+    currencyCode?: string;
+    currencySymbol?: string;
+    exchangeRate?: string;
+}): {
+    code: string;
+    symbol: string;
+    exchangeRate: string;
+    decimals: number;
+};
+export declare function parseTokenQuantity(raw: string | number): number;
+export declare function listCatalogModels(options?: {
+    query?: string;
+    provider?: string;
+    homeDir?: string;
+    offline?: boolean;
+}): CatalogTableItem[];
+export declare function estimateModelCosts(options: {
+    query?: string;
+    provider?: string;
+    inputTokens: number;
+    outputTokens: number;
+    cachedReadTokens?: number;
+    homeDir?: string;
+    offline?: boolean;
+    currencyCode?: string;
+    currencySymbol?: string;
+    exchangeRate?: string;
+}): {
+    currency: ReturnType<typeof buildCurrency>;
+    rows: EstimateRow[];
+};
 export declare function syncPricingCatalog(options?: {
     homeDir?: string;
     includeLiteLLM?: boolean;
@@ -93,8 +127,10 @@ export declare function listTrackedProjects(options?: {
 export declare function getFunctionsGuideText(): string;
 export declare function renderReceiptFormat(data: AnyReceipt, format: OutputFormat, options?: {
     color?: boolean;
+    width?: number;
     homeDir?: string;
     outPath?: string;
     mode?: 'light' | 'dark' | 'auto';
 }): Promise<RenderOutputResult>;
+export {};
 //# sourceMappingURL=service.d.ts.map

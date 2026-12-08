@@ -1,5 +1,12 @@
 import { App, applyDocumentTheme, applyHostStyleVariables } from '@modelcontextprotocol/ext-apps';
 
+interface ModelRatePayload {
+  inputPerMillion: string;
+  outputPerMillion: string;
+  cachedReadPerMillion?: string;
+  cachedWritePerMillion?: string;
+}
+
 interface ModelLinePayload {
   model: string;
   displayName: string;
@@ -14,7 +21,12 @@ interface ModelLinePayload {
   accuracy: string;
   costStatus: 'KNOWN' | 'UNKNOWN';
   costFormatted: string;
+  inputCostFormatted?: string | null;
+  outputCostFormatted?: string | null;
+  cachedCostFormatted?: string | null;
+  cacheSavingsFormatted?: string | null;
   totalCostPicoUsd: string;
+  ratesPerMillion?: ModelRatePayload | null;
 }
 
 interface DayPayload {
@@ -58,6 +70,8 @@ interface ReceiptPayload {
   totals: {
     calls: number;
     totalTokens: number;
+    cacheSavingsFormatted?: string;
+    cacheSavingsPicoUsd?: string;
     grandTotalFormatted: string;
   };
   budget?: BudgetPayload;
@@ -119,6 +133,41 @@ async function copyText(text: string, label: string): Promise<void> {
   }
 }
 
+function fmtRate(raw: string): string {
+  const s = raw.trim();
+  if (!s.includes('.')) return `$${s}`;
+  const [intPart = '0', fracPart = ''] = s.split('.');
+  const noTrailing = fracPart.replace(/0+$/, '');
+  if (!noTrailing) return `$${intPart}`;
+  return `$${intPart}.${noTrailing.padEnd(2, '0')}`;
+}
+
+function buildRateSummary(m: ModelLinePayload): string {
+  if (m.costStatus !== 'KNOWN' || !m.ratesPerMillion) return '';
+  const r = m.ratesPerMillion;
+  const parts = [`in ${fmtRate(r.inputPerMillion)}`, `out ${fmtRate(r.outputPerMillion)}`];
+  if (r.cachedReadPerMillion !== undefined) parts.push(`cache ${fmtRate(r.cachedReadPerMillion)}`);
+  if (r.cachedWritePerMillion !== undefined && (m.cachedWriteTokens > 0 || r.cachedReadPerMillion === undefined)) {
+    parts.push(`c-wr ${fmtRate(r.cachedWritePerMillion)}`);
+  }
+  return `rate/1M: ${parts.join(' · ')}`;
+}
+
+function buildCostSplit(m: ModelLinePayload): string {
+  if (m.costStatus !== 'KNOWN') return '';
+  const parts: string[] = [];
+  if (m.inputCostFormatted && (m.inputTokens > 0 || m.inputCostFormatted !== '$0.00')) {
+    parts.push(`in ${m.inputCostFormatted}`);
+  }
+  if (m.outputCostFormatted && (m.outputTokens > 0 || m.reasoningTokens > 0 || m.outputCostFormatted !== '$0.00')) {
+    parts.push(`out ${m.outputCostFormatted}`);
+  }
+  if (m.cachedCostFormatted && (m.cachedReadTokens + m.cachedWriteTokens > 0 || m.cachedCostFormatted !== '$0.00')) {
+    parts.push(`cache ${m.cachedCostFormatted}`);
+  }
+  return parts.length > 0 ? `cost: ${parts.join(' · ')}` : '';
+}
+
 function renderDashboard(data: ReceiptPayload): void {
   currentPayload = data;
   if (data.kind === 'receipt') {
@@ -155,6 +204,8 @@ function renderDashboard(data: ReceiptPayload): void {
                 ? Math.max(4, Math.round((Number(BigInt(m.totalCostPicoUsd || '0')) / maxCost) * 100))
                 : 0;
             const cached = m.cachedReadTokens + m.cachedWriteTokens;
+            const splitText = buildCostSplit(m);
+            const rateText = buildRateSummary(m);
             return `<div class="model-item">
               <div class="model-top">
                 <span class="model-name">${esc(m.displayName)}</span>
@@ -164,6 +215,7 @@ function renderDashboard(data: ReceiptPayload): void {
                 <span>${fmtNum(m.calls)} calls · in ${fmtNum(m.inputTokens)} · out ${fmtNum(m.outputTokens)}${cached > 0 ? ` · cache ${fmtNum(cached)}` : ''}</span>
                 <span class="badge-mini">${esc(m.accuracy)}</span>
               </div>
+              ${splitText || rateText ? `<div class="model-rate">${[splitText, rateText].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ')}</div>` : ''}
               ${pct > 0 ? `<div class="bar-track"><div class="bar-fill accent" style="width:${pct}%"></div></div>` : ''}
             </div>`;
           })
@@ -216,6 +268,11 @@ function renderDashboard(data: ReceiptPayload): void {
       <div class="stats-strip">
         <span><strong>${fmtNum(data.totals.calls)}</strong> calls</span>
         <span><strong>${fmtNum(data.totals.totalTokens)}</strong> tokens</span>
+        ${
+          data.totals.cacheSavingsPicoUsd && BigInt(data.totals.cacheSavingsPicoUsd) > 0n && data.totals.cacheSavingsFormatted
+            ? `<span><strong>${esc(data.totals.cacheSavingsFormatted)}</strong> cache saved</span>`
+            : ''
+        }
         <span>${esc(data.periodStart.slice(0, 10))} → ${esc(data.periodEnd.slice(0, 10))}</span>
       </div>
 

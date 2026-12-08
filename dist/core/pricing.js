@@ -116,24 +116,67 @@ export class PricingEngine {
         }
         return { status: 'UNKNOWN', canonicalModelId: cleaned };
     }
+    /**
+     * Lists known pricing entries across bundled catalog, cached public models, and user overrides.
+     */
+    listModels(options = {}) {
+        const merged = new Map();
+        for (const [id, entry] of Object.entries(this.models)) {
+            merged.set(id.toLowerCase(), { id, entry, isOverride: false });
+        }
+        for (const [idLower, entry] of Object.entries(this.overrides)) {
+            const existing = merged.get(idLower);
+            merged.set(idLower, {
+                id: existing?.id ?? idLower,
+                entry,
+                isOverride: true,
+            });
+        }
+        const q = options.query?.trim().toLowerCase();
+        const prov = options.provider?.trim().toLowerCase();
+        return Array.from(merged.values())
+            .filter((item) => {
+            if (prov && item.entry.provider.toLowerCase() !== prov)
+                return false;
+            if (!q)
+                return true;
+            return (item.id.toLowerCase().includes(q) ||
+                item.entry.displayName.toLowerCase().includes(q) ||
+                item.entry.provider.toLowerCase().includes(q) ||
+                (item.entry.aliases ?? []).some((a) => a.toLowerCase().includes(q)));
+        })
+            .sort((a, b) => {
+            const pCmp = a.entry.provider.localeCompare(b.entry.provider);
+            if (pCmp !== 0)
+                return pCmp;
+            return a.id.localeCompare(b.id);
+        });
+    }
     computeCost(entry, usage) {
         const inputCostPico = computeTokenCostPico(usage.inputTokens, entry.inputPerMillion);
         const extraReasoning = usage.reasoningIncludedInOutput || usage.reasoningTokens <= 0 ? 0 : usage.reasoningTokens;
         const billableOutputTokens = usage.outputTokens + extraReasoning;
         const outputCostPico = computeTokenCostPico(billableOutputTokens, entry.outputPerMillion);
-        let cachedCostPico = 0n;
+        let cachedReadCostPico = 0n;
         if (usage.cachedReadTokens > 0) {
             const readRate = entry.cachedReadPerMillion ?? entry.inputPerMillion;
-            cachedCostPico += computeTokenCostPico(usage.cachedReadTokens, readRate);
+            cachedReadCostPico = computeTokenCostPico(usage.cachedReadTokens, readRate);
         }
+        let cachedWriteCostPico = 0n;
         if (usage.cachedWriteTokens > 0) {
             const writeRate = entry.cachedWritePerMillion ?? entry.inputPerMillion;
-            cachedCostPico += computeTokenCostPico(usage.cachedWriteTokens, writeRate);
+            cachedWriteCostPico = computeTokenCostPico(usage.cachedWriteTokens, writeRate);
         }
+        const cachedCostPico = cachedReadCostPico + cachedWriteCostPico;
+        const uncachedReadPico = usage.cachedReadTokens > 0
+            ? computeTokenCostPico(usage.cachedReadTokens, entry.inputPerMillion)
+            : 0n;
+        const cacheSavingsPico = uncachedReadPico > cachedReadCostPico ? uncachedReadPico - cachedReadCostPico : 0n;
         return {
             inputCostPico,
             outputCostPico,
             cachedCostPico,
+            cacheSavingsPico,
             totalCostPico: inputCostPico + outputCostPico + cachedCostPico,
         };
     }

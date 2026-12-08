@@ -21,4 +21,8 @@ export declare function getDefaultConfig(homeDir?: string): ReceiptUserConfig;
 export declare function resolveConfigFilePath(homeDir?: string): string;
 export declare function loadUserConfig(homeDir?: string): ReceiptUserConfig;
 export declare function saveUserConfig(config: ReceiptUserConfig, homeDir?: string): string;
+export declare function setUserConfigKey(keyPath: string, rawValue: string, homeDir?: string): {
+    path: string;
+    config: ReceiptUserConfig;
+};
 //# sourceMappingURL=config.d.ts.map

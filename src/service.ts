@@ -28,7 +28,11 @@ import { loadBundledPricingTable, PricingEngine } from './core/pricing.js';
 import { renderCsvReceipt } from './core/render/csv.js';
 import { renderJsonReceipt } from './core/render/json.js';
 import { renderMarkdownReceipt } from './core/render/markdown.js';
-import { renderTerminalReceipt } from './core/render/terminal.js';
+import {
+  renderTerminalReceipt,
+  type CatalogTableItem,
+  type EstimateRow,
+} from './core/render/terminal.js';
 import { loadTheme } from './core/themes.js';
 import type { AnyReceipt, AuditData, HostId, ReceiptData, UsageEvent } from './core/types.js';
 import { detectInstallableHosts, readExistingFileOrNull } from './installer/hosts.js';
@@ -186,6 +190,103 @@ async function resolvePricingForEvents(
   }
 
   return currentPricing;
+}
+
+export function parseTokenQuantity(raw: string | number): number {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw < 0) {
+      throw new Error(`Invalid non-negative token quantity: ${raw}`);
+    }
+    return Math.round(raw);
+  }
+  const clean = raw.trim().replaceAll(',', '').replaceAll('_', '').toLowerCase();
+  const match = /^(\d+(?:\.\d+)?)(k|m|b)?$/.exec(clean);
+  if (!match) {
+    throw new Error(`Invalid token quantity "${raw}". Examples: 50000, 50k, 1.5m`);
+  }
+  const num = Number(match[1]);
+  const unit = match[2];
+  const mult = unit === 'k' ? 1_000 : unit === 'm' ? 1_000_000 : unit === 'b' ? 1_000_000_000 : 1;
+  return Math.round(num * mult);
+}
+
+export function listCatalogModels(
+  options: {
+    query?: string;
+    provider?: string;
+    homeDir?: string;
+    offline?: boolean;
+  } = {}
+): CatalogTableItem[] {
+  const homeDir = options.homeDir ?? homedir();
+  const config = loadUserConfig(homeDir);
+  const cache = options.offline ? undefined : loadOnlinePriceCache(homeDir);
+  const engine = new PricingEngine({
+    overrides: config.priceOverrides,
+    ...(cache ? { extraModels: cache.models } : {}),
+  });
+  return engine.listModels({
+    ...(options.query ? { query: options.query } : {}),
+    ...(options.provider ? { provider: options.provider } : {}),
+  });
+}
+
+export function estimateModelCosts(options: {
+  query?: string;
+  provider?: string;
+  inputTokens: number;
+  outputTokens: number;
+  cachedReadTokens?: number;
+  homeDir?: string;
+  offline?: boolean;
+  currencyCode?: string;
+  currencySymbol?: string;
+  exchangeRate?: string;
+}): { currency: ReturnType<typeof buildCurrency>; rows: EstimateRow[] } {
+  const homeDir = options.homeDir ?? homedir();
+  const config = loadUserConfig(homeDir);
+  const currency = buildCurrency(config, options);
+  const cache = options.offline ? undefined : loadOnlinePriceCache(homeDir);
+  const engine = new PricingEngine({
+    overrides: config.priceOverrides,
+    ...(cache ? { extraModels: cache.models } : {}),
+  });
+
+  const models = engine.listModels({
+    ...(options.query ? { query: options.query } : {}),
+    ...(options.provider ? { provider: options.provider } : {}),
+  });
+  const cachedReadTokens = options.cachedReadTokens ?? 0;
+
+  const rows: EstimateRow[] = models.map((item) => {
+    const cost = engine.computeCost(item.entry, {
+      inputTokens: options.inputTokens,
+      outputTokens: options.outputTokens,
+      cachedReadTokens,
+      cachedWriteTokens: 0,
+      reasoningTokens: 0,
+      reasoningIncludedInOutput: true,
+    });
+    return {
+      id: item.id,
+      displayName: item.entry.displayName,
+      provider: item.entry.provider,
+      rates: item.entry,
+      inputCostPico: cost.inputCostPico,
+      outputCostPico: cost.outputCostPico,
+      cachedCostPico: cost.cachedCostPico,
+      totalCostPico: cost.totalCostPico,
+    };
+  });
+
+  rows.sort((a, b) => {
+    if (a.totalCostPico !== b.totalCostPico) {
+      return a.totalCostPico < b.totalCostPico ? -1 : 1;
+    }
+    return a.id.localeCompare(b.id);
+  });
+
+  return { currency, rows };
 }
 
 export async function syncPricingCatalog(
@@ -581,6 +682,7 @@ export async function renderReceiptFormat(
   format: OutputFormat,
   options: {
     color?: boolean;
+    width?: number;
     homeDir?: string;
     outPath?: string;
     mode?: 'light' | 'dark' | 'auto';
@@ -589,7 +691,11 @@ export async function renderReceiptFormat(
   const homeDir = options.homeDir ?? homedir();
   const extraThemesDir = join(getReceiptHomeDir(homeDir), 'themes');
   const theme = loadTheme(data.themeId, extraThemesDir);
-  const terminalText = renderTerminalReceipt(data, { color: options.color ?? false, theme });
+  const terminalText = renderTerminalReceipt(data, {
+    color: options.color ?? false,
+    ...(options.width !== undefined ? { width: options.width } : {}),
+    theme,
+  });
 
   let content: string | Buffer;
   switch (format) {
