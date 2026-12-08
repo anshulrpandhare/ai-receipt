@@ -6,16 +6,16 @@ Receipt supports drop-in JSON theme packs under `themes/` (built-in) and `~/.rec
 
 ## Built-In Themes
 
-- `default` — Thermal Neutral
-- `claude-code` — Warm terracotta/amber accent skin
-- `gemini-cli` — Cool slate/cobalt accent skin
-- `codex-cli` — Crisp emerald/graphite accent skin
-- `antigravity` — Deep ocean/cyan accent skin
-- `deepseek-harness` — Deep indigo/navy accent skin
-- `opencode` — Violet/slate accent skin
-- `cline` — Teal/slate accent skin
-- `continue` — Warm amber/slate accent skin
-- `aider` — Forest/emerald accent skin
+- `default`: Thermal Neutral
+- `claude-code`: Warm terracotta/amber accent skin
+- `gemini-cli`: Cool slate/cobalt accent skin
+- `codex-cli`: Crisp emerald/graphite accent skin
+- `antigravity`: Deep ocean/cyan accent skin
+- `deepseek-harness`: Deep indigo/navy accent skin
+- `opencode`: Violet/slate accent skin
+- `cline`: Teal/slate accent skin
+- `continue`: Warm amber/slate accent skin
+- `aider`: Forest/emerald accent skin
 
 By default, Receipt selects the theme matching the detected host (`--theme` or `defaultTheme` in `~/.receipt/config.json` overrides this).
 

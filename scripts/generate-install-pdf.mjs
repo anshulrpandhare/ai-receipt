@@ -9,7 +9,7 @@ const doc = new PDFDocument({
   size: 'A4',
   margins: { top: 48, bottom: 48, left: 54, right: 54 },
   info: {
-    Title: 'Receipt Plugin — Simple Installation Guide (Zero Terminal Required)',
+    Title: 'Receipt Plugin - Simple Installation Guide (Zero Terminal Required)',
     Author: 'anshulrpandhare',
     Subject: 'Plain-English installation guide for Receipt',
   },
@@ -80,12 +80,12 @@ function bullet(label, detail) {
 
 // PAGE 1
 heading(
-  'Receipt — Simple Installation Guide',
+  'Receipt - Simple Installation Guide',
   'Zero-terminal setup · 100% local & offline · github.com/anshulrpandhare/ai-receipt'
 );
 
 body(
-  'Receipt is a small local plugin that prints a clear, realistic bill showing which AI models you used, how many tokens were spent, and the API-equivalent dollar worth—even if you are on a free or flat-rate subscription plan. Everything stays on your computer with zero network calls and no background server.'
+  'Receipt is a small local plugin that prints a clear, realistic bill showing which AI models you used, how many tokens were spent, and the API-equivalent dollar worth, even if you are on a free or flat-rate subscription plan. Everything stays on your computer with zero telemetry and no background server.'
 );
 
 section('Option 1 (Easiest): Let Your AI Assistant Install It');
@@ -142,7 +142,7 @@ codeBox([
   '        args: ["-y", "github:anshulrpandhare/ai-receipt", "mcp"]',
 ]);
 
-section('Option 3: Terminal CLI — Print Bills Straight from Any CLI');
+section('Option 3: Terminal CLI - Print Bills Straight from Any CLI');
 codeBox([
   '# Quick terminal receipt + printable PDF/HTML bill in one command:',
   'npx -y github:anshulrpandhare/ai-receipt print',
@@ -177,7 +177,7 @@ bullet('Mobile AI Apps', 'ChatGPT, Claude, and Gemini mobile apps on iOS / Andro
 bullet('Claude Desktop Chat Tab', 'The Code tab logs tokens locally; plain Chat tabs do not.');
 
 section('Privacy & Worth Calculation');
-bullet('100% Local', 'Zero network calls and zero telemetry—all data stays on your machine.');
+bullet('100% Local', 'Zero telemetry: all data stays on your machine.');
 bullet('No Message Contents', 'Prompts and code are never stored or printed on any receipt.');
 bullet(
   'API-Equivalent Worth',

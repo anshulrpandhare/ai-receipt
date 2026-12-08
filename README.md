@@ -1,16 +1,16 @@
 <div align="center">
 
-# 🧾 Receipt
+# Receipt
 
-**Turn your local AI sessions into real, itemized bills — inside any AI chat or terminal.**
+**Turn your local AI sessions into real, itemized bills inside any AI chat or terminal.**
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License" /></a>
   <a href="PRIVACY.md"><img src="https://img.shields.io/badge/telemetry-zero-brightgreen.svg" alt="Zero Telemetry" /></a>
-  <a href="#-supported-platforms"><img src="https://img.shields.io/badge/platforms-10%20supported-orange.svg" alt="10 Platforms Supported" /></a>
+  <a href="#supported-platforms"><img src="https://img.shields.io/badge/platforms-10%20supported-orange.svg" alt="10 Platforms Supported" /></a>
 </p>
 
-_See what your tokens are actually worth — even on free, Pro, or subscription plans._
+_See what your tokens are actually worth, even on free, Pro, or subscription plans._
 
 <br />
 
@@ -20,21 +20,21 @@ _See what your tokens are actually worth — even on free, Pro, or subscription 
 
 ---
 
-## ✨ Features
+## Features
 
-| Feature                             | What You Get                                                                                                                        |
-| :---------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
-| **💵 Real Worth Tracker**           | Calculates API-equivalent dollar cost even when you are on free or flat-rate plans (`bigint` pico-dollar precision).                |
-| **🌐 Auto-Updated Prices**          | Syncs public OpenRouter & LiteLLM pricing catalogs automatically into `~/.receipt/price-cache.json` (`--offline` disables anytime). |
-| **📊 Interactive Chat UI**          | Opens an inline / side-pane dashboard in MCP Apps hosts with **Session / Today / Week / Month / All** tabs & spend bars.            |
-| **🖨️ Print & Export Anywhere**      | Print crisp bills in terminal **or** export Light/Dark **HTML**, **PDF**, **PNG**, **SVG**, **CSV**, **Markdown**, and **JSON**.    |
-| **🎯 App-Scoped + Cross-App**       | `!receipt` bills only this chat; `!receipt audit week` bills only this app; add `all` for a cross-app bill across every tool.       |
-| **⚡ Budgets, Status Bar & Doctor** | Optional daily/weekly/monthly spend alerts, 1-line `receipt statusline`, and `receipt doctor` health checks.                        |
-| **🔒 Private by Design**            | Zero prompt uploads, zero telemetry, zero background daemons—only local metadata and token counts are read.                         |
+| Feature                          | What You Get                                                                                                                        |
+| :------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Real Worth Tracker**           | Calculates API-equivalent dollar cost even when you are on free or flat-rate plans (`bigint` pico-dollar precision).                |
+| **Auto-Updated Prices**          | Syncs public OpenRouter & LiteLLM pricing catalogs automatically into `~/.receipt/price-cache.json` (`--offline` disables anytime). |
+| **Interactive Chat UI**          | Opens an inline / side-pane dashboard in MCP Apps hosts with **Session / Today / Week / Month / All** tabs & spend bars.            |
+| **Print & Export Anywhere**      | Print crisp bills in terminal **or** export Light/Dark **HTML**, **PDF**, **PNG**, **SVG**, **CSV**, **Markdown**, and **JSON**.    |
+| **App-Scoped + Cross-App**       | `!receipt` bills only this chat; `!receipt audit week` bills only this app; add `all` for a cross-app bill across every tool.       |
+| **Budgets, Status Bar & Doctor** | Optional daily/weekly/monthly spend alerts, 1-line `receipt statusline`, and `receipt doctor` health checks.                        |
+| **Private by Design**            | Zero prompt uploads, zero telemetry, and zero background daemons: only local metadata and token counts are read.                    |
 
 ---
 
-## 🚀 How to Use
+## How to Use
 
 ### 1. Inside Any AI Chat _(No Terminal Needed)_
 
@@ -102,7 +102,7 @@ npx -y github:anshulrpandhare/ai-receipt install
 
 ---
 
-## 📱 Supported Platforms
+## Supported Platforms
 
 **Works automatically with:** **Antigravity** · **Claude Code** · **Codex CLI / App** · **Gemini CLI** · **DeepSeek Harness** · **Cline / Roo Code** · **Continue** · **Aider** · **OpenCode** _(macOS/Linux verified)_ · **Generic `--file`** (`.json`, `.jsonl`, `.md`, `.txt`)
 

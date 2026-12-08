@@ -18,14 +18,14 @@ Run `receipt pricing sync` (or `receipt pricing sync --all` to also merge LiteLL
 All calculations use JavaScript `bigint` in **pico-dollars** ($1\text{ USD} = 10^{12}\text{ pico-dollars}$):
 
 - A rate of `$1.00 / 1M tokens` equals `1_000_000n` pico-dollars per token.
-- Even fractional-cent rates like `$0.005 / 1M tokens` equal `5_000n` pico-dollars per token—zero floating-point error.
+- Even fractional-cent rates like `$0.005 / 1M tokens` equal `5_000n` pico-dollars per token with zero floating-point error.
 - **Rounding Rule** (printed on every receipt): Half-up rounding is applied **only at display formatting time** to 2 decimal places (expanding to 4 decimal places when non-zero amounts are smaller than half of the smallest 2-decimal unit).
 
 ---
 
 ## Manual Process for Updating `pricing/prices.json`
 
-Prices are updated **manually** via pull request—never via automated runtime downloads:
+Prices are updated **manually** via pull request, never via automated runtime downloads:
 
 1. Check the official pricing page for each provider (`https://www.anthropic.com/pricing`, `https://openai.com/api/pricing`, `https://ai.google.dev/gemini-api/docs/pricing`).
 2. Update or add entries in `pricing/prices.json` with string decimal rates (`"inputPerMillion"`, `"outputPerMillion"`, optional `"cachedReadPerMillion"` / `"cachedWritePerMillion"`), `source_url`, and today's `retrieved_on` date (`YYYY-MM-DD`).

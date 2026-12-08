@@ -16,8 +16,8 @@
 
 ## Development & Test Tooling (`devDependencies`)
 
-- `@modelcontextprotocol/ext-apps` (`MIT`) — MCP Apps client SDK bundled into `ui/receipt-app.html`
-- `esbuild` (`MIT`) — Build-time bundler for the self-contained MCP App HTML UI
+- `@modelcontextprotocol/ext-apps` (`MIT`): MCP Apps client SDK bundled into `ui/receipt-app.html`
+- `esbuild` (`MIT`): Build-time bundler for the self-contained MCP App HTML UI
 - `typescript` (`Apache-2.0`)
 - `vitest` (`MIT`)
 - `@vitest/coverage-v8` (`MIT`)

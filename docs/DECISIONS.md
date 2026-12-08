@@ -46,7 +46,7 @@ All autonomous engineering decisions made while building **Receipt** (`ai-receip
 
 ## ADR-009: Plain-Text Wordmarks Only in Theme Packs
 
-- **Decision**: Host theme skins customize color palettes, monospace font stacks, and plain-text wordmarks only—never embedding or imitating provider logos.
+- **Decision**: Host theme skins customize color palettes, monospace font stacks, and plain-text wordmarks only (never embedding or imitating provider logos).
 - **Rationale**: Respects provider trademarks and avoids shipping binary logo assets.
 
 ## ADR-010: Prebuilt `dist/` Committed for Zero-Terminal `npx github:` Execution

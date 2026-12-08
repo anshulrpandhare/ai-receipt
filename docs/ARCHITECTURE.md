@@ -25,9 +25,9 @@ flowchart LR
 
 ## How the Code Works (Module-by-Module Guide)
 
-### 1. Core Library (`src/core/`) — 100% Host-Agnostic
+### 1. Core Library (`src/core/`): 100% Host-Agnostic
 
-- [`src/core/types.ts`](../src/core/types.ts): Defines canonical types (`UsageEvent`, `ModelUsageLine`, `ReceiptData`, `AuditData`, `ThemePack`, `PricingTable`). Crucially, `UsageEvent` has **no** prompt or message text fields—privacy is enforced at the type level.
+- [`src/core/types.ts`](../src/core/types.ts): Defines canonical types (`UsageEvent`, `ModelUsageLine`, `ReceiptData`, `AuditData`, `ThemePack`, `PricingTable`). Crucially, `UsageEvent` has **no** prompt or message text fields: privacy is enforced at the type level.
 - [`src/core/money.ts`](../src/core/money.ts): Implements exact integer monetary arithmetic in **pico-dollars** ($1\text{ USD} = 10^{12}\text{ pico-dollars}$). `parseDecimalToScaledInt()` parses rate strings into `bigint`, `computeTokenCostPico()` multiplies integer token counts by pico-dollar-per-token rates, and `formatMoney()` applies half-up rounding only at display time.
 - [`src/core/tokenizer.ts`](../src/core/tokenizer.ts): Wraps `gpt-tokenizer` for offline BPE token estimation (`ESTIMATED` mode) when a generic export lacks host-reported token counts.
 - [`src/core/dedupe.ts`](../src/core/dedupe.ts): Deduplicates `UsageEvent`s by `dedupeKey` using highest-token/last-write-wins semantics so streamed partial chunks and retries never inflate counts.
