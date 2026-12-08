@@ -15,30 +15,38 @@ export function loadBundledPricingTable(customPath?: string): PricingTable {
 
 export interface PriceResolverOptions {
   table?: PricingTable;
+  extraModels?: Record<string, PriceEntry>;
   overrides?: Record<
     string,
     Partial<PriceEntry> & { inputPerMillion: string; outputPerMillion: string }
   >;
 }
 
+const SUFFIX_RE =
+  /(?:-\d{8}|-\d{4}-\d{2}-\d{2}|-tiered-(?:high|medium|low)|-(?:tiered|high|medium|low|minimal|preview|latest))$/;
+
 export class PricingEngine {
-  private readonly table: PricingTable;
+  private readonly models: Record<string, PriceEntry> = {};
   private readonly aliasMap = new Map<string, string>();
   private readonly overrides: Record<string, PriceEntry> = {};
 
   constructor(options: PriceResolverOptions = {}) {
-    this.table = options.table ?? loadBundledPricingTable();
+    const baseTable = options.table ?? loadBundledPricingTable();
 
-    for (const [modelId, entry] of Object.entries(this.table.models)) {
-      this.aliasMap.set(modelId.toLowerCase(), modelId);
-      for (const alias of entry.aliases ?? []) {
-        this.aliasMap.set(alias.toLowerCase(), modelId);
+    // Load cached/external models first so bundled curated rates always take precedence.
+    if (options.extraModels) {
+      for (const [modelId, entry] of Object.entries(options.extraModels)) {
+        this.registerModel(modelId, entry, false);
       }
+    }
+
+    for (const [modelId, entry] of Object.entries(baseTable.models)) {
+      this.registerModel(modelId, entry, true);
     }
 
     if (options.overrides) {
       for (const [modelId, ov] of Object.entries(options.overrides)) {
-        const base = this.table.models[modelId];
+        const base = this.models[modelId];
         const merged: PriceEntry = {
           provider: ov.provider ?? base?.provider ?? 'custom',
           displayName: ov.displayName ?? base?.displayName ?? modelId,
@@ -65,6 +73,33 @@ export class PricingEngine {
     }
   }
 
+  private registerModel(modelId: string, entry: PriceEntry, overwrite: boolean): void {
+    const keyLower = modelId.toLowerCase();
+    if (!overwrite && (this.models[modelId] || this.aliasMap.has(keyLower))) {
+      return;
+    }
+    this.models[modelId] = entry;
+    this.aliasMap.set(keyLower, modelId);
+    for (const alias of entry.aliases ?? []) {
+      const aliasLower = alias.toLowerCase();
+      if (overwrite || !this.aliasMap.has(aliasLower)) {
+        this.aliasMap.set(aliasLower, modelId);
+      }
+    }
+  }
+
+  private lookupCandidate(candidate: string): ResolvedPrice | undefined {
+    const override = this.overrides[candidate];
+    if (override) {
+      return { status: 'KNOWN', canonicalModelId: candidate, entry: override };
+    }
+    const id = this.aliasMap.get(candidate);
+    if (id && this.models[id]) {
+      return { status: 'KNOWN', canonicalModelId: id, entry: this.models[id] };
+    }
+    return undefined;
+  }
+
   public resolveModel(rawModel: string): ResolvedPrice {
     const cleaned = rawModel.trim();
     if (!cleaned) {
@@ -72,39 +107,36 @@ export class PricingEngine {
     }
     const lower = cleaned.toLowerCase();
 
-    const override = this.overrides[lower];
-    if (override) {
-      return { status: 'KNOWN', canonicalModelId: cleaned, entry: override };
+    const directOverride = this.overrides[lower];
+    if (directOverride) {
+      return { status: 'KNOWN', canonicalModelId: cleaned, entry: directOverride };
     }
-
     const directId = this.aliasMap.get(lower);
-    if (directId && this.table.models[directId]) {
-      return { status: 'KNOWN', canonicalModelId: directId, entry: this.table.models[directId] };
+    if (directId && this.models[directId]) {
+      return { status: 'KNOWN', canonicalModelId: directId, entry: this.models[directId] };
     }
 
-    // Match explicit date-suffixed or runtime-effort snapshots (e.g. `-20250514`, `-high`, `-preview`, `-latest`)
-    // only when stripping the trailing tag yields an exact known model ID.
-    const candidates = new Set<string>();
-    const dateStripped = lower.replace(/(?:-\d{8}|-\d{4}-\d{2}-\d{2})$/, '');
-    if (dateStripped !== lower) candidates.add(dateStripped);
-    const tierStripped = lower.replace(/-(?:high|medium|low|minimal|preview|latest)$/, '');
-    if (tierStripped !== lower) candidates.add(tierStripped);
-    const bothStripped = tierStripped.replace(/(?:-\d{8}|-\d{4}-\d{2}-\d{2})$/, '');
-    if (bothStripped !== lower) candidates.add(bothStripped);
+    // Build candidate variants: strip provider prefix and iterative effort/tier/date tags
+    const bases = [lower];
+    const slashIdx = lower.indexOf('/');
+    if (slashIdx > 0 && slashIdx < lower.length - 1) {
+      bases.push(lower.slice(slashIdx + 1));
+    }
+
+    const candidates = new Set<string>(bases);
+    for (const base of bases) {
+      let current = base;
+      for (let i = 0; i < 4; i++) {
+        const next = current.replace(SUFFIX_RE, '');
+        if (next === current || !next) break;
+        candidates.add(next);
+        current = next;
+      }
+    }
 
     for (const candidate of candidates) {
-      const strippedOverride = this.overrides[candidate];
-      if (strippedOverride) {
-        return { status: 'KNOWN', canonicalModelId: candidate, entry: strippedOverride };
-      }
-      const strippedId = this.aliasMap.get(candidate);
-      if (strippedId && this.table.models[strippedId]) {
-        return {
-          status: 'KNOWN',
-          canonicalModelId: strippedId,
-          entry: this.table.models[strippedId],
-        };
-      }
+      const hit = this.lookupCandidate(candidate);
+      if (hit) return hit;
     }
 
     return { status: 'UNKNOWN', canonicalModelId: cleaned };

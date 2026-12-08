@@ -3,6 +3,7 @@ export * from './core/money.js';
 export * from './core/tokenizer.js';
 export * from './core/dedupe.js';
 export * from './core/pricing.js';
+export * from './core/online-pricing.js';
 export * from './core/aggregate.js';
 export * from './core/integrity.js';
 export * from './core/themes.js';

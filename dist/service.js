@@ -4,6 +4,7 @@ import { basename, join } from 'node:path';
 import { collectEventsForSessions, discoverAllSessions, getAdapter } from './adapters/registry.js';
 import { getReceiptHomeDir, loadUserConfig } from './config/config.js';
 import { aggregateAuditReport, aggregateSessionReceipt } from './core/aggregate.js';
+import { getPriceCachePath, loadOnlinePriceCache, shouldRefreshPriceCache, syncOnlinePrices, } from './core/online-pricing.js';
 import { PricingEngine } from './core/pricing.js';
 import { renderHtmlReceipt } from './core/render/html.js';
 import { renderJsonReceipt } from './core/render/json.js';
@@ -52,10 +53,51 @@ function inferAdapterForFile(filePath, explicitHost) {
         return 'aider';
     return 'generic';
 }
+async function resolvePricingForEvents(events, homeDir, config, options) {
+    const basePricing = new PricingEngine({ overrides: config.priceOverrides });
+    const uniqueModels = Array.from(new Set(events.map((e) => e.model.trim()).filter((m) => m && m !== '<synthetic>')));
+    const hasInitialUnknown = uniqueModels.some((m) => basePricing.resolveModel(m).status === 'UNKNOWN');
+    if (!hasInitialUnknown && !options.refreshPricing) {
+        return basePricing;
+    }
+    let cache = loadOnlinePriceCache(homeDir);
+    let currentPricing = cache
+        ? new PricingEngine({ overrides: config.priceOverrides, extraModels: cache.models })
+        : basePricing;
+    const stillUnknown = uniqueModels.some((m) => currentPricing.resolveModel(m).status === 'UNKNOWN');
+    const allowOnline = !options.offline && process.env['RECEIPT_OFFLINE'] !== '1' && config.onlinePricing.enabled;
+    if (allowOnline &&
+        (options.refreshPricing ||
+            shouldRefreshPriceCache(cache, stillUnknown, config.onlinePricing.ttlHours, (options.now ?? new Date()).getTime()))) {
+        const synced = await syncOnlinePrices({
+            homeDir,
+            includeLiteLLM: stillUnknown,
+            ...(options.priceFetchFn ? { fetchFn: options.priceFetchFn } : {}),
+            ...(options.now ? { now: options.now } : {}),
+        });
+        if (Object.keys(synced.models).length > 0) {
+            cache = synced;
+            currentPricing = new PricingEngine({
+                overrides: config.priceOverrides,
+                extraModels: cache.models,
+            });
+        }
+    }
+    return currentPricing;
+}
+export async function syncPricingCatalog(options = {}) {
+    const homeDir = options.homeDir ?? homedir();
+    const cache = await syncOnlinePrices({
+        homeDir,
+        ...(options.includeLiteLLM !== undefined ? { includeLiteLLM: options.includeLiteLLM } : {}),
+        ...(options.fetchFn ? { fetchFn: options.fetchFn } : {}),
+        ...(options.now ? { now: options.now } : {}),
+    });
+    return { cache, cachePath: getPriceCachePath(homeDir) };
+}
 export async function generateSessionReceipt(options = {}) {
     const homeDir = options.homeDir ?? homedir();
     const config = loadUserConfig(homeDir);
-    const pricing = new PricingEngine({ overrides: config.priceOverrides });
     const currency = buildCurrency(config, options);
     const ctx = { homeDir };
     let targetSession;
@@ -108,6 +150,7 @@ export async function generateSessionReceipt(options = {}) {
     })) {
         events.push(ev);
     }
+    const pricing = await resolvePricingForEvents(events, homeDir, config, options);
     const themeId = options.theme ?? config.defaultTheme ?? host;
     return aggregateSessionReceipt(events, {
         host,
@@ -123,12 +166,12 @@ export async function generateSessionReceipt(options = {}) {
 export async function generateAuditReport(options) {
     const homeDir = options.homeDir ?? homedir();
     const config = loadUserConfig(homeDir);
-    const pricing = new PricingEngine({ overrides: config.priceOverrides });
     const currency = buildCurrency(config, options);
     const ctx = { homeDir };
     const hostFilter = options.host ?? 'all';
     const sessions = await discoverAllSessions(hostFilter, ctx);
     const events = await collectEventsForSessions(sessions);
+    const pricing = await resolvePricingForEvents(events, homeDir, config, options);
     const themeId = options.theme ?? config.defaultTheme ?? (hostFilter === 'all' ? 'default' : hostFilter);
     return aggregateAuditReport(events, {
         host: hostFilter,

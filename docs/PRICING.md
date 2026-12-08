@@ -2,11 +2,14 @@
 
 ## Philosophy: Accuracy & Zero Silent Guessing
 
-Receipt uses a static, versioned pricing table at [`pricing/prices.json`](../pricing/prices.json).
+Receipt resolves prices in the following deterministic order:
 
-- **No Live Price Lookups**: Receipt never queries provider APIs or scraping endpoints.
-- **Provenance Per Model**: Every entry in `pricing/prices.json` records `source_url` and `retrieved_on` (ISO date).
-- **Unknown Models**: If a transcript uses a model not present in `pricing/prices.json` or `~/.receipt/config.json` overrides, Receipt displays **`PRICE UNKNOWN`**, excludes that model from the currency subtotal and grand total, and prints a visible warning. It **never** falls back to a guessed rate.
+1. **User Overrides (`~/.receipt/config.json`)**: Highest priority custom per-million rates.
+2. **Bundled Verified Table ([`pricing/prices.json`](../pricing/prices.json))**: Curated official provider pricing with `source_url` and `retrieved_on`.
+3. **Cached Public Catalogs (`~/.receipt/price-cache.json`)**: Automatically synced read-only from public model price JSON catalogs (`https://openrouter.ai/api/v1/models`, fallback to LiteLLM's public JSON) whenever an unlisted model ID appears (24h cache TTL; zero user/prompt/model-query telemetry sent). Disable anytime with `--offline`, `RECEIPT_OFFLINE=1`, or `"onlinePricing": false`.
+4. **`PRICE UNKNOWN` Safeguard**: If a private or custom model still does not match any override, bundled entry, or public catalog, Receipt displays **`PRICE UNKNOWN`**, excludes that model from the currency subtotal and grand total, and prints a visible warning. It **never** falls back to a guessed rate.
+
+Run `receipt pricing sync` (or `receipt pricing sync --all` to also merge LiteLLM) to refresh the local cache manually.
 
 ---
 

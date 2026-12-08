@@ -2,16 +2,19 @@ import type { PriceEntry, PricingTable, ResolvedPrice } from './types.js';
 export declare function loadBundledPricingTable(customPath?: string): PricingTable;
 export interface PriceResolverOptions {
     table?: PricingTable;
+    extraModels?: Record<string, PriceEntry>;
     overrides?: Record<string, Partial<PriceEntry> & {
         inputPerMillion: string;
         outputPerMillion: string;
     }>;
 }
 export declare class PricingEngine {
-    private readonly table;
+    private readonly models;
     private readonly aliasMap;
     private readonly overrides;
     constructor(options?: PriceResolverOptions);
+    private registerModel;
+    private lookupCandidate;
     resolveModel(rawModel: string): ResolvedPrice;
     computeCost(entry: PriceEntry, usage: {
         inputTokens: number;

@@ -95,6 +95,7 @@ describe('Service, CLI, and MCP Server', () => {
           'claude-code',
           '--file',
           resolve('fixtures', 'claude-code-session.jsonl'),
+          '--offline',
           '--no-color',
         ])
       ).toBe(0);

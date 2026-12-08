@@ -34,8 +34,10 @@ function listSourceFiles(dir: string): string[] {
   return out;
 }
 
-describe('Zero-Network & Zero-Telemetry Isolation', () => {
-  it('contains zero static imports or calls to network modules across src/ and bin/', () => {
+const ALLOWED_FETCH_FILES = new Set([resolve('src', 'core', 'online-pricing.ts')]);
+
+describe('Zero-Telemetry & Offline Isolation', () => {
+  it('bans raw network modules everywhere and isolates fetch() strictly to online-pricing.ts', () => {
     const files = [...listSourceFiles(resolve('src')), ...listSourceFiles(resolve('bin'))];
     for (const file of files) {
       const content = readFileSync(file, 'utf8');
@@ -48,13 +50,15 @@ describe('Zero-Network & Zero-Telemetry Isolation', () => {
           false
         );
       }
-      expect(content, `Unexpected fetch() reference in ${file}`).not.toMatch(/\bfetch\s*\(/);
+      if (!ALLOWED_FETCH_FILES.has(resolve(file))) {
+        expect(content, `Unexpected fetch reference in ${file}`).not.toMatch(/\bfetch\s*\(/);
+      }
       expect(content, `Unexpected XMLHttpRequest in ${file}`).not.toContain('XMLHttpRequest');
       expect(content, `Unexpected WebSocket in ${file}`).not.toContain('WebSocket');
     }
   });
 
-  it('executes parsing, rendering, MCP server creation, and installer dry-run with network APIs disabled', async () => {
+  it('executes offline parsing, rendering, MCP server creation, and installer dry-run with network APIs disabled', async () => {
     const require = createRequire(import.meta.url);
     const http = require('node:http') as { request: unknown };
     const https = require('node:https') as { request: unknown };
@@ -82,6 +86,8 @@ describe('Zero-Network & Zero-Telemetry Isolation', () => {
       const receipt = await generateSessionReceipt({
         host: 'claude-code',
         filePath: resolve('fixtures', 'claude-code-session.jsonl'),
+        offline: true,
+        homeDir: outDir,
       });
       await renderReceiptFormat(receipt, 'terminal');
       await renderReceiptFormat(receipt, 'html', { outPath: join(outDir, 'receipt.html') });

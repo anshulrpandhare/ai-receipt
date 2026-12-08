@@ -9,6 +9,10 @@ export interface ReceiptUserConfig {
     weekStartsOn: WeekStartsOn;
     defaultTheme?: string;
     outputDir: string;
+    onlinePricing: {
+        enabled: boolean;
+        ttlHours: number;
+    };
     priceOverrides: Record<string, PriceOverrideEntry>;
 }
 export declare function getReceiptHomeDir(homeDir?: string): string;

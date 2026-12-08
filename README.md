@@ -5,7 +5,7 @@
 **Local-only AI usage receipts — works inside any AI chat app AND any terminal CLI.**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Local Only](https://img.shields.io/badge/network-zero%20calls-brightgreen.svg)](PRIVACY.md)
+[![Local Only](https://img.shields.io/badge/telemetry-zero-brightgreen.svg)](PRIVACY.md)
 [![10 Platforms](https://img.shields.io/badge/platforms-10%20supported-orange.svg)](#-supported-platforms)
 
 _100% private · Zero telemetry · Zero background servers · Shows API-equivalent worth even on free/Pro plans._
@@ -138,18 +138,18 @@ codex mcp add receipt -- npx -y github:anshulrpandhare/ai-receipt mcp
 
 ## 📱 Supported Platforms
 
-| Platform             | Transcripts & Token Source                                                           | Status                          |
-| :------------------- | :----------------------------------------------------------------------------------- | :------------------------------ |
-| **Antigravity**      | `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl` (`EXACT`) | ✅ Verified                     |
-| **Claude Code**      | `~/.claude/projects/<project>/<session>.jsonl` incl. subagents (`EXACT`)             | ✅ Verified                     |
-| **Codex CLI / App**  | `~/.codex/sessions/` & `~/.codex/archived_sessions/` (`EXACT`)                       | ✅ Verified                     |
-| **Gemini CLI**       | `~/.gemini/tmp/<hash>/chats/*.json                                                   | jsonl`incl.`thoughts` (`EXACT`) | ✅ Verified |
-| **DeepSeek Harness** | `~/.dsh/sessions/**/session*.jsonl.zstd` (`EXACT`)                                   | ✅ Verified                     |
-| **Cline / Roo Code** | VS Code & Cursor `globalStorage/*/tasks/*/ui_messages.json` (`EXACT`)                | ✅ Verified                     |
-| **Continue**         | `~/.continue/sessions/*.json` (`EXACT` or offline `ESTIMATED`)                       | ✅ Verified                     |
-| **Aider**            | `.aider.chat.history.md` (`ESTIMATED`)                                               | ✅ Verified                     |
-| **OpenCode**         | `~/.local/share/opencode/storage/` (`EXACT`; Windows path unverified)                | ⚠️ Partial                      |
-| **Generic Importer** | Any `--file <path>` in `.json`, `.jsonl`, `.md`, `.txt`                              | ✅ Verified                     |
+| Platform             | Transcripts & Token Source                                                           | Status      |
+| :------------------- | :----------------------------------------------------------------------------------- | :---------- |
+| **Antigravity**      | `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl` (`EXACT`) | ✅ Verified |
+| **Claude Code**      | `~/.claude/projects/<project>/<session>.jsonl` incl. subagents (`EXACT`)             | ✅ Verified |
+| **Codex CLI / App**  | `~/.codex/sessions/` & `~/.codex/archived_sessions/` (`EXACT`)                       | ✅ Verified |
+| **Gemini CLI**       | `~/.gemini/tmp/<hash>/chats/*.json` / `*.jsonl` incl. `thoughts` (`EXACT`)           | ✅ Verified |
+| **DeepSeek Harness** | `~/.dsh/sessions/**/session*.jsonl.zstd` (`EXACT`)                                   | ✅ Verified |
+| **Cline / Roo Code** | VS Code & Cursor `globalStorage/*/tasks/*/ui_messages.json` (`EXACT`)                | ✅ Verified |
+| **Continue**         | `~/.continue/sessions/*.json` (`EXACT` or offline `ESTIMATED`)                       | ✅ Verified |
+| **Aider**            | `.aider.chat.history.md` (`ESTIMATED`)                                               | ✅ Verified |
+| **OpenCode**         | `~/.local/share/opencode/storage/` (`EXACT`; Windows path unverified)                | ⚠️ Partial  |
+| **Generic Importer** | Any `--file <path>` in `.json`, `.jsonl`, `.md`, `.txt`                              | ✅ Verified |
 
 ### ❌ Unsupported Hosts
 
@@ -159,6 +159,6 @@ Browser-only **ChatGPT (`chatgpt.com`)**, **Claude.ai (`claude.ai`)**, **Google 
 
 ## 🔒 Privacy, Pricing & Documentation
 
-- **100% Offline:** Zero network calls (`test/network-isolation.test.ts`), zero telemetry, and message contents are never stored or printed.
-- **Honest Pricing (`PRICE UNKNOWN`):** [`pricing/prices.json`](pricing/prices.json) ships 37 verified official model rates. Unlisted/preview models display `PRICE UNKNOWN` and are excluded from totals until you add an override in `~/.receipt/config.json`. See [`DISCLAIMER.md`](DISCLAIMER.md).
+- **Private by Design:** Zero prompt uploads and zero telemetry. Receipt only parses metadata on your machine and never sends prompts, file paths, or usage telemetry anywhere.
+- **Auto-Updated Model Pricing + Honest Fallback:** Receipt checks [`pricing/prices.json`](pricing/prices.json) first, and if your chat uses a newer/unlisted model (such as `gpt-6.2-astra`, `gemini-4-hydrogen`, or `nvidia/nemotron-3-ultra`), it fetches public model price lists from OpenRouter/LiteLLM into `~/.receipt/price-cache.json` (zero user data sent). Use `--offline` or `"onlinePricing": false` to run 100% offline. Genuinely unpriced private models still show **`PRICE UNKNOWN`** (add custom rates in `~/.receipt/config.json`). See [`DISCLAIMER.md`](DISCLAIMER.md).
 - **Docs:** [`INSTALL_GUIDE.pdf`](docs/INSTALL_GUIDE.pdf) · [`INSTALL_FOR_AI_AGENTS.md`](INSTALL_FOR_AI_AGENTS.md) · [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`ADAPTERS.md`](docs/ADAPTERS.md) · [`PRICING.md`](docs/PRICING.md) · [`THEMING.md`](docs/THEMING.md) · [`CONFIGURATION.md`](docs/CONFIGURATION.md) · [`DECISIONS.md`](docs/DECISIONS.md)

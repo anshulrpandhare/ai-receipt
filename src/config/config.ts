@@ -15,6 +15,10 @@ export interface ReceiptUserConfig {
   weekStartsOn: WeekStartsOn;
   defaultTheme?: string;
   outputDir: string;
+  onlinePricing: {
+    enabled: boolean;
+    ttlHours: number;
+  };
   priceOverrides: Record<string, PriceOverrideEntry>;
 }
 
@@ -28,6 +32,10 @@ export function getDefaultConfig(homeDir: string = homedir()): ReceiptUserConfig
     currency: { ...DEFAULT_CURRENCY },
     weekStartsOn: 'monday',
     outputDir: join(getReceiptHomeDir(homeDir), 'output'),
+    onlinePricing: {
+      enabled: true,
+      ttlHours: 24,
+    },
     priceOverrides: {},
   };
 }
@@ -72,6 +80,22 @@ export function loadUserConfig(homeDir: string = homedir()): ReceiptUserConfig {
 
   if (typeof raw['outputDir'] === 'string' && raw['outputDir'].trim()) {
     defaults.outputDir = raw['outputDir'].trim();
+  }
+
+  if (typeof raw['onlinePricing'] === 'boolean') {
+    defaults.onlinePricing.enabled = raw['onlinePricing'];
+  } else if (raw['onlinePricing'] && typeof raw['onlinePricing'] === 'object') {
+    const op = raw['onlinePricing'] as Record<string, unknown>;
+    if (typeof op['enabled'] === 'boolean') {
+      defaults.onlinePricing.enabled = op['enabled'];
+    }
+    if (
+      typeof op['ttlHours'] === 'number' &&
+      Number.isFinite(op['ttlHours']) &&
+      op['ttlHours'] > 0
+    ) {
+      defaults.onlinePricing.ttlHours = op['ttlHours'];
+    }
   }
 
   if (raw['currency'] && typeof raw['currency'] === 'object') {

@@ -2,7 +2,7 @@ import { pathToFileURL } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { generateAuditReport, generateSessionReceipt, getFunctionsGuideText, listTrackedProjects, renderReceiptFormat, } from '../service.js';
+import { generateAuditReport, generateSessionReceipt, getFunctionsGuideText, listTrackedProjects, renderReceiptFormat, syncPricingCatalog, } from '../service.js';
 const HOST_ENUM = z.enum([
     'claude-code',
     'gemini-cli',
@@ -42,7 +42,7 @@ export function createReceiptMcpServer() {
         version: '0.1.0',
     });
     server.registerTool('receipt', {
-        description: 'Generate a local-only AI usage receipt for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends data over the network and never prints message contents.',
+        description: 'Generate a local AI usage receipt for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends prompts, transcripts, or usage telemetry over the network; auto-syncs public pricing catalogs for unknown models unless offline=true.',
         inputSchema: {
             host: HOST_ENUM.optional().describe('Caller host app (always pass your own host: antigravity, claude-code, codex-cli, gemini-cli, or opencode).'),
             sessionId: z
@@ -58,6 +58,11 @@ export function createReceiptMcpServer() {
                 .default('html')
                 .describe('Rendered artifact format saved alongside the compact text receipt.'),
             theme: z.string().optional().describe('Theme pack ID (defaults to detected host theme).'),
+            offline: z
+                .boolean()
+                .optional()
+                .default(false)
+                .describe('Disable automatic online lookup for unknown model prices.'),
         },
     }, async (args) => {
         const resolvedHost = args.host ?? detectImplicitHost();
@@ -67,6 +72,7 @@ export function createReceiptMcpServer() {
             ...(args.sessionId ? { sessionId: args.sessionId } : {}),
             ...(args.project ? { projectName: args.project } : {}),
             ...(args.theme ? { theme: args.theme } : {}),
+            ...(args.offline ? { offline: true } : {}),
         });
         const format = args.format ?? 'html';
         const rendered = await renderReceiptFormat(data, format, { color: false });
@@ -104,6 +110,11 @@ export function createReceiptMcpServer() {
                 .describe('Rendered artifact format saved alongside the compact text receipt.'),
             theme: z.string().optional().describe('Theme pack ID.'),
             timezone: z.string().optional().describe('IANA timezone override (defaults to local TZ).'),
+            offline: z
+                .boolean()
+                .optional()
+                .default(false)
+                .describe('Disable automatic online lookup for unknown model prices.'),
         },
     }, async (args) => {
         const implicitHost = detectImplicitHost();
@@ -116,6 +127,7 @@ export function createReceiptMcpServer() {
             ...(args.project ? { projectFilter: args.project } : {}),
             ...(args.theme ? { theme: args.theme } : {}),
             ...(args.timezone ? { timezone: args.timezone } : {}),
+            ...(args.offline ? { offline: true } : {}),
         });
         const format = args.format ?? 'html';
         const rendered = await renderReceiptFormat(data, format, { color: false });
@@ -174,6 +186,27 @@ export function createReceiptMcpServer() {
     }, () => ({
         content: [{ type: 'text', text: getFunctionsGuideText() }],
     }));
+    server.registerTool('sync_prices', {
+        description: 'Refresh local ~/.receipt/price-cache.json from public OpenRouter/LiteLLM model price catalogs (no prompt/session telemetry sent).',
+        inputSchema: {
+            includeLiteLLM: z
+                .boolean()
+                .optional()
+                .default(false)
+                .describe('Also merge the broader LiteLLM public pricing catalog.'),
+        },
+    }, async (args) => {
+        const { cache, cachePath } = await syncPricingCatalog({
+            includeLiteLLM: Boolean(args.includeLiteLLM),
+        });
+        const count = Object.keys(cache.models).length;
+        const text = count > 0
+            ? `Synced ${count} public model price entries from ${cache.sources.join(', ')} into ${cachePath}.`
+            : 'Online pricing catalog sync returned 0 entries (check internet connectivity).';
+        return {
+            content: [{ type: 'text', text }],
+        };
+    });
     return server;
 }
 export async function startMcpStdioServer() {

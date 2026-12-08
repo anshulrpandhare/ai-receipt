@@ -2,13 +2,14 @@
 
 # Privacy Policy & Data-Handling Statement
 
-**Receipt** (`ai-receipt`) runs **100% locally** on your machine.
+**Receipt** (`ai-receipt`) processes all transcripts **locally** on your machine with **zero telemetry**.
 
-## 1. Zero Network Calls & Zero Telemetry
+## 1. Zero Telemetry & Optional Public Price Catalog Sync
 
-- Receipt makes **zero outbound or inbound network requests**.
-- Receipt collects **zero analytics, crash reports, telemetry, or usage metrics**.
-- Network modules (`http`, `https`, `http2`, `net`, `tls`, `dgram`, `dns`, `fetch`) are forbidden by lint rules and verified disabled by automated runtime tests.
+- Receipt collects **zero analytics, crash reports, telemetry, or usage metrics**, and **never** sends prompts, transcripts, session IDs, or file paths over the network.
+- Raw network modules (`http`, `https`, `http2`, `net`, `tls`, `dgram`, `dns`) are banned across all files by ESLint.
+- Only [`src/core/online-pricing.ts`](src/core/online-pricing.ts) may perform an unauthenticated read-only HTTPS `GET` to public model pricing catalogs (`https://openrouter.ai/api/v1/models` and LiteLLM's public JSON) when an unlisted model is encountered—sending zero user or query parameters—and caches the result locally in `~/.receipt/price-cache.json` (24-hour TTL).
+- Pass `--offline`, set `RECEIPT_OFFLINE=1`, or set `"onlinePricing": false` in `~/.receipt/config.json` to run with **zero network requests** (enforced and verified by automated tests in `test/network-isolation.test.ts`).
 
 ## 2. What Receipt Reads
 
@@ -24,4 +25,5 @@
 ## 4. What Receipt Writes
 
 - When rendering to a file (`--format html|svg|png|pdf|json` or via MCP), Receipt writes the receipt artifact to `~/.receipt/output/` (or your specified `--out` path).
+- When resolving unlisted model prices online (unless `--offline` is set), Receipt caches public catalog rates locally at `~/.receipt/price-cache.json`.
 - When running `receipt install` or `receipt uninstall` (only after showing a diff and receiving confirmation), Receipt updates the selected host MCP/command config files and writes a timestamped `.receipt-bak-*` backup alongside each modified file.

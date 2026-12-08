@@ -5,6 +5,14 @@ import type { AdapterContext, SessionDescriptor } from './adapters/interface.js'
 import { collectEventsForSessions, discoverAllSessions, getAdapter } from './adapters/registry.js';
 import { getReceiptHomeDir, loadUserConfig, type ReceiptUserConfig } from './config/config.js';
 import { aggregateAuditReport, aggregateSessionReceipt } from './core/aggregate.js';
+import {
+  getPriceCachePath,
+  loadOnlinePriceCache,
+  shouldRefreshPriceCache,
+  syncOnlinePrices,
+  type OnlinePriceCache,
+  type PriceFetchFn,
+} from './core/online-pricing.js';
 import { PricingEngine } from './core/pricing.js';
 import { renderHtmlReceipt } from './core/render/html.js';
 import { renderJsonReceipt } from './core/render/json.js';
@@ -13,7 +21,7 @@ import { renderPngReceipt } from './core/render/png.js';
 import { renderSvgReceipt } from './core/render/svg.js';
 import { renderTerminalReceipt } from './core/render/terminal.js';
 import { loadTheme } from './core/themes.js';
-import type { AnyReceipt, AuditData, HostId, ReceiptData } from './core/types.js';
+import type { AnyReceipt, AuditData, HostId, ReceiptData, UsageEvent } from './core/types.js';
 import type { OutputFormat } from './triggers/parser.js';
 
 export interface ReceiptRequestOptions {
@@ -27,6 +35,9 @@ export interface ReceiptRequestOptions {
   exchangeRate?: string;
   timezone?: string;
   homeDir?: string;
+  offline?: boolean;
+  refreshPricing?: boolean;
+  priceFetchFn?: PriceFetchFn;
   now?: Date;
 }
 
@@ -41,6 +52,9 @@ export interface AuditRequestOptions {
   timezone?: string;
   weekStartsOn?: 'monday' | 'sunday';
   homeDir?: string;
+  offline?: boolean;
+  refreshPricing?: boolean;
+  priceFetchFn?: PriceFetchFn;
   now?: Date;
 }
 
@@ -101,12 +115,92 @@ function inferAdapterForFile(filePath: string, explicitHost?: HostId): HostId {
   return 'generic';
 }
 
+async function resolvePricingForEvents(
+  events: UsageEvent[],
+  homeDir: string,
+  config: ReceiptUserConfig,
+  options: {
+    offline?: boolean;
+    refreshPricing?: boolean;
+    priceFetchFn?: PriceFetchFn;
+    now?: Date;
+  }
+): Promise<PricingEngine> {
+  const basePricing = new PricingEngine({ overrides: config.priceOverrides });
+  const uniqueModels = Array.from(
+    new Set(events.map((e) => e.model.trim()).filter((m) => m && m !== '<synthetic>'))
+  );
+
+  const hasInitialUnknown = uniqueModels.some(
+    (m) => basePricing.resolveModel(m).status === 'UNKNOWN'
+  );
+  if (!hasInitialUnknown && !options.refreshPricing) {
+    return basePricing;
+  }
+
+  let cache = loadOnlinePriceCache(homeDir);
+  let currentPricing = cache
+    ? new PricingEngine({ overrides: config.priceOverrides, extraModels: cache.models })
+    : basePricing;
+
+  const stillUnknown = uniqueModels.some(
+    (m) => currentPricing.resolveModel(m).status === 'UNKNOWN'
+  );
+
+  const allowOnline =
+    !options.offline && process.env['RECEIPT_OFFLINE'] !== '1' && config.onlinePricing.enabled;
+
+  if (
+    allowOnline &&
+    (options.refreshPricing ||
+      shouldRefreshPriceCache(
+        cache,
+        stillUnknown,
+        config.onlinePricing.ttlHours,
+        (options.now ?? new Date()).getTime()
+      ))
+  ) {
+    const synced = await syncOnlinePrices({
+      homeDir,
+      includeLiteLLM: stillUnknown,
+      ...(options.priceFetchFn ? { fetchFn: options.priceFetchFn } : {}),
+      ...(options.now ? { now: options.now } : {}),
+    });
+    if (Object.keys(synced.models).length > 0) {
+      cache = synced;
+      currentPricing = new PricingEngine({
+        overrides: config.priceOverrides,
+        extraModels: cache.models,
+      });
+    }
+  }
+
+  return currentPricing;
+}
+
+export async function syncPricingCatalog(
+  options: {
+    homeDir?: string;
+    includeLiteLLM?: boolean;
+    fetchFn?: PriceFetchFn;
+    now?: Date;
+  } = {}
+): Promise<{ cache: OnlinePriceCache; cachePath: string }> {
+  const homeDir = options.homeDir ?? homedir();
+  const cache = await syncOnlinePrices({
+    homeDir,
+    ...(options.includeLiteLLM !== undefined ? { includeLiteLLM: options.includeLiteLLM } : {}),
+    ...(options.fetchFn ? { fetchFn: options.fetchFn } : {}),
+    ...(options.now ? { now: options.now } : {}),
+  });
+  return { cache, cachePath: getPriceCachePath(homeDir) };
+}
+
 export async function generateSessionReceipt(
   options: ReceiptRequestOptions = {}
 ): Promise<ReceiptData> {
   const homeDir = options.homeDir ?? homedir();
   const config = loadUserConfig(homeDir);
-  const pricing = new PricingEngine({ overrides: config.priceOverrides });
   const currency = buildCurrency(config, options);
   const ctx: AdapterContext = { homeDir };
 
@@ -171,6 +265,7 @@ export async function generateSessionReceipt(
     events.push(ev);
   }
 
+  const pricing = await resolvePricingForEvents(events, homeDir, config, options);
   const themeId = options.theme ?? config.defaultTheme ?? host;
   return aggregateSessionReceipt(events, {
     host,
@@ -187,13 +282,13 @@ export async function generateSessionReceipt(
 export async function generateAuditReport(options: AuditRequestOptions): Promise<AuditData> {
   const homeDir = options.homeDir ?? homedir();
   const config = loadUserConfig(homeDir);
-  const pricing = new PricingEngine({ overrides: config.priceOverrides });
   const currency = buildCurrency(config, options);
   const ctx: AdapterContext = { homeDir };
 
   const hostFilter = options.host ?? 'all';
   const sessions = await discoverAllSessions(hostFilter, ctx);
   const events = await collectEventsForSessions(sessions);
+  const pricing = await resolvePricingForEvents(events, homeDir, config, options);
 
   const themeId =
     options.theme ?? config.defaultTheme ?? (hostFilter === 'all' ? 'default' : hostFilter);

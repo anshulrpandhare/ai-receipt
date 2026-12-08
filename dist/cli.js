@@ -5,7 +5,7 @@ import { listAvailableThemes } from './core/themes.js';
 import { detectInstallableHosts } from './installer/hosts.js';
 import { executeInstallPlan, formatHostDetectionTable } from './installer/installer.js';
 import { startMcpStdioServer } from './mcp/server.js';
-import { generateAuditReport, generateSessionReceipt, getFunctionsGuideText, listTrackedProjects, renderReceiptFormat, } from './service.js';
+import { generateAuditReport, generateSessionReceipt, getFunctionsGuideText, listTrackedProjects, renderReceiptFormat, syncPricingCatalog, } from './service.js';
 import { parseTriggerInput } from './triggers/parser.js';
 function parseCliArgs(argv) {
     const positional = [];
@@ -28,6 +28,8 @@ function parseCliArgs(argv) {
                     key !== 'no-commands' &&
                     key !== 'all' &&
                     key !== 'print' &&
+                    key !== 'offline' &&
+                    key !== 'refresh-pricing' &&
                     key !== 'pdf' &&
                     key !== 'html' &&
                     key !== 'png' &&
@@ -74,6 +76,7 @@ Usage:
   receipt sessions [--host <id>]         List discovered local sessions
   receipt functions                      Show all available triggers and commands
   receipt themes                         List available receipt theme packs
+  receipt pricing sync [--all]           Fetch public model prices online into ~/.receipt/price-cache.json
   receipt install [options]              Register MCP server + commands in detected AI hosts
   receipt uninstall [options]            Remove MCP server + commands from AI hosts
   receipt mcp                            Start stdio MCP server (exposes: receipt, audit, projects, functions)
@@ -98,6 +101,8 @@ Options:
   --dry-run            Preview installer diff without modifying files
   -y, --yes            Skip confirmation prompt in installer
   --no-commands        Only edit MCP configs during install (skip slash commands/skills)
+  --offline            Disable automatic online price lookup for unknown models
+  --refresh-pricing    Force refresh online price cache before generating the receipt
   --no-color           Disable ANSI colors in terminal output
   -h, --help           Show help
   -v, --version        Show version
@@ -218,6 +223,24 @@ export async function runCli(argv) {
         console.log(JSON.stringify(loadUserConfig(homeDir), null, 2));
         return 0;
     }
+    if (sub === 'pricing') {
+        const action = positional[1]?.toLowerCase() ?? 'sync';
+        if (action === 'sync') {
+            const { cache, cachePath } = await syncPricingCatalog({
+                ...(homeDir ? { homeDir } : {}),
+                includeLiteLLM: Boolean(flags['all']),
+            });
+            const count = Object.keys(cache.models).length;
+            if (count === 0) {
+                console.error('Could not fetch online pricing catalogs (check internet access or configure priceOverrides).');
+                return 1;
+            }
+            console.log(`Synced ${count} model price entries (${cache.sources.join(', ')}) -> ${cachePath}`);
+            return 0;
+        }
+        console.log('Usage: receipt pricing sync [--all]');
+        return 0;
+    }
     if (sub === 'install' || sub === 'uninstall') {
         const hostsArg = asString(flags['host']);
         const hosts = hostsArg
@@ -312,6 +335,8 @@ export async function runCli(argv) {
     const theme = asString(flags['theme']);
     const timezone = asString(flags['tz']);
     const outPath = asString(flags['out']);
+    const offline = Boolean(flags['offline']);
+    const refreshPricing = Boolean(flags['refresh-pricing']);
     const effectiveSub = isPrintCmd && positional[1]?.toLowerCase() === 'audit' ? 'audit' : sub;
     const auditArgsOffset = isPrintCmd && effectiveSub === 'audit' ? 2 : 1;
     if (effectiveSub === 'audit') {
@@ -334,6 +359,8 @@ export async function runCli(argv) {
             ...(exchangeRate ? { exchangeRate } : {}),
             ...(timezone ? { timezone } : {}),
             ...(homeDir ? { homeDir } : {}),
+            ...(offline ? { offline: true } : {}),
+            ...(refreshPricing ? { refreshPricing: true } : {}),
         });
         await emitRenderedOutputs(data, format, {
             noColor,
@@ -360,6 +387,8 @@ export async function runCli(argv) {
         ...(exchangeRate ? { exchangeRate } : {}),
         ...(timezone ? { timezone } : {}),
         ...(homeDir ? { homeDir } : {}),
+        ...(offline ? { offline: true } : {}),
+        ...(refreshPricing ? { refreshPricing: true } : {}),
     });
     await emitRenderedOutputs(data, format, {
         noColor,

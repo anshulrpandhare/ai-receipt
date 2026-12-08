@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Host-agnostic core library (`src/core/`): exact `bigint` pico-dollar math, offline `gpt-tokenizer` fallback, streaming-chunk deduplication, versioned `pricing/prices.json` with `PRICE UNKNOWN` safeguard, SHA-256 integrity hash/barcode, and DST-aware audit windowing (`today`, `yesterday`, `week`, `month`, `last N days`, `YYYY-MM-DD..YYYY-MM-DD`).
+- Host-agnostic core library (`src/core/`): exact `bigint` pico-dollar math, offline `gpt-tokenizer` fallback, streaming-chunk deduplication, versioned `pricing/prices.json` + automatic cached online pricing catalog sync (`src/core/online-pricing.ts`, `--offline` opt-out) with `PRICE UNKNOWN` safeguard, SHA-256 integrity hash/barcode, and DST-aware audit windowing (`today`, `yesterday`, `week`, `month`, `last N days`, `YYYY-MM-DD..YYYY-MM-DD`).
 - Six thermal-receipt renderers: Terminal ASCII/ANSI, self-contained Light/Dark printable HTML, vector SVG, offline PNG (`@resvg/resvg-js`), offline PDF (`pdfkit`), and metadata-only JSON.
 - Ten transcript adapters: Antigravity, Claude Code, Gemini CLI, Codex CLI, DeepSeek Harness (`.jsonl.zstd` via offline `fzstd`), OpenCode, Cline/Roo Code, Continue, Aider, and Generic (JSON/JSONL/Markdown).
 - Stdio MCP server (`receipt`, `audit`, `projects`, `functions` tools), standalone CLI (including `receipt print` / `--print` / `--pdf` / `--html` to print bills straight from any terminal), trigger parser (`!receipt`, `@receipt`, `#receipt`), and interactive/dry-run config installer across 8 host targets (including Cursor & DeepSeek Harness) with `.receipt-bak-*` backups.

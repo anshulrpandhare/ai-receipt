@@ -63,7 +63,7 @@ flowchart LR
 
 ## Core Design Guarantees
 
-1. **Zero Network & Zero Telemetry**: Enforced at lint time (`no-restricted-imports` in `eslint.config.mjs`) and verified at runtime (`test/network-isolation.test.ts`).
+1. **Zero Telemetry & Offline-First Design**: Enforced at lint time (`no-restricted-imports` bans raw network modules in `eslint.config.mjs`) and verified at runtime (`test/network-isolation.test.ts`). Only [`src/core/online-pricing.ts`](../src/core/online-pricing.ts) may fetch public read-only OpenRouter/LiteLLM pricing JSONs into `~/.receipt/price-cache.json` (can be disabled anytime via `--offline` or `RECEIPT_OFFLINE=1`).
 2. **Metadata-Only Output**: Message contents are never stored in `UsageEvent`, `ReceiptData`, `AuditData`, or rendered outputs.
 3. **Zero-Terminal Auto-Start**: Prebuilt `dist/` enables hosts to spawn `npx -y github:<owner>/<repo> mcp` over stdio on demand without manual servers or build steps.
 

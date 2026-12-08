@@ -1,3 +1,4 @@
+import { type OnlinePriceCache, type PriceFetchFn } from './core/online-pricing.js';
 import type { AnyReceipt, AuditData, HostId, ReceiptData } from './core/types.js';
 import type { OutputFormat } from './triggers/parser.js';
 export interface ReceiptRequestOptions {
@@ -11,6 +12,9 @@ export interface ReceiptRequestOptions {
     exchangeRate?: string;
     timezone?: string;
     homeDir?: string;
+    offline?: boolean;
+    refreshPricing?: boolean;
+    priceFetchFn?: PriceFetchFn;
     now?: Date;
 }
 export interface AuditRequestOptions {
@@ -24,6 +28,9 @@ export interface AuditRequestOptions {
     timezone?: string;
     weekStartsOn?: 'monday' | 'sunday';
     homeDir?: string;
+    offline?: boolean;
+    refreshPricing?: boolean;
+    priceFetchFn?: PriceFetchFn;
     now?: Date;
 }
 export interface ProjectSummary {
@@ -39,6 +46,15 @@ export interface RenderOutputResult {
     terminalText: string;
     filePath?: string;
 }
+export declare function syncPricingCatalog(options?: {
+    homeDir?: string;
+    includeLiteLLM?: boolean;
+    fetchFn?: PriceFetchFn;
+    now?: Date;
+}): Promise<{
+    cache: OnlinePriceCache;
+    cachePath: string;
+}>;
 export declare function generateSessionReceipt(options?: ReceiptRequestOptions): Promise<ReceiptData>;
 export declare function generateAuditReport(options: AuditRequestOptions): Promise<AuditData>;
 export declare function listTrackedProjects(options?: {

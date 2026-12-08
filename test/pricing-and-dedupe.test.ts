@@ -1,11 +1,35 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { deduplicateEvents } from '../src/core/dedupe.js';
+import {
+  parseLiteLLMCatalog,
+  parseOpenRouterCatalog,
+  perTokenToPerMillionString,
+  syncOnlinePrices,
+} from '../src/core/online-pricing.js';
 import { PricingEngine } from '../src/core/pricing.js';
 import type { UsageEvent } from '../src/core/types.js';
+import { generateSessionReceipt } from '../src/service.js';
 
-describe('PricingEngine and deduplication', () => {
-  it('resolves exact model IDs, aliases, dated snapshots, and effort suffixes', () => {
-    const engine = new PricingEngine();
+describe('PricingEngine, online catalog sync, and deduplication', () => {
+  it('resolves exact model IDs, aliases, provider prefixes, and chained tier/date suffixes', () => {
+    const engine = new PricingEngine({
+      extraModels: {
+        'google/gemini-4-hydrogen': {
+          provider: 'google',
+          displayName: 'Google: Gemini 4 Hydrogen',
+          inputPerMillion: '1.50',
+          outputPerMillion: '7.50',
+          cachedReadPerMillion: '0.075',
+          cachedWritePerMillion: '0.083333',
+          source_url: 'https://openrouter.ai/api/v1/models',
+          retrieved_on: '2026-12-08',
+          aliases: ['gemini-4-hydrogen'],
+        },
+      },
+    });
     expect(engine.resolveModel('claude-sonnet-4').status).toBe('KNOWN');
     expect(engine.resolveModel('claude-sonnet-4-20250514').canonicalModelId).toBe(
       'claude-sonnet-4'
@@ -15,6 +39,134 @@ describe('PricingEngine and deduplication', () => {
     expect(engine.resolveModel('gpt-5.3-codex-high').canonicalModelId).toBe('gpt-5.3-codex');
     expect(engine.resolveModel('gemini-3-flash-preview').canonicalModelId).toBe('gemini-3-flash');
     expect(engine.resolveModel('deepseek-flash').status).toBe('KNOWN');
+    expect(engine.resolveModel('gemini-4-hydrogen-tiered-high').canonicalModelId).toBe(
+      'google/gemini-4-hydrogen'
+    );
+  });
+
+  it('converts per-token USD strings to exact per-million decimals and parses catalogs', () => {
+    expect(perTokenToPerMillionString('0.0000015')).toBe('1.50');
+    expect(perTokenToPerMillionString('0.00000025')).toBe('0.25');
+    expect(perTokenToPerMillionString('0.0000000833333333')).toBe('0.083333');
+    expect(perTokenToPerMillionString('2e-6')).toBe('2.00');
+    expect(perTokenToPerMillionString('-0.1')).toBeUndefined();
+
+    const orModels = parseOpenRouterCatalog(
+      {
+        data: [
+          {
+            id: 'nvidia/nemotron-3-ultra-550b-a55b',
+            name: 'NVIDIA: Nemotron 3 Ultra',
+            pricing: {
+              prompt: '0.00000025',
+              completion: '0.000002',
+              input_cache_read: '0.0000001',
+            },
+          },
+          {
+            id: 'nvidia/nemotron-3.5-super-vl',
+            name: 'NVIDIA: Nemotron 3.5 Super VL',
+            hugging_face_id: 'nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16',
+            pricing: {
+              prompt: '0.00000015',
+              completion: '0.00000047',
+            },
+          },
+          {
+            id: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+            pricing: { prompt: '0', completion: '0' },
+          },
+        ],
+      },
+      '2026-12-08'
+    );
+    expect(orModels['nvidia/nemotron-3-ultra-550b-a55b']?.inputPerMillion).toBe('0.25');
+    expect(orModels['nvidia/nemotron-3-ultra-550b-a55b']?.aliases).toContain(
+      'nemotron-3-ultra-550b-a55b'
+    );
+    expect(orModels['nvidia/nemotron-3.5-super-vl']?.aliases).toContain(
+      'nvidia/nemotron-3.5-super-vl-120b-a12b'
+    );
+
+    const liteModels = parseLiteLLMCatalog(
+      {
+        sample_spec: { input_cost_per_token: 0.1 },
+        'custom-vendor/model-x': {
+          input_cost_per_token: 0.000003,
+          output_cost_per_token: 0.000015,
+          litellm_provider: 'custom-vendor',
+        },
+      },
+      '2026-12-08'
+    );
+    expect(liteModels['custom-vendor/model-x']?.outputPerMillion).toBe('15.00');
+  });
+
+  it('auto-fetches unknown model pricing into cache and respects offline mode', async () => {
+    const sandbox = mkdtempSync(join(tmpdir(), 'receipt-online-price-'));
+    try {
+      const mockFetch = async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: [
+            {
+              id: 'nvidia/nemotron-3-ultra-550b-a55b',
+              name: 'NVIDIA: Nemotron 3 Ultra 550B',
+              pricing: {
+                prompt: '0.00000025',
+                completion: '0.000002',
+                input_cache_read: '0.0000001',
+              },
+            },
+          ],
+        }),
+      });
+
+      const cache = await syncOnlinePrices({ homeDir: sandbox, fetchFn: mockFetch });
+      expect(Object.keys(cache.models)).toContain('nvidia/nemotron-3-ultra-550b-a55b');
+
+      // Offline receipt should still resolve from ~/.receipt/price-cache.json even if network is disabled
+      const fromCache = await generateSessionReceipt({
+        host: 'deepseek-harness',
+        filePath: resolve('fixtures', 'deepseek-harness-session.jsonl'),
+        homeDir: sandbox,
+        offline: true,
+      });
+      const nemotronLine = fromCache.lineItems.find((m) =>
+        m.model.includes('nemotron-3-ultra-550b-a55b')
+      );
+      expect(nemotronLine?.costStatus).toBe('KNOWN');
+      expect(fromCache.unknownModels).toHaveLength(0);
+    } finally {
+      rmSync(sandbox, { recursive: true, force: true });
+    }
+
+    // Automatic online resolution when unknown model appears and cache does not exist yet
+    const autoSandbox = mkdtempSync(join(tmpdir(), 'receipt-auto-online-'));
+    try {
+      const autoFetched = await generateSessionReceipt({
+        host: 'deepseek-harness',
+        filePath: resolve('fixtures', 'deepseek-harness-session.jsonl'),
+        homeDir: autoSandbox,
+        priceFetchFn: async () => ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            data: [
+              {
+                id: 'nvidia/nemotron-3-ultra-550b-a55b',
+                pricing: { prompt: '0.00000025', completion: '0.000002' },
+              },
+            ],
+          }),
+        }),
+      });
+      expect(autoFetched.unknownModels).toHaveLength(0);
+      expect(autoFetched.totals.grandTotalPico > 0n).toBe(true);
+    } finally {
+      rmSync(autoSandbox, { recursive: true, force: true });
+    }
   });
 
   it('returns UNKNOWN for unverified/unlisted models without guessing', () => {
