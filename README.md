@@ -4,9 +4,11 @@
 
 **Turn your local AI sessions into real, itemized bills — inside any AI chat or terminal.**
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Zero Telemetry](https://img.shields.io/badge/telemetry-zero-brightgreen.svg)](PRIVACY.md)
-[![10 Platforms](https://img.shields.io/badge/platforms-10%20supported-orange.svg)](#supported-platforms)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License" /></a>
+  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/telemetry-zero-brightgreen.svg" alt="Zero Telemetry" /></a>
+  <a href="#-supported-platforms"><img src="https://img.shields.io/badge/platforms-10%20supported-orange.svg" alt="10 Platforms Supported" /></a>
+</p>
 
 _See what your tokens are actually worth — even on free, Pro, or subscription plans._
 
