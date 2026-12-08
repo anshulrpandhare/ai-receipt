@@ -3,7 +3,7 @@ export type OutputFormat = 'terminal' | 'html' | 'svg' | 'png' | 'pdf' | 'json' 
 export interface ParsedTriggerCommand {
     matched: boolean;
     prefix?: TriggerPrefix;
-    mode: 'receipt' | 'audit' | 'projects' | 'functions';
+    mode: 'receipt' | 'audit' | 'export' | 'projects' | 'functions';
     windowExpr?: string;
     projectName?: string;
     allHosts?: boolean;

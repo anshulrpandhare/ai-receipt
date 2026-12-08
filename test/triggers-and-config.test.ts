@@ -90,6 +90,19 @@ describe('Triggers and User Config', () => {
     expect(parseTriggerInput('@receipt', '!receipt').matched).toBe(false);
     expect(parseTriggerInput('!receipt csv').format).toBe('csv');
     expect(parseTriggerInput('@receipt md').format).toBe('md');
+    expect(parseTriggerInput('!receipt export')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'export',
+      allHosts: false,
+    });
+    expect(parseTriggerInput('!receipt export week all')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'export',
+      windowExpr: 'week',
+      allHosts: true,
+    });
   });
 
   it('loads defaults, ~/.receipt/config.json, and extensionless ~/.receipt/config', () => {

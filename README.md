@@ -103,6 +103,7 @@ npx -y github:anshulrpandhare/ai-receipt install
 | Type This                                              | What It Does                                          |
 | :----------------------------------------------------- | :---------------------------------------------------- |
 | **`!receipt`**                                         | Bill **this chat** only                               |
+| **`!receipt export`** / **`export week`**              | Open the interactive serrated thermal receipt widget  |
 | **`!receipt audit today`** / **`week`** / **`all`**    | Bill **this app** for today, this week, or all-time   |
 | **`!receipt audit week all`**                          | Bill **across ALL installed AI apps**                 |
 | **`!receipt projects`** / **`project <name>`**         | List & bill any **current or old project**            |

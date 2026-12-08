@@ -5,7 +5,7 @@ export type OutputFormat = 'terminal' | 'html' | 'svg' | 'png' | 'pdf' | 'json' 
 export interface ParsedTriggerCommand {
   matched: boolean;
   prefix?: TriggerPrefix;
-  mode: 'receipt' | 'audit' | 'projects' | 'functions';
+  mode: 'receipt' | 'audit' | 'export' | 'projects' | 'functions';
   windowExpr?: string;
   projectName?: string;
   allHosts?: boolean;
@@ -103,6 +103,26 @@ export function parseTriggerInput(
       mode: 'projects',
       allHosts: wantsAll,
     };
+  }
+
+  if (head === 'export' || head === 'ui' || head === 'dashboard') {
+    const trailing = remaining.slice(1);
+    let wantsAll = allHosts;
+    if (trailing.some((t) => t.toLowerCase() === 'all') && trailing.length >= 2) {
+      wantsAll = true;
+    }
+    const winToken = trailing.find((t) =>
+      ['session', 'today', 'yesterday', 'week', 'month', 'all'].includes(t.toLowerCase())
+    );
+    const result: ParsedTriggerCommand = {
+      matched: true,
+      prefix: matchedPrefix,
+      mode: 'export',
+      allHosts: wantsAll,
+      ...(winToken ? { windowExpr: winToken.toLowerCase() } : {}),
+    };
+    if (format) result.format = format;
+    return result;
   }
 
   if (head === 'project' && remaining.length >= 2) {

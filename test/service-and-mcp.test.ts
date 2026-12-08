@@ -190,10 +190,19 @@ describe('Service, CLI, and MCP Server', () => {
     const server = createReceiptMcpServer({ defaultHost: 'deepseek-harness' });
     expect(server).toBeDefined();
 
+    // Verify receipt/audit stay plain bill tools while export carries the interactive UI metadata
+    const registeredTools = (
+      server as unknown as { _registeredTools?: Record<string, { _meta?: unknown }> }
+    )._registeredTools;
+    expect(registeredTools?.['receipt']?._meta).toBeUndefined();
+    expect(registeredTools?.['audit']?._meta).toBeUndefined();
+    expect(registeredTools?.['export']?._meta).toBeDefined();
+
     const uiBundle = resolve('ui', 'receipt-app.html');
     expect(existsSync(uiBundle)).toBe(true);
     const html = readFileSync(uiBundle, 'utf8');
     expect(html).toContain('Receipt Interactive Dashboard');
+    expect(html).toContain('zigzag-top');
     expect(html).not.toMatch(/<(?:script|link|img|iframe)[^>]+(?:src|href)\s*=\s*["']https?:\/\//i);
     expect(html).not.toMatch(/\bfetch\s*\(/);
   });

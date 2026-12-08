@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { renderCsvReceipt } from '../core/render/csv.js';
 import { renderJsonReceipt } from '../core/render/json.js';
 import { renderMarkdownReceipt } from '../core/render/markdown.js';
+import { loadTheme } from '../core/themes.js';
 import type { AnyReceipt, HostId } from '../core/types.js';
 import {
   generateAuditReport,
@@ -54,8 +55,11 @@ function loadMcpAppHtml(): string {
 
 function buildAppStructuredPayload(data: AnyReceipt, filePath?: string): Record<string, unknown> {
   const base = JSON.parse(renderJsonReceipt(data)) as Record<string, unknown>;
+  const theme = loadTheme(data.themeId);
   const csvText = renderCsvReceipt(data);
   const markdownText = renderMarkdownReceipt(data);
+  base['wordmark'] = theme.wordmark;
+  base['tagline'] = theme.tagline;
   if (filePath) base['filePath'] = filePath;
   if (csvText.length + markdownText.length < 100_000) {
     base['csvText'] = csvText;
@@ -121,8 +125,7 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
     {
       title: 'Session Usage Receipt',
       description:
-        'Generate a local AI usage receipt for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends prompts, transcripts, or usage telemetry over the network; auto-syncs public pricing catalogs for unknown models unless offline=true.',
-      _meta: APP_TOOL_META,
+        'Generate a local AI usage receipt bill (compact terminal text + file link) for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends prompts or transcripts; use the `export` tool when the user wants the interactive widget.',
       inputSchema: {
         host: HOST_ENUM.optional().describe(
           'Caller host app (always pass your own host: antigravity, claude-code, codex-cli, deepseek-harness, gemini-cli, or opencode).'
@@ -168,7 +171,6 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
             text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
           },
         ],
-        structuredContent: buildAppStructuredPayload(data, rendered.filePath),
       };
     }
   );
@@ -178,8 +180,7 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
     {
       title: 'AI Usage Audit',
       description:
-        'Bill AI usage across a time window ("today", "yesterday", "week", "month", "all", "last N days", or "YYYY-MM-DD..YYYY-MM-DD"). Scoped to ONLY the calling host by default; set allHosts=true (or host="all") ONLY when the user explicitly asks for "all" (e.g. "!receipt audit week all").',
-      _meta: APP_TOOL_META,
+        'Bill AI usage across a time window ("today", "yesterday", "week", "month", "all", "last N days", or "YYYY-MM-DD..YYYY-MM-DD") returning the bill and file link. Scoped to ONLY the calling host by default; set allHosts=true ONLY when the user explicitly asks for "all".',
       inputSchema: {
         window: z
           .string()
@@ -230,6 +231,92 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
       const format = args.format ?? 'html';
       const rendered = await renderReceiptFormat(data, format, { color: false });
 
+      return {
+        content: [
+          {
+            type: 'text' as const,
+            text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
+          },
+        ],
+      };
+    }
+  );
+
+  server.registerTool(
+    'export',
+    {
+      title: 'Interactive Receipt Export Dashboard',
+      description:
+        'Open the interactive thermal receipt widget (`!receipt export`, `!receipt ui`, or `!receipt dashboard`) with clickable Session/Today/Week/Month/All tabs, This App / All Apps toggle, Light/Dark thermal paper toggle, and Markdown/CSV/HTML export buttons.',
+      _meta: APP_TOOL_META,
+      inputSchema: {
+        window: z
+          .enum(['session', 'today', 'yesterday', 'week', 'month', 'all'])
+          .optional()
+          .default('session')
+          .describe('Initial view tab in the interactive receipt widget (defaults to session).'),
+        host: z
+          .union([HOST_ENUM, z.literal('all')])
+          .optional()
+          .describe('Caller host app (pass your own host unless allHosts=true).'),
+        allHosts: z
+          .boolean()
+          .optional()
+          .default(false)
+          .describe('Set true to aggregate across all installed AI apps.'),
+        sessionId: z
+          .string()
+          .optional()
+          .describe('Current conversation/session ID when opening the session view.'),
+        project: z.string().optional().describe('Optional project name filter.'),
+        format: FORMAT_ENUM.optional()
+          .default('html')
+          .describe('Rendered artifact format saved on disk for the Open button.'),
+        theme: z.string().optional().describe('Theme pack ID.'),
+        offline: z
+          .boolean()
+          .optional()
+          .default(false)
+          .describe('Disable automatic online lookup for unknown model prices.'),
+      },
+    },
+    async (args) => {
+      const implicitHost = detectImplicitHost(options.defaultHost);
+      const format = args.format ?? 'html';
+      const win = args.window ?? 'session';
+
+      if (win === 'session' && !args.allHosts) {
+        const resolvedHost = args.host === 'all' ? undefined : (args.host ?? implicitHost);
+        const data = await generateSessionReceipt({
+          ...(resolvedHost ? { host: resolvedHost } : {}),
+          ...(args.sessionId ? { sessionId: args.sessionId } : {}),
+          ...(args.project ? { projectName: args.project } : {}),
+          ...(args.theme ? { theme: args.theme } : {}),
+          ...(args.offline ? { offline: true } : {}),
+        });
+        const rendered = await renderReceiptFormat(data, format, { color: false });
+        return {
+          content: [
+            {
+              type: 'text' as const,
+              text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
+            },
+          ],
+          structuredContent: buildAppStructuredPayload(data, rendered.filePath),
+        };
+      }
+
+      const targetHost: HostId | 'all' = args.allHosts
+        ? 'all'
+        : (args.host ?? implicitHost ?? 'all');
+      const data = await generateAuditReport({
+        windowExpr: win === 'session' ? 'all' : win,
+        host: targetHost,
+        ...(args.project ? { projectFilter: args.project } : {}),
+        ...(args.theme ? { theme: args.theme } : {}),
+        ...(args.offline ? { offline: true } : {}),
+      });
+      const rendered = await renderReceiptFormat(data, format, { color: false });
       return {
         content: [
           {

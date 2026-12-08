@@ -21,20 +21,8 @@ interface ModelLinePayload {
   accuracy: string;
   costStatus: 'KNOWN' | 'UNKNOWN';
   costFormatted: string;
-  inputCostFormatted?: string | null;
-  outputCostFormatted?: string | null;
-  cachedCostFormatted?: string | null;
-  cacheSavingsFormatted?: string | null;
   totalCostPicoUsd: string;
   ratesPerMillion?: ModelRatePayload | null;
-}
-
-interface DayPayload {
-  dateLocal: string;
-  calls: number;
-  totalTokens: number;
-  costFormatted: string;
-  costPicoUsd: string;
 }
 
 interface ProjectPayload {
@@ -59,10 +47,15 @@ interface BudgetPayload {
 interface ReceiptPayload {
   kind: 'receipt' | 'audit';
   receiptNumber: string;
+  generatedAt: string;
   host: string;
+  wordmark?: string;
+  tagline?: string;
   projectName?: string;
   sessionId?: string;
   windowLabel?: string;
+  timezone?: string;
+  weekStartsOn?: string;
   periodStart: string;
   periodEnd: string;
   currency: { code: string; symbol: string };
@@ -70,6 +63,7 @@ interface ReceiptPayload {
   totals: {
     calls: number;
     totalTokens: number;
+    subtotalFormatted?: string;
     cacheSavingsFormatted?: string;
     cacheSavingsPicoUsd?: string;
     grandTotalFormatted: string;
@@ -78,8 +72,10 @@ interface ReceiptPayload {
   warnings?: string[];
   lineItems?: ModelLinePayload[];
   byModel?: ModelLinePayload[];
-  byDay?: DayPayload[];
   byProject?: ProjectPayload[];
+  integrityHash?: string;
+  roundingRule?: string;
+  disclaimer?: string;
   filePath?: string;
   csvText?: string;
   markdownText?: string;
@@ -103,6 +99,55 @@ function toFileUri(filePath: string): string {
   return norm.startsWith('/') ? `file://${norm}` : `file:///${norm}`;
 }
 
+function fmtRate(raw: string): string {
+  const s = raw.trim();
+  if (!s.includes('.')) return `$${s}`;
+  const [intPart = '0', fracPart = ''] = s.split('.');
+  const noTrailing = fracPart.replace(/0+$/, '');
+  if (!noTrailing) return `$${intPart}`;
+  return `$${intPart}.${noTrailing.padEnd(2, '0')}`;
+}
+
+function buildRateSummary(m: ModelLinePayload): string {
+  if (m.costStatus !== 'KNOWN' || !m.ratesPerMillion) return '';
+  const r = m.ratesPerMillion;
+  const parts = [`in ${fmtRate(r.inputPerMillion)}`, `out ${fmtRate(r.outputPerMillion)}`];
+  if (r.cachedReadPerMillion !== undefined) parts.push(`cache ${fmtRate(r.cachedReadPerMillion)}`);
+  if (
+    r.cachedWritePerMillion !== undefined &&
+    (m.cachedWriteTokens > 0 || r.cachedReadPerMillion === undefined)
+  ) {
+    parts.push(`c-wr ${fmtRate(r.cachedWritePerMillion)}`);
+  }
+  return `rate/1M: ${parts.join(' · ')}`;
+}
+
+function renderBarcodeSvg(hexHash: string): string {
+  const clean = hexHash
+    .replace(/[^0-9a-f]/gi, '')
+    .slice(0, 32)
+    .padEnd(32, '0');
+  const modules: number[] = [2, 1, 1, 2];
+  for (let i = 0; i < clean.length; i++) {
+    const nibble = Number.parseInt(clean[i] ?? '0', 16);
+    modules.push(((nibble >> 2) & 0x3) + 1);
+    modules.push((nibble & 0x3) + 1);
+  }
+  modules.push(2, 1, 2);
+
+  const totalW = modules.reduce((acc, w) => acc + w * 2, 0);
+  const bars: string[] = [];
+  let x = 0;
+  for (let i = 0; i < modules.length; i++) {
+    const w = (modules[i] ?? 1) * 2;
+    if (i % 2 === 0) {
+      bars.push(`<rect x="${x}" y="0" width="${w}" height="32" fill="currentColor" />`);
+    }
+    x += w;
+  }
+  return `<svg class="barcode-svg" viewBox="0 0 ${totalW} 32" width="${totalW}" height="32" aria-hidden="true">${bars.join('')}</svg>`;
+}
+
 const rootEl = document.getElementById('app')!;
 const app = new App({ name: 'Receipt', version: '0.1.0' }, {});
 
@@ -112,8 +157,21 @@ let currentAllHosts = false;
 let lastHostHint: string | undefined;
 let lastSessionIdHint: string | undefined;
 
+function currentThemeLabel(): string {
+  const root = document.documentElement;
+  const cur = root.getAttribute('data-theme');
+  if (cur === 'dark' || cur === 'light') {
+    return cur === 'dark' ? 'Light' : 'Dark';
+  }
+  const prefersDark =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches;
+  return prefersDark ? 'Light' : 'Dark';
+}
+
 function renderLoading(message: string): void {
-  rootEl.innerHTML = `<div class="card loading"><span class="dot"></span> ${esc(message)}</div>`;
+  rootEl.innerHTML = `<div class="receipt-wrap"><div class="loading"><span class="dot"></span> ${esc(message)}</div></div>`;
 }
 
 function showToast(msg: string): void {
@@ -133,26 +191,6 @@ async function copyText(text: string, label: string): Promise<void> {
   }
 }
 
-function fmtRate(raw: string): string {
-  const s = raw.trim();
-  if (!s.includes('.')) return `$${s}`;
-  const [intPart = '0', fracPart = ''] = s.split('.');
-  const noTrailing = fracPart.replace(/0+$/, '');
-  if (!noTrailing) return `$${intPart}`;
-  return `$${intPart}.${noTrailing.padEnd(2, '0')}`;
-}
-
-function buildRateSummary(m: ModelLinePayload): string {
-  if (m.costStatus !== 'KNOWN' || !m.ratesPerMillion) return '';
-  const r = m.ratesPerMillion;
-  const parts = [`in ${fmtRate(r.inputPerMillion)}`, `out ${fmtRate(r.outputPerMillion)}`];
-  if (r.cachedReadPerMillion !== undefined) parts.push(`cache ${fmtRate(r.cachedReadPerMillion)}`);
-  if (r.cachedWritePerMillion !== undefined && (m.cachedWriteTokens > 0 || r.cachedReadPerMillion === undefined)) {
-    parts.push(`c-wr ${fmtRate(r.cachedWritePerMillion)}`);
-  }
-  return `rate/1M: ${parts.join(' · ')}`;
-}
-
 function renderDashboard(data: ReceiptPayload): void {
   currentPayload = data;
   if (data.kind === 'receipt') {
@@ -164,14 +202,78 @@ function renderDashboard(data: ReceiptPayload): void {
     return val > mx ? val : mx;
   }, 0);
 
-  const scopeTitle =
+  const wordmark = data.wordmark ?? `${data.host.toUpperCase()} // RECEIPT`;
+  const tagline = data.tagline ?? 'LOCAL AGENT WORKSPACE REGISTER';
+  const subtotalText = data.totals.subtotalFormatted ?? data.totals.grandTotalFormatted;
+  const hasCacheSaved = Boolean(
+    data.totals.cacheSavingsPicoUsd &&
+      BigInt(data.totals.cacheSavingsPicoUsd) > 0n &&
+      data.totals.cacheSavingsFormatted
+  );
+
+  const metaHtml =
     data.kind === 'receipt'
-      ? `${data.projectName ?? 'session'} · ${data.host}`
-      : `${data.windowLabel ?? 'Audit'} · ${data.host === 'all' ? 'All Apps' : data.host}`;
+      ? `
+      <span class="meta-label">RECEIPT #</span><span class="meta-val"><strong>${esc(data.receiptNumber)}</strong></span>
+      <span class="meta-label">ACCURACY</span><span class="meta-val"><span class="badge">${esc(data.accuracy)}</span></span>
+      <span class="meta-label">HOST</span><span class="meta-val">${esc(data.host)}</span>
+      <span class="meta-label">PROJECT</span><span class="meta-val">${esc(data.projectName ?? 'session')}</span>
+      <span class="meta-label">SESSION</span><span class="meta-val">${esc(data.sessionId ?? '')}</span>
+      <span class="meta-label">PERIOD</span><span class="meta-val">${esc(data.periodStart.slice(0, 10))} &rarr; ${esc(data.periodEnd.slice(0, 10))}</span>`
+      : `
+      <span class="meta-label">RECEIPT #</span><span class="meta-val"><strong>${esc(data.receiptNumber)}</strong></span>
+      <span class="meta-label">ACCURACY</span><span class="meta-val"><span class="badge">${esc(data.accuracy)}</span></span>
+      <span class="meta-label">HOST</span><span class="meta-val">${esc(data.host === 'all' ? 'All Installed Apps' : data.host)}</span>
+      <span class="meta-label">AUDIT</span><span class="meta-val"><strong>${esc(data.windowLabel ?? 'Audit')}</strong></span>`;
+
+  const modelRows =
+    models.length === 0
+      ? '<div class="empty">No model usage events recorded.</div>'
+      : models
+          .map((m) => {
+            const pct =
+              maxCost > 0 && m.costStatus === 'KNOWN'
+                ? Math.max(4, Math.round((Number(BigInt(m.totalCostPicoUsd || '0')) / maxCost) * 100))
+                : 0;
+            const rateText = buildRateSummary(m);
+            const extraBits: string[] = [];
+            if (m.cachedReadTokens > 0) extraBits.push(`cache-rd ${fmtNum(m.cachedReadTokens)}`);
+            if (m.cachedWriteTokens > 0) extraBits.push(`cache-wr ${fmtNum(m.cachedWriteTokens)}`);
+            if (m.reasoningTokens > 0) extraBits.push(`think ${fmtNum(m.reasoningTokens)}`);
+
+            return `<div class="model-item">
+              <div class="model-top">
+                <span class="model-name">${esc(m.displayName)} <span class="badge-mini">${esc(m.accuracy)}</span></span>
+                <span class="model-cost ${m.costStatus === 'UNKNOWN' ? 'unk' : ''}">${esc(m.costFormatted)}</span>
+              </div>
+              ${rateText ? `<div class="model-rate">${esc(rateText)}</div>` : ''}
+              <div class="model-meta">${fmtNum(m.calls)} call${m.calls === 1 ? '' : 's'} &middot; in ${fmtNum(m.inputTokens)} &middot; out ${fmtNum(m.outputTokens)}</div>
+              ${extraBits.length > 0 ? `<div class="model-meta">${esc(extraBits.join(' · '))}</div>` : ''}
+              ${pct > 0 ? `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>` : ''}
+            </div>`;
+          })
+          .join('');
+
+  const projectRows =
+    data.kind === 'audit' && data.byProject && data.byProject.length > 0
+      ? `
+      <hr class="solid" />
+      <div class="section-head"><span>BY PROJECT</span><span>SESS / COST</span></div>
+      <hr class="dashed" />
+      ${data.byProject
+        .slice(0, 8)
+        .map(
+          (p) => `<div class="mini-row">
+            <span>${esc(p.projectName)} <span class="muted">[${esc(p.host)}]</span></span>
+            <span>${fmtNum(p.sessionsCount)}s &middot; <strong>${esc(p.costFormatted)}</strong></span>
+          </div>`
+        )
+        .join('')}`
+      : '';
 
   const budgetHtml = data.budget
     ? `<div class="budget-box ${data.budget.exceeded ? 'budget-over' : ''}">
-        <div class="budget-row">
+        <div class="totals-row">
           <span>Budget (${esc(data.budget.period)})</span>
           <strong>${esc(data.budget.spentUsd)} / ${esc(data.budget.limitUsd)} (${esc(data.budget.percentUsed)}%)</strong>
         </div>
@@ -179,111 +281,84 @@ function renderDashboard(data: ReceiptPayload): void {
       </div>`
     : '';
 
-  const modelRows =
-    models.length === 0
-      ? '<div class="empty">No token usage recorded for this view.</div>'
-      : models
-          .map((m) => {
-            const pct =
-              maxCost > 0 && m.costStatus === 'KNOWN'
-                ? Math.max(4, Math.round((Number(BigInt(m.totalCostPicoUsd || '0')) / maxCost) * 100))
-                : 0;
-            const cached = m.cachedReadTokens + m.cachedWriteTokens;
-            const rateText = buildRateSummary(m);
-            return `<div class="model-item">
-              <div class="model-top">
-                <span class="model-name">${esc(m.displayName)}</span>
-                <span class="model-cost ${m.costStatus === 'UNKNOWN' ? 'unk' : ''}">${esc(m.costFormatted)}</span>
-              </div>
-              ${rateText ? `<div class="model-rate">${esc(rateText)}</div>` : ''}
-              <div class="model-meta">
-                <span>${fmtNum(m.calls)} calls · in ${fmtNum(m.inputTokens)} · out ${fmtNum(m.outputTokens)}${cached > 0 ? ` · cache ${fmtNum(cached)}` : ''}</span>
-                <span class="badge-mini">${esc(m.accuracy)}</span>
-              </div>
-              ${pct > 0 ? `<div class="bar-track"><div class="bar-fill accent" style="width:${pct}%"></div></div>` : ''}
-            </div>`;
-          })
-          .join('');
-
-  const projectRows =
-    data.kind === 'audit' && data.byProject && data.byProject.length > 0
-      ? `<div class="sub-card">
-          <div class="sub-head">Top Projects</div>
-          <div class="proj-list">
-            ${data.byProject
-              .slice(0, 8)
-              .map(
-                (p) => `<div class="proj-row">
-                  <span class="proj-name">${esc(p.projectName)} <span class="muted">[${esc(p.host)}]</span></span>
-                  <span class="proj-val">${fmtNum(p.sessionsCount)}s · <strong>${esc(p.costFormatted)}</strong></span>
-                </div>`
-              )
-              .join('')}
-          </div>
-        </div>`
-      : '';
-
   const warningsHtml =
     data.warnings && data.warnings.length > 0
       ? `<div class="warn-box">${data.warnings.map((w) => `<div>! ${esc(w)}</div>`).join('')}</div>`
       : '';
 
+  const hashHex = data.integrityHash ?? data.receiptNumber.replace(/[^0-9a-f]/gi, '');
   const tabs: Array<{ id: typeof currentWindow; label: string }> = [
     { id: 'session', label: 'Session' },
     { id: 'today', label: 'Today' },
     { id: 'week', label: 'Week' },
     { id: 'month', label: 'Month' },
-    { id: 'all', label: 'All Time' },
+    { id: 'all', label: 'All' },
   ];
 
   rootEl.innerHTML = `
-    <div class="card">
-      <div class="top-row">
-        <div>
-          <div class="eyebrow">${esc(data.receiptNumber)} · <span class="badge">${esc(data.accuracy)}</span></div>
-          <div class="scope">${esc(scopeTitle)}</div>
-        </div>
-        <div class="grand">
-          <div class="grand-label">TOTAL (${esc(data.currency.code)})</div>
-          <div class="grand-val">${esc(data.totals.grandTotalFormatted)}</div>
-        </div>
+    <div class="toolbar">
+      <div class="tab-group">
+        ${tabs
+          .map(
+            (t) =>
+              `<button type="button" class="tab ${currentWindow === t.id ? 'active' : ''}" data-win="${t.id}">${t.label}</button>`
+          )
+          .join('')}
       </div>
+      <div class="util-group">
+        <button type="button" class="pill ${currentAllHosts ? 'active' : ''}" id="toggle-hosts">${currentAllHosts ? 'All Apps' : 'This App'}</button>
+        <button type="button" class="pill" id="btn-theme">${currentThemeLabel()}</button>
+      </div>
+    </div>
 
-      <div class="stats-strip">
-        <span><strong>${fmtNum(data.totals.calls)}</strong> calls</span>
-        <span><strong>${fmtNum(data.totals.totalTokens)}</strong> tokens</span>
+    <div class="receipt-wrap">
+      <div class="zigzag zigzag-top" aria-hidden="true"></div>
+      <article class="paper">
+        <header>
+          <h1 class="wordmark">${esc(wordmark)}</h1>
+          <p class="tagline">${esc(tagline)}</p>
+        </header>
+        <hr class="dashed" />
+        <section class="meta-grid">${metaHtml}</section>
+        <hr class="solid" />
+        <div class="section-head"><span>MODEL / TOKEN USAGE</span><span>EST. COST</span></div>
+        <hr class="dashed" />
+        <div class="models-list">${modelRows}</div>
+        ${projectRows}
+        <hr class="solid" />
+        <div class="totals-row"><span class="muted">Total Calls</span><span>${fmtNum(data.totals.calls)}</span></div>
+        <div class="totals-row"><span class="muted">Total Tokens</span><span>${fmtNum(data.totals.totalTokens)}</span></div>
+        <div class="totals-row"><span class="muted">Subtotal</span><span>${esc(subtotalText)}</span></div>
         ${
-          data.totals.cacheSavingsPicoUsd && BigInt(data.totals.cacheSavingsPicoUsd) > 0n && data.totals.cacheSavingsFormatted
-            ? `<span><strong>${esc(data.totals.cacheSavingsFormatted)}</strong> cache saved</span>`
+          hasCacheSaved
+            ? `<div class="totals-row"><span class="muted">Cache Saved</span><span>${esc(data.totals.cacheSavingsFormatted)}</span></div>`
             : ''
         }
-        <span>${esc(data.periodStart.slice(0, 10))} → ${esc(data.periodEnd.slice(0, 10))}</span>
-      </div>
-
-      ${budgetHtml}
-
-      <div class="controls">
-        <div class="tab-group">
-          ${tabs
-            .map(
-              (t) =>
-                `<button class="tab ${currentWindow === t.id ? 'active' : ''}" data-win="${t.id}">${t.label}</button>`
-            )
-            .join('')}
+        <hr class="dashed" />
+        <div class="grand-total">
+          <span class="label">TOTAL (${esc(data.currency.code)})</span>
+          <span class="amount">${esc(data.totals.grandTotalFormatted)}</span>
         </div>
-        <button class="pill ${currentAllHosts ? 'active' : ''}" id="toggle-hosts">${currentAllHosts ? 'Scope: All Apps' : 'Scope: This App'}</button>
-      </div>
-
-      <div class="models-list">${modelRows}</div>
-      ${projectRows}
-      ${warningsHtml}
-
-      <div class="actions">
-        ${data.markdownText ? '<button class="btn" id="btn-md">Copy Markdown</button>' : ''}
-        ${data.csvText ? '<button class="btn" id="btn-csv">Copy CSV</button>' : ''}
-        ${data.filePath ? '<button class="btn primary" id="btn-open">Open HTML Receipt</button>' : ''}
-      </div>
-      <div class="toast" id="toast"></div>
+        ${budgetHtml}
+        <hr class="solid" />
+        ${warningsHtml}
+        <div class="barcode-block">
+          ${renderBarcodeSvg(hashHex)}
+          <div class="barcode-caption">SHA256:${esc(hashHex.slice(0, 24).toUpperCase())}</div>
+        </div>
+        <div class="actions">
+          ${data.markdownText ? '<button type="button" class="btn" id="btn-md">Copy MD</button>' : ''}
+          ${data.csvText ? '<button type="button" class="btn" id="btn-csv">Copy CSV</button>' : ''}
+          ${data.filePath ? '<button type="button" class="btn primary" id="btn-open">Open HTML</button>' : ''}
+        </div>
+        <div class="toast" id="toast"></div>
+        <hr class="dashed" />
+        <footer>
+          <p><strong>ROUNDING:</strong> ${esc(data.roundingRule ?? 'Exact integer pico-dollar math; half-up rounding.')}</p>
+          <p>${esc(data.disclaimer ?? 'ESTIMATE FOR PERSONAL BOOKKEEPING ONLY — NOT AN INVOICE.')}</p>
+        </footer>
+      </article>
+      <div class="zigzag zigzag-bottom" aria-hidden="true"></div>
     </div>
   `;
 
@@ -296,6 +371,17 @@ function renderDashboard(data: ReceiptPayload): void {
 
   document.getElementById('toggle-hosts')?.addEventListener('click', () => {
     void reloadView(currentWindow === 'session' ? 'week' : currentWindow, !currentAllHosts);
+  });
+
+  document.getElementById('btn-theme')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const cur = root.getAttribute('data-theme');
+    const prefersDark =
+      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = cur ? cur === 'dark' : prefersDark;
+    root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    const btn = document.getElementById('btn-theme');
+    if (btn) btn.textContent = currentThemeLabel();
   });
 
   document.getElementById('btn-md')?.addEventListener('click', () => {
@@ -377,7 +463,7 @@ app.ontoolinput = ({ arguments: args }) => {
       currentAllHosts = true;
     }
   }
-  renderLoading('Calculating token receipt...');
+  renderLoading('Printing thermal register...');
 };
 
 app.ontoolresult = (result) => {
@@ -393,7 +479,7 @@ app.onhostcontextchanged = (ctx) => {
 };
 
 async function boot(): Promise<void> {
-  renderLoading('Connecting to Receipt server...');
+  renderLoading('Connecting to Receipt register...');
   await app.connect();
   const ctx = app.getHostContext();
   if (ctx?.theme) applyDocumentTheme(ctx.theme);

@@ -75,6 +75,24 @@ export function parseTriggerInput(rawText, expectedPrefix) {
             allHosts: wantsAll,
         };
     }
+    if (head === 'export' || head === 'ui' || head === 'dashboard') {
+        const trailing = remaining.slice(1);
+        let wantsAll = allHosts;
+        if (trailing.some((t) => t.toLowerCase() === 'all') && trailing.length >= 2) {
+            wantsAll = true;
+        }
+        const winToken = trailing.find((t) => ['session', 'today', 'yesterday', 'week', 'month', 'all'].includes(t.toLowerCase()));
+        const result = {
+            matched: true,
+            prefix: matchedPrefix,
+            mode: 'export',
+            allHosts: wantsAll,
+            ...(winToken ? { windowExpr: winToken.toLowerCase() } : {}),
+        };
+        if (format)
+            result.format = format;
+        return result;
+    }
     if (head === 'project' && remaining.length >= 2) {
         return {
             matched: true,

@@ -549,10 +549,28 @@ export async function runCli(argv) {
             return 0;
         }
         const format = validateFormat(asString(flags['format']) ?? parsed.format ?? 'terminal');
-        if (parsed.mode === 'audit') {
+        if (parsed.mode === 'audit' || parsed.mode === 'export') {
             const targetHost = parsed.allHosts
                 ? 'all'
                 : (asString(flags['host']) ?? 'all');
+            if (parsed.mode === 'export' &&
+                (!parsed.windowExpr || parsed.windowExpr === 'session') &&
+                !parsed.allHosts) {
+                const data = await generateSessionReceipt({
+                    ...(asString(flags['host']) ? { host: asString(flags['host']) } : {}),
+                    ...(asString(flags['file']) ? { filePath: asString(flags['file']) } : {}),
+                    ...(homeDir ? { homeDir } : {}),
+                });
+                const res = await renderReceiptFormat(data, format, {
+                    color: !noColor,
+                    ...(homeDir ? { homeDir } : {}),
+                    ...(asString(flags['out']) ? { outPath: asString(flags['out']) } : {}),
+                });
+                console.log(res.terminalText);
+                if (res.filePath)
+                    console.log(`\nSaved ${format.toUpperCase()}: ${res.filePath}`);
+                return 0;
+            }
             const data = await generateAuditReport({
                 windowExpr: parsed.windowExpr ?? 'today',
                 host: targetHost,
