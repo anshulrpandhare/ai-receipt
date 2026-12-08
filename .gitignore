@@ -1,6 +1,7 @@
 node_modules/
 coverage/
 demo-output/
+brag-output-*/
 .receipt/
 *.log
 .DS_Store

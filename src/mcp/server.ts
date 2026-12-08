@@ -53,14 +53,18 @@ function loadMcpAppHtml(): string {
   return '<!DOCTYPE html><html><body><pre>Receipt UI bundle not built. Run npm run build:ui.</pre></body></html>';
 }
 
-function buildAppStructuredPayload(data: AnyReceipt, filePath?: string): Record<string, unknown> {
+function buildAppStructuredPayload(
+  data: AnyReceipt,
+  options: { filePath?: string; billOnly?: boolean } = {}
+): Record<string, unknown> {
   const base = JSON.parse(renderJsonReceipt(data)) as Record<string, unknown>;
   const theme = loadTheme(data.themeId);
   const csvText = renderCsvReceipt(data);
   const markdownText = renderMarkdownReceipt(data);
   base['wordmark'] = theme.wordmark;
   base['tagline'] = theme.tagline;
-  if (filePath) base['filePath'] = filePath;
+  base['billOnly'] = options.billOnly ?? false;
+  if (options.filePath) base['filePath'] = options.filePath;
   if (csvText.length + markdownText.length < 100_000) {
     base['csvText'] = csvText;
     base['markdownText'] = markdownText;
@@ -73,11 +77,11 @@ function formatChatReceiptReply(
   format: OutputFormat,
   filePath?: string
 ): string {
-  if (!filePath) {
+  if (!filePath || format === 'terminal') {
     return terminalText;
   }
   const fileUri = pathToFileURL(filePath).href;
-  return `${terminalText}\n\n[Open ${format.toUpperCase()} Receipt](${fileUri})\nFile path: ${filePath}`;
+  return `${terminalText}\n\n[Open ${format.toUpperCase()} Receipt](${fileUri})`;
 }
 
 function detectImplicitHost(defaultHost?: HostId): HostId | undefined {
@@ -125,7 +129,8 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
     {
       title: 'Session Usage Receipt',
       description:
-        'Generate a local AI usage receipt bill (compact terminal text + file link) for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends prompts or transcripts; use the `export` tool when the user wants the interactive widget.',
+        'Generate a local AI usage receipt (serrated thermal HTML bill + compact register text) for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends prompts or transcripts; use `export` for the interactive tabbed widget.',
+      _meta: APP_TOOL_META,
       inputSchema: {
         host: HOST_ENUM.optional().describe(
           'Caller host app (always pass your own host: antigravity, claude-code, codex-cli, deepseek-harness, gemini-cli, or opencode).'
@@ -171,6 +176,10 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
             text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
           },
         ],
+        structuredContent: buildAppStructuredPayload(data, {
+          ...(rendered.filePath ? { filePath: rendered.filePath } : {}),
+          billOnly: true,
+        }),
       };
     }
   );
@@ -180,7 +189,8 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
     {
       title: 'AI Usage Audit',
       description:
-        'Bill AI usage across a time window ("today", "yesterday", "week", "month", "all", "last N days", or "YYYY-MM-DD..YYYY-MM-DD") returning the bill and file link. Scoped to ONLY the calling host by default; set allHosts=true ONLY when the user explicitly asks for "all".',
+        'Bill AI usage across a time window ("today", "yesterday", "week", "month", "all", "last N days", or "YYYY-MM-DD..YYYY-MM-DD") returning a host-themed HTML receipt bill and compact register text. Scoped to ONLY the calling host by default; set allHosts=true ONLY when the user explicitly asks for "all".',
+      _meta: APP_TOOL_META,
       inputSchema: {
         window: z
           .string()
@@ -238,6 +248,10 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
             text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
           },
         ],
+        structuredContent: buildAppStructuredPayload(data, {
+          ...(rendered.filePath ? { filePath: rendered.filePath } : {}),
+          billOnly: true,
+        }),
       };
     }
   );
@@ -302,7 +316,10 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
               text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
             },
           ],
-          structuredContent: buildAppStructuredPayload(data, rendered.filePath),
+          structuredContent: buildAppStructuredPayload(data, {
+            ...(rendered.filePath ? { filePath: rendered.filePath } : {}),
+            billOnly: false,
+          }),
         };
       }
 
@@ -324,7 +341,10 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
             text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
           },
         ],
-        structuredContent: buildAppStructuredPayload(data, rendered.filePath),
+        structuredContent: buildAppStructuredPayload(data, {
+          ...(rendered.filePath ? { filePath: rendered.filePath } : {}),
+          billOnly: false,
+        }),
       };
     }
   );
@@ -352,7 +372,10 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
         const rendered = await renderReceiptFormat(data, 'html', { color: false });
         return {
           content: [{ type: 'text' as const, text: rendered.terminalText }],
-          structuredContent: buildAppStructuredPayload(data, rendered.filePath),
+          structuredContent: buildAppStructuredPayload(data, {
+            ...(rendered.filePath ? { filePath: rendered.filePath } : {}),
+            billOnly: false,
+          }),
         };
       }
 
@@ -366,7 +389,10 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
       const rendered = await renderReceiptFormat(data, 'html', { color: false });
       return {
         content: [{ type: 'text' as const, text: rendered.terminalText }],
-        structuredContent: buildAppStructuredPayload(data, rendered.filePath),
+        structuredContent: buildAppStructuredPayload(data, {
+          ...(rendered.filePath ? { filePath: rendered.filePath } : {}),
+          billOnly: false,
+        }),
       };
     }
   );
@@ -427,7 +453,7 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
     'functions',
     {
       description:
-        'List all available !receipt functions, audit windows, project commands, and output formats when the user asks "!receipt functions" or "!receipt help".',
+        'List all available !receipt functions, audit windows, project commands, and output formats when the user asks "!receipt functions", "!receipt help", or passes an unrecognized short command (e.g. "!receipt full").',
       inputSchema: {},
     },
     () => ({

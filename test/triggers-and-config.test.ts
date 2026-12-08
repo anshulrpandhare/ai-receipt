@@ -103,6 +103,32 @@ describe('Triggers and User Config', () => {
       windowExpr: 'week',
       allHosts: true,
     });
+    expect(parseTriggerInput('!receipt full')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'functions',
+      unrecognizedCommand: 'full',
+    });
+    expect(parseTriggerInput('!receipt --unknown')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'functions',
+      unrecognizedCommand: '--unknown',
+    });
+    expect(parseTriggerInput('!receipt can you calculate how much this costs?')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'receipt',
+      allHosts: false,
+      trailingText: 'can you calculate how much this costs?',
+    });
+    expect(parseTriggerInput('!receipt calculate total cost for today')).toEqual({
+      matched: true,
+      prefix: '!receipt',
+      mode: 'receipt',
+      allHosts: false,
+      trailingText: 'calculate total cost for today',
+    });
   });
 
   it('loads defaults, ~/.receipt/config.json, and extensionless ~/.receipt/config', () => {

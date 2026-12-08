@@ -532,6 +532,9 @@ export async function runCli(argv) {
             return 1;
         }
         if (parsed.mode === 'functions') {
+            if (parsed.unrecognizedCommand) {
+                console.log(`Unrecognized option "${parsed.unrecognizedCommand}". Available functions:\n`);
+            }
             console.log(getFunctionsGuideText());
             return 0;
         }

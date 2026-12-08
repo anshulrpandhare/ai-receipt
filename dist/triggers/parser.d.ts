@@ -8,6 +8,8 @@ export interface ParsedTriggerCommand {
     projectName?: string;
     allHosts?: boolean;
     format?: OutputFormat;
+    unrecognizedCommand?: string;
+    trailingText?: string;
 }
 /**
  * Parses trigger strings such as:

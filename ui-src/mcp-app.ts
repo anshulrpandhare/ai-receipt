@@ -46,6 +46,7 @@ interface BudgetPayload {
 
 interface ReceiptPayload {
   kind: 'receipt' | 'audit';
+  billOnly?: boolean;
   receiptNumber: string;
   generatedAt: string;
   host: string;
@@ -295,7 +296,10 @@ function renderDashboard(data: ReceiptPayload): void {
     { id: 'all', label: 'All' },
   ];
 
-  rootEl.innerHTML = `
+  const isBillOnly = Boolean(data.billOnly);
+  const toolbarHtml = isBillOnly
+    ? ''
+    : `
     <div class="toolbar">
       <div class="tab-group">
         ${tabs
@@ -309,7 +313,20 @@ function renderDashboard(data: ReceiptPayload): void {
         <button type="button" class="pill ${currentAllHosts ? 'active' : ''}" id="toggle-hosts">${currentAllHosts ? 'All Apps' : 'This App'}</button>
         <button type="button" class="pill" id="btn-theme">${currentThemeLabel()}</button>
       </div>
-    </div>
+    </div>`;
+
+  const actionsHtml = isBillOnly
+    ? ''
+    : `
+        <div class="actions">
+          ${data.markdownText ? '<button type="button" class="btn" id="btn-md">Copy MD</button>' : ''}
+          ${data.csvText ? '<button type="button" class="btn" id="btn-csv">Copy CSV</button>' : ''}
+          ${data.filePath ? '<button type="button" class="btn primary" id="btn-open">Open HTML</button>' : ''}
+        </div>
+        <div class="toast" id="toast"></div>`;
+
+  rootEl.innerHTML = `
+    ${toolbarHtml}
 
     <div class="receipt-wrap">
       <div class="zigzag zigzag-top" aria-hidden="true"></div>
@@ -346,12 +363,7 @@ function renderDashboard(data: ReceiptPayload): void {
           ${renderBarcodeSvg(hashHex)}
           <div class="barcode-caption">SHA256:${esc(hashHex.slice(0, 24).toUpperCase())}</div>
         </div>
-        <div class="actions">
-          ${data.markdownText ? '<button type="button" class="btn" id="btn-md">Copy MD</button>' : ''}
-          ${data.csvText ? '<button type="button" class="btn" id="btn-csv">Copy CSV</button>' : ''}
-          ${data.filePath ? '<button type="button" class="btn primary" id="btn-open">Open HTML</button>' : ''}
-        </div>
-        <div class="toast" id="toast"></div>
+        ${actionsHtml}
         <hr class="dashed" />
         <footer>
           <p><strong>ROUNDING:</strong> ${esc(data.roundingRule ?? 'Exact integer pico-dollar math; half-up rounding.')}</p>

@@ -81,11 +81,11 @@ function bullet(label, detail) {
 // PAGE 1
 heading(
   'Receipt - Simple Installation Guide',
-  'Zero-terminal setup · 100% local & offline · github.com/anshulrpandhare/ai-receipt'
+  'Zero-terminal setup · Local & offline · github.com/anshulrpandhare/ai-receipt'
 );
 
 body(
-  'Receipt is a small local plugin that prints a clear, realistic bill showing which AI models you used, how many tokens were spent, and the API-equivalent dollar worth, even if you are on a free or flat-rate subscription plan. Everything stays on your computer with zero telemetry and no background server.'
+  'Receipt prints clear itemized bills showing which AI models you used, token counts, per-1M rates, cache savings, and API-equivalent cost, even on free or flat-rate plans. Everything stays on your computer with zero telemetry.'
 );
 
 section('Option 1 (Easiest): Let Your AI Assistant Install It');
@@ -100,12 +100,13 @@ codeBox([
 
 section('What You Can Type Inside Chat');
 bullet('!receipt', 'Bills ONLY this current chat and gives a clickable HTML link.');
+bullet('!receipt export', 'Opens the interactive thermal receipt widget (Session, Today, Week, Month, All).');
 bullet('!receipt audit today / week', 'Bills today or this week for ONLY the app you are in.');
 bullet('!receipt audit week all', 'Bills this week across ALL your installed AI apps.');
 bullet('!receipt audit all', 'Bills all-time usage in this app (including old projects).');
 bullet('!receipt projects', 'Lists all current and older projects so you can bill any old project.');
 bullet('!receipt project <name>', 'Bills a specific old or current project by name.');
-bullet('!receipt functions', 'Shows the complete command reference right inside chat.');
+bullet('!receipt functions', 'Shows all commands (typing an unknown flag like !receipt full shows this too).');
 
 // PAGE 2
 doc.addPage();
@@ -126,8 +127,9 @@ codeBox([
 ]);
 
 section('Antigravity & Claude Desktop (GUI)');
-bullet('Antigravity', 'Click (...) -> MCP Servers -> Manage MCP Servers -> View raw config, paste "receipt", and save.');
+bullet('Antigravity', 'Open MCP Servers -> Manage MCP Servers -> View raw config, paste "receipt", and save.');
 bullet('Claude Desktop', 'Settings -> Developer -> Edit Config (claude_desktop_config.json), paste "receipt", save & restart.');
+bullet('Cursor', 'Open ~/.cursor/mcp.json (or Settings -> MCP), paste "receipt", and reload Cursor.');
 
 section('DeepSeek Harness (GUI)');
 body('Open Settings -> Open configuration file (cordis.patch.yml) and add:');
@@ -177,7 +179,7 @@ bullet('Mobile AI Apps', 'ChatGPT, Claude, and Gemini mobile apps on iOS / Andro
 bullet('Claude Desktop Chat Tab', 'The Code tab logs tokens locally; plain Chat tabs do not.');
 
 section('Privacy & Worth Calculation');
-bullet('100% Local', 'Zero telemetry: all data stays on your machine.');
+bullet('Local Only', 'Zero telemetry: transcripts and prompts never leave your machine.');
 bullet('No Message Contents', 'Prompts and code are never stored or printed on any receipt.');
 bullet(
   'API-Equivalent Worth',

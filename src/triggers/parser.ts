@@ -10,9 +10,73 @@ export interface ParsedTriggerCommand {
   projectName?: string;
   allHosts?: boolean;
   format?: OutputFormat;
+  unrecognizedCommand?: string;
+  trailingText?: string;
 }
 
 const VALID_PREFIXES: readonly TriggerPrefix[] = ['!receipt', '@receipt', '#receipt'];
+const CONVERSATIONAL_STARTERS = new Set<string>([
+  'can',
+  'could',
+  'would',
+  'will',
+  'should',
+  'please',
+  'pls',
+  'plz',
+  'hey',
+  'hi',
+  'how',
+  'what',
+  'why',
+  'when',
+  'where',
+  'who',
+  'which',
+  'show',
+  'tell',
+  'give',
+  'calculate',
+  'calc',
+  'compute',
+  'estimate',
+  'compare',
+  'check',
+  'find',
+  'get',
+  'make',
+  'explain',
+  'summarize',
+  'summarise',
+  'do',
+  'does',
+  'did',
+  'is',
+  'are',
+  'was',
+  'i',
+  'my',
+  'me',
+  'we',
+  'for',
+  'this',
+  'that',
+  'the',
+  'if',
+  'also',
+  'and',
+  'convert',
+]);
+
+function looksLikeNaturalLanguage(tokens: string[]): boolean {
+  if (tokens.length === 0) return false;
+  const first = tokens[0]!.toLowerCase().replace(/^[^a-z0-9-]+|[^a-z0-9]+$/g, '');
+  if (tokens[0]!.startsWith('-')) return false;
+  if (CONVERSATIONAL_STARTERS.has(first)) return true;
+  const joined = tokens.join(' ');
+  if (joined.includes('?') || joined.includes(',')) return true;
+  return tokens.length >= 3;
+}
 const VALID_FORMATS = new Set<string>([
   'terminal',
   'html',
@@ -163,11 +227,21 @@ export function parseTriggerInput(
     return result;
   }
 
+  if (remaining.length > 0 && !looksLikeNaturalLanguage(remaining)) {
+    return {
+      matched: true,
+      prefix: matchedPrefix,
+      mode: 'functions',
+      unrecognizedCommand: remaining.join(' '),
+    };
+  }
+
   const result: ParsedTriggerCommand = {
     matched: true,
     prefix: matchedPrefix,
     mode: 'receipt',
     allHosts: false,
+    ...(remaining.length > 0 ? { trailingText: remaining.join(' ') } : {}),
   };
   if (format) result.format = format;
   return result;

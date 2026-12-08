@@ -1,3 +1,0 @@
-Built Receipt (ai-receipt) to turn local AI sessions into itemized, API-equivalent bills right inside your chat or terminal.
-See what your tokens are actually worth across 10 platforms, even on free, Pro, or subscription plans, with zero telemetry.
-https://github.com/anshulrpandhare/ai-receipt

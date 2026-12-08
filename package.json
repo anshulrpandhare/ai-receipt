@@ -1,7 +1,7 @@
 {
   "name": "ai-receipt",
   "version": "0.1.0",
-  "description": "Privacy-first AI usage receipt plugin, MCP App, and CLI across 10 AI hosts (Antigravity, Claude Code, Codex CLI, Gemini CLI, DeepSeek Harness, Cline, Continue, Aider, OpenCode, Cursor)",
+  "description": "Local AI usage receipt MCP server and CLI across 10 AI tools (Antigravity, Claude Code, Codex CLI, Gemini CLI, DeepSeek Harness, Cline, Continue, Aider, OpenCode, Cursor)",
   "author": "anshulrpandhare",
   "repository": {
     "type": "git",

@@ -186,23 +186,54 @@ describe('Service, CLI, and MCP Server', () => {
     }
   });
 
-  it('registers receipt/audit tools, host lock, and self-contained MCP App resource', () => {
+  it('registers receipt/audit/export visual tools, host lock, and self-contained MCP App resource', async () => {
     const server = createReceiptMcpServer({ defaultHost: 'deepseek-harness' });
     expect(server).toBeDefined();
 
-    // Verify receipt/audit stay plain bill tools while export carries the interactive UI metadata
+    // Verify receipt/audit/export all carry thermal UI metadata, with billOnly separating plain bills from interactive tabs
     const registeredTools = (
-      server as unknown as { _registeredTools?: Record<string, { _meta?: unknown }> }
+      server as unknown as {
+        _registeredTools?: Record<
+          string,
+          {
+            _meta?: unknown;
+            handler?: (args: Record<string, unknown>) => Promise<{
+              content: Array<{ type: string; text?: string; mimeType?: string }>;
+              structuredContent?: Record<string, unknown>;
+            }>;
+          }
+        >;
+      }
     )._registeredTools;
-    expect(registeredTools?.['receipt']?._meta).toBeUndefined();
-    expect(registeredTools?.['audit']?._meta).toBeUndefined();
+    expect(registeredTools?.['receipt']?._meta).toBeDefined();
+    expect(registeredTools?.['audit']?._meta).toBeDefined();
     expect(registeredTools?.['export']?._meta).toBeDefined();
+
+    const receiptRes = await registeredTools?.['receipt']?.handler?.({
+      host: 'claude-code',
+      filePath: resolve('fixtures', 'claude-code-session.jsonl'),
+      offline: true,
+    });
+    expect(receiptRes?.content[0]?.text).not.toContain('File path:');
+    expect(receiptRes?.content[0]?.text).toContain('[Open HTML Receipt](file:///');
+    expect(receiptRes?.content.some((c) => c.type === 'image')).toBe(false);
+    expect(receiptRes?.structuredContent?.['billOnly']).toBe(true);
+
+    const exportRes = await registeredTools?.['export']?.handler?.({
+      window: 'week',
+      host: 'all',
+      allHosts: true,
+      offline: true,
+    });
+    expect(exportRes?.content[0]?.text).not.toContain('File path:');
+    expect(exportRes?.structuredContent?.['billOnly']).toBe(false);
 
     const uiBundle = resolve('ui', 'receipt-app.html');
     expect(existsSync(uiBundle)).toBe(true);
     const html = readFileSync(uiBundle, 'utf8');
     expect(html).toContain('Receipt Interactive Dashboard');
     expect(html).toContain('zigzag-top');
+    expect(html).toContain('billOnly');
     expect(html).not.toMatch(/<(?:script|link|img|iframe)[^>]+(?:src|href)\s*=\s*["']https?:\/\//i);
     expect(html).not.toMatch(/\bfetch\s*\(/);
   });
