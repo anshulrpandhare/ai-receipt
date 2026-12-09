@@ -5,6 +5,13 @@ function formatTriggerList(trigger) {
 }
 function buildAgentSkillContent(host, trigger) {
     const triggers = Array.from(new Set([trigger, '!receipt', '@receipt', '#receipt'])).join(', ');
+    const hostRule = host === 'auto'
+        ? 'Always pass your own active host app ID (`antigravity`, `codex-cli`, `claude-code`, `deepseek-harness`, `gemini-cli`, `opencode`), or omit `host` so the MCP server uses its `--host` lock.'
+        : `Always pass \`host: "${host}"\` by default so only this app is billed.`;
+    const hostArg = host === 'auto' ? '<your-host-id>' : host;
+    const outputRule = host === 'deepseek-harness'
+        ? 'Do NOT print an ASCII or ```text receipt block in chat (unless `terminal` or `text` format was explicitly requested), and do NOT print a bare `file:///` hyperlink. Instead, call your file-presentation tool (`present_files`) with the HTML `File path` returned by the tool so the clickable receipt card opens cleanly on the side, with a concise one-line caption and no duplicate text receipt.'
+        : 'Do NOT print an ASCII or ```text receipt block in chat (unless the user explicitly asked for `terminal` or `text` format) and do NOT render an inline image. If the host client provides a file-presentation tool (such as `present_files` in DeepSeek Harness) rather than an inline/side MCP App panel, call `present_files` on the returned `File path`; otherwise let the receipt UI open in the side panel and output only the `[Open ... Receipt](file:///...)` link returned by the tool, with zero intro/outro commentary.';
     return [
         '---',
         'name: receipt',
@@ -14,22 +21,14 @@ function buildAgentSkillContent(host, trigger) {
         '',
         '# Receipt Skill',
         '',
-        `1. Always pass \`host: "${host}"\` by default so only this app is billed.`,
+        `1. ${hostRule}`,
         '2. If the user asks for `!receipt functions`, `!receipt help`, or enters an unrecognized short subcommand (like `!receipt full`), call the `functions` MCP tool. If combined with natural language (like `!receipt can you calculate...`), run `receipt` and answer normally.',
-        '3. If the user asks for `!receipt export` (or `ui` / `dashboard`), call the `export` MCP tool with `host: "' +
-            host +
-            '"` (and `sessionId` when known) to open the interactive receipt widget.',
+        `3. If the user asks for \`!receipt export\` (or \`ui\` / \`dashboard\`), call the \`export\` MCP tool with \`host: "${hostArg}"\` (and \`sessionId\` when known) to open the interactive receipt widget.`,
         '4. If the user asks for `!receipt projects` (or `projects all`), call `projects` (set `allHosts: true` only when `all` is requested).',
-        '5. If the user asks for `!receipt project <name>`, call `receipt` with `host: "' +
-            host +
-            '"` and `project: "<name>"`.',
-        '6. If the user asks for `!receipt audit <window>`, call `audit` with `host: "' +
-            host +
-            '"` and `window`. Set `allHosts: true` ONLY when the user writes `all` at the end (e.g. `!receipt audit week all`).',
-        '7. Otherwise call `receipt` with `host: "' +
-            host +
-            '"` and pass the current chat `sessionId` when available so ONLY this chat is billed.',
-        '8. Do NOT print an ASCII or ```text receipt block in chat (unless the user explicitly asked for `terminal` or `text` format) and do NOT render an inline image. Let the receipt UI open in the side panel and output only the `[Open ... Receipt](file:///...)` link returned by the tool, with zero intro/outro commentary.',
+        `5. If the user asks for \`!receipt project <name>\`, call \`receipt\` with \`host: "${hostArg}"\` and \`project: "<name>"\`.`,
+        `6. If the user asks for \`!receipt audit <window>\`, call \`audit\` with \`host: "${hostArg}"\` and \`window\`. Set \`allHosts: true\` ONLY when the user writes \`all\` at the end (e.g. \`!receipt audit week all\`).`,
+        `7. Otherwise call \`receipt\` with \`host: "${hostArg}"\` and pass the current chat \`sessionId\` when available so ONLY this chat is billed.`,
+        `8. ${outputRule}`,
         '',
     ].join('\n');
 }
@@ -89,8 +88,8 @@ export function getSupportFilesForHost(host, homeDir, trigger, serverSpec) {
             return [
                 {
                     path: join(homeDir, '.agents', 'skills', 'receipt', 'SKILL.md'),
-                    description: 'Codex / Agent Skills trigger skill',
-                    content: buildAgentSkillContent('codex-cli', trigger),
+                    description: 'Shared Agent Skills trigger skill',
+                    content: buildAgentSkillContent('auto', trigger),
                 },
                 {
                     path: join(homeDir, '.codex', 'skills', 'receipt', 'SKILL.md'),

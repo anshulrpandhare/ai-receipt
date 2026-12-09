@@ -64,9 +64,12 @@ function buildAppStructuredPayload(data, options = {}) {
     }
     return base;
 }
-function formatChatReceiptReply(terminalText, format, filePath) {
+function formatChatReceiptReply(terminalText, format, filePath, callerHost) {
     if (!filePath || format === 'terminal') {
         return terminalText;
+    }
+    if (callerHost === 'deepseek-harness') {
+        return `File path: ${filePath}`;
     }
     const fileUri = pathToFileURL(filePath).href;
     return `[Open ${format.toUpperCase()} Receipt](${fileUri})`;
@@ -122,7 +125,7 @@ export function createReceiptMcpServer(options = {}) {
     }));
     server.registerTool('receipt', {
         title: 'Receipt',
-        description: 'Generate a local AI usage receipt (serrated thermal HTML bill opened in the UI panel) for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends prompts or transcripts; do not repeat an ASCII text receipt block in chat unless format="terminal" is requested. Use `export` for the interactive tabbed widget.',
+        description: 'Generate a local AI usage receipt (serrated thermal HTML bill opened in the UI panel) for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends prompts or transcripts; do not repeat an ASCII text receipt block in chat unless format="terminal" is requested. If the host client uses a file-presentation tool (such as present_files in DeepSeek Harness), call that tool with the returned File path so the clickable receipt card opens on the side. Use `export` for the interactive tabbed widget.',
         _meta: APP_TOOL_META,
         inputSchema: {
             host: HOST_ENUM.optional().describe('Caller host app (always pass your own host: antigravity, claude-code, codex-cli, deepseek-harness, gemini-cli, or opencode).'),
@@ -157,11 +160,12 @@ export function createReceiptMcpServer(options = {}) {
         });
         const format = args.format ?? 'html';
         const rendered = await renderReceiptFormat(data, format, { color: false });
+        const callerHost = detectImplicitHost(options.defaultHost) ?? args.host ?? data.host;
         return {
             content: [
                 {
                     type: 'text',
-                    text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
+                    text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath, callerHost),
                 },
             ],
             structuredContent: buildAppStructuredPayload(data, {
@@ -172,7 +176,7 @@ export function createReceiptMcpServer(options = {}) {
     });
     server.registerTool('audit', {
         title: 'Usage Audit',
-        description: 'Bill AI usage across a time window ("today", "yesterday", "week", "month", "all", "last N days", or "YYYY-MM-DD..YYYY-MM-DD") returning a host-themed HTML receipt bill opened in the UI panel. Scoped to ONLY the calling host by default; set allHosts=true ONLY when the user explicitly asks for "all". Do not repeat an ASCII text receipt block in chat unless format="terminal".',
+        description: 'Bill AI usage across a time window ("today", "yesterday", "week", "month", "all", "last N days", or "YYYY-MM-DD..YYYY-MM-DD") returning a host-themed HTML receipt bill opened in the UI panel. Scoped to ONLY the calling host by default; set allHosts=true ONLY when the user explicitly asks for "all". Do not repeat an ASCII text receipt block in chat unless format="terminal". If the host client uses a file-presentation tool (such as present_files in DeepSeek Harness), present the returned File path so the clickable receipt card opens on the side.',
         _meta: APP_TOOL_META,
         inputSchema: {
             window: z
@@ -218,11 +222,12 @@ export function createReceiptMcpServer(options = {}) {
         });
         const format = args.format ?? 'html';
         const rendered = await renderReceiptFormat(data, format, { color: false });
+        const callerHost = implicitHost ?? (args.host && args.host !== 'all' ? args.host : undefined);
         return {
             content: [
                 {
                     type: 'text',
-                    text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
+                    text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath, callerHost),
                 },
             ],
             structuredContent: buildAppStructuredPayload(data, {
@@ -279,11 +284,12 @@ export function createReceiptMcpServer(options = {}) {
                 ...(args.offline ? { offline: true } : {}),
             });
             const rendered = await renderReceiptFormat(data, format, { color: false });
+            const callerHost = implicitHost ?? (args.host && args.host !== 'all' ? args.host : data.host);
             return {
                 content: [
                     {
                         type: 'text',
-                        text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
+                        text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath, callerHost),
                     },
                 ],
                 structuredContent: buildAppStructuredPayload(data, {
@@ -303,11 +309,12 @@ export function createReceiptMcpServer(options = {}) {
             ...(args.offline ? { offline: true } : {}),
         });
         const rendered = await renderReceiptFormat(data, format, { color: false });
+        const callerHost = implicitHost ?? (args.host && args.host !== 'all' ? args.host : undefined);
         return {
             content: [
                 {
                     type: 'text',
-                    text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath),
+                    text: formatChatReceiptReply(rendered.terminalText, format, rendered.filePath, callerHost),
                 },
             ],
             structuredContent: buildAppStructuredPayload(data, {

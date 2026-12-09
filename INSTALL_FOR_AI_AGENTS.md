@@ -121,7 +121,7 @@ Trigger rules across all hosts:
 4. `!receipt projects` lists current and older projects; `!receipt project <name>` bills one project.
 5. `!receipt functions` (or short unknown options like `!receipt full`) prints the command list (`functions`).
 6. Natural-language questions after `!receipt` (like `!receipt can you calculate...`) still run `receipt` normally.
-7. Do NOT print an ASCII or ```text receipt block in chat (unless `terminal` or `text` format was requested); let the UI panel display the bill and output only the clickable `[Open ... Receipt](file:///...)` link returned by the tool.
+7. Do NOT print an ASCII or ```text receipt block in chat (unless `terminal` or `text` format was requested); on DeepSeek Harness call `present_files` on the returned `File path` so the clickable HTML card opens on the side, and on other hosts let the UI panel display the bill with only the `[Open ... Receipt](file:///...)` link.
 
 ---
 

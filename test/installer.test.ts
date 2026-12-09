@@ -122,7 +122,13 @@ describe('Host Config Installer & Uninstaller', () => {
       expect(codexToml).toContain('startup_timeout_sec = 60');
       expect(codexToml).toContain('tool_timeout_sec = 120');
       expect(existsSync(join(home, '.agents', 'skills', 'receipt', 'SKILL.md'))).toBe(true);
+      expect(
+        readFileSync(join(home, '.agents', 'skills', 'receipt', 'SKILL.md'), 'utf8')
+      ).not.toContain('Always pass `host: "codex-cli"`');
       expect(existsSync(join(home, '.codex', 'skills', 'receipt', 'SKILL.md'))).toBe(true);
+      expect(readFileSync(join(home, '.codex', 'skills', 'receipt', 'SKILL.md'), 'utf8')).toContain(
+        'Always pass `host: "codex-cli"`'
+      );
       expect(
         readFileSync(join(home, '.codex', 'skills', 'receipt', 'agents', 'openai.yaml'), 'utf8')
       ).toContain('allow_implicit_invocation: true');
@@ -144,6 +150,9 @@ describe('Host Config Installer & Uninstaller', () => {
       expect(dshYml).toContain('--host');
       expect(dshYml).toContain('deepseek-harness');
       expect(existsSync(join(home, '.dsh', 'skills', 'receipt', 'SKILL.md'))).toBe(true);
+      expect(readFileSync(join(home, '.dsh', 'skills', 'receipt', 'SKILL.md'), 'utf8')).toContain(
+        'present_files'
+      );
       const cursor = JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')) as {
         mcpServers: { receipt: { args: string[] } };
       };

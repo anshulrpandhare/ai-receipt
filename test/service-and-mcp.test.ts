@@ -187,35 +187,38 @@ describe('Service, CLI, and MCP Server', () => {
   });
 
   it('registers receipt/audit/export visual tools, host lock, and self-contained MCP App resource', async () => {
-    const server = createReceiptMcpServer({ defaultHost: 'deepseek-harness' });
-    expect(server).toBeDefined();
+    type RegisteredTools = Record<
+      string,
+      {
+        _meta?: unknown;
+        handler?: (args: Record<string, unknown>) => Promise<{
+          content: Array<{ type: string; text?: string; mimeType?: string }>;
+          structuredContent?: Record<string, unknown>;
+        }>;
+      }
+    >;
+    const getTools = (srv: ReturnType<typeof createReceiptMcpServer>): RegisteredTools =>
+      (srv as unknown as { _registeredTools?: RegisteredTools })._registeredTools ?? {};
+
+    const dshServer = createReceiptMcpServer({ defaultHost: 'deepseek-harness' });
+    const claudeServer = createReceiptMcpServer({ defaultHost: 'claude-code' });
+    expect(dshServer).toBeDefined();
+    expect(claudeServer).toBeDefined();
 
     // Verify receipt/audit/export all carry thermal UI metadata, with billOnly separating plain bills from interactive tabs
-    const registeredTools = (
-      server as unknown as {
-        _registeredTools?: Record<
-          string,
-          {
-            _meta?: unknown;
-            handler?: (args: Record<string, unknown>) => Promise<{
-              content: Array<{ type: string; text?: string; mimeType?: string }>;
-              structuredContent?: Record<string, unknown>;
-            }>;
-          }
-        >;
-      }
-    )._registeredTools;
-    expect(registeredTools?.['receipt']?._meta).toEqual(
+    const claudeTools = getTools(claudeServer);
+    const dshTools = getTools(dshServer);
+    expect(claudeTools['receipt']?._meta).toEqual(
       expect.objectContaining({
         ui: { resourceUri: 'ui://receipt/app.html' },
         'com.google.antigravity/ui': { entrypoints: [{ type: 'aux_pane', title: 'Receipt' }] },
         'openai/ui': { entrypoints: [{ type: 'thread' }] },
       })
     );
-    expect(registeredTools?.['audit']?._meta).toBeDefined();
-    expect(registeredTools?.['export']?._meta).toBeDefined();
+    expect(claudeTools['audit']?._meta).toBeDefined();
+    expect(claudeTools['export']?._meta).toBeDefined();
 
-    const receiptRes = await registeredTools?.['receipt']?.handler?.({
+    const receiptRes = await claudeTools['receipt']?.handler?.({
       host: 'claude-code',
       filePath: resolve('fixtures', 'claude-code-session.jsonl'),
       offline: true,
@@ -232,7 +235,7 @@ describe('Service, CLI, and MCP Server', () => {
         ?.light?.accent
     ).toBe('#9a3412');
 
-    const codexThemeRes = await registeredTools?.['receipt']?.handler?.({
+    const codexThemeRes = await claudeTools['receipt']?.handler?.({
       host: 'codex-cli',
       filePath: resolve('fixtures', 'codex-cli-rollout.jsonl'),
       offline: true,
@@ -243,18 +246,20 @@ describe('Service, CLI, and MCP Server', () => {
         ?.light?.accent
     ).toBe('#047857');
 
-    const dshThemeRes = await registeredTools?.['receipt']?.handler?.({
+    const dshThemeRes = await dshTools['receipt']?.handler?.({
       host: 'deepseek-harness',
       filePath: resolve('fixtures', 'deepseek-harness-session.jsonl'),
       offline: true,
     });
     expect(dshThemeRes?.structuredContent?.['themeId']).toBe('deepseek-harness');
+    expect(dshThemeRes?.content[0]?.text).toMatch(/^File path: .+\.html$/);
+    expect(dshThemeRes?.content[0]?.text).not.toContain('┌');
     expect(
       (dshThemeRes?.structuredContent?.['theme'] as { light?: { accent?: string } } | undefined)
         ?.light?.accent
     ).toBe('#3730a3');
 
-    const terminalRes = await registeredTools?.['receipt']?.handler?.({
+    const terminalRes = await claudeTools['receipt']?.handler?.({
       host: 'claude-code',
       filePath: resolve('fixtures', 'claude-code-session.jsonl'),
       format: 'terminal',
@@ -262,13 +267,13 @@ describe('Service, CLI, and MCP Server', () => {
     });
     expect(terminalRes?.content[0]?.text).toContain('CLAUDE CODE // RECEIPT');
 
-    const exportRes = await registeredTools?.['export']?.handler?.({
+    const exportRes = await dshTools['export']?.handler?.({
       window: 'week',
       host: 'all',
       allHosts: true,
       offline: true,
     });
-    expect(exportRes?.content[0]?.text).not.toContain('File path:');
+    expect(exportRes?.content[0]?.text).toMatch(/^File path: .+\.html$/);
     expect(exportRes?.content[0]?.text).not.toContain('┌');
     expect(exportRes?.structuredContent?.['billOnly']).toBe(false);
 
