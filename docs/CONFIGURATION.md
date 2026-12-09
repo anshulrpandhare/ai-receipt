@@ -18,7 +18,7 @@ Run `receipt config init` to write a default configuration file, or update setti
     "decimals": 2
   },
   "weekStartsOn": "monday",
-  "defaultTheme": "default",
+  "defaultTheme": "auto",
   "outputDir": "~/.receipt/output",
   "onlinePricing": {
     "enabled": true,

@@ -59,8 +59,11 @@ Then type **`!receipt`** in chat and open the receipt link.
 ### From Terminal
 
 ```bash
-npx -y github:anshulrpandhare/ai-receipt install
+npm install -g --install-links github:anshulrpandhare/ai-receipt
+receipt install
 ```
+
+_(If running on Windows without a global install, `npx -y github:anshulrpandhare/ai-receipt install` also works.)_
 
 <details>
 <summary>Manual MCP config (6 lines, no terminal needed)</summary>

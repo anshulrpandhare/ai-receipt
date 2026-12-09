@@ -81,7 +81,11 @@ export function loadUserConfig(homeDir: string = homedir()): ReceiptUserConfig {
     defaults.weekStartsOn = raw['weekStartsOn'];
   }
 
-  if (typeof raw['defaultTheme'] === 'string' && raw['defaultTheme'].trim()) {
+  if (
+    typeof raw['defaultTheme'] === 'string' &&
+    raw['defaultTheme'].trim() &&
+    raw['defaultTheme'].trim().toLowerCase() !== 'auto'
+  ) {
     defaults.defaultTheme = raw['defaultTheme'].trim();
   }
 

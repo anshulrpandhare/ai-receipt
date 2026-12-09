@@ -48,7 +48,9 @@ export function loadUserConfig(homeDir = homedir()) {
     if (raw['weekStartsOn'] === 'monday' || raw['weekStartsOn'] === 'sunday') {
         defaults.weekStartsOn = raw['weekStartsOn'];
     }
-    if (typeof raw['defaultTheme'] === 'string' && raw['defaultTheme'].trim()) {
+    if (typeof raw['defaultTheme'] === 'string' &&
+        raw['defaultTheme'].trim() &&
+        raw['defaultTheme'].trim().toLowerCase() !== 'auto') {
         defaults.defaultTheme = raw['defaultTheme'].trim();
     }
     if (typeof raw['outputDir'] === 'string' && raw['outputDir'].trim()) {

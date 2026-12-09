@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
@@ -12,6 +12,32 @@ function resolveClaudeDesktopConfigPath(homeDir) {
     }
     return join(homeDir, '.config', 'Claude', 'claude_desktop_config.json');
 }
+function resolveDeepSeekHarnessConfigPath(homeDir) {
+    const profilesDir = join(homeDir, '.dsh', 'profiles');
+    const dshDir = join(homeDir, '.dsh');
+    const desktopConfig = join(profilesDir, 'desktop', 'cordis.patch.yml');
+    if (existsSync(desktopConfig) || existsSync(join(profilesDir, 'desktop'))) {
+        return { configPath: desktopConfig, profileName: 'desktop', detected: true };
+    }
+    if (existsSync(profilesDir)) {
+        try {
+            for (const name of readdirSync(profilesDir)) {
+                const candidate = join(profilesDir, name, 'cordis.patch.yml');
+                if (existsSync(candidate)) {
+                    return { configPath: candidate, profileName: name, detected: true };
+                }
+            }
+        }
+        catch {
+            // Ignore unreadable profile dir
+        }
+    }
+    return {
+        configPath: desktopConfig,
+        profileName: 'desktop',
+        detected: existsSync(dshDir),
+    };
+}
 export function detectInstallableHosts(homeDir = homedir()) {
     const claudeConfig = join(homeDir, '.claude.json');
     const claudeDir = join(homeDir, '.claude');
@@ -23,8 +49,7 @@ export function detectInstallableHosts(homeDir = homedir()) {
     const codexDir = join(homeDir, '.codex');
     const agyConfig = join(homeDir, '.gemini', 'config', 'mcp_config.json');
     const agyDir = join(homeDir, '.gemini', 'antigravity');
-    const dshConfig = join(homeDir, '.dsh', 'profiles', 'desktop', 'cordis.patch.yml');
-    const dshDir = join(homeDir, '.dsh');
+    const dshResolved = resolveDeepSeekHarnessConfigPath(homeDir);
     const cursorConfig = join(homeDir, '.cursor', 'mcp.json');
     const cursorDir = join(homeDir, '.cursor');
     const opencodeConfig = join(homeDir, '.config', 'opencode', 'opencode.json');
@@ -73,10 +98,10 @@ export function detectInstallableHosts(homeDir = homedir()) {
         {
             host: 'deepseek-harness',
             displayName: 'DeepSeek Harness',
-            detected: existsSync(dshConfig) || existsSync(dshDir),
-            configPath: dshConfig,
+            detected: dshResolved.detected,
+            configPath: dshResolved.configPath,
             format: 'yaml',
-            notes: 'Cordis patch (~/.dsh/profiles/desktop/cordis.patch.yml -> mcp-receipt)',
+            notes: `Cordis patch (~/.dsh/profiles/${dshResolved.profileName}/cordis.patch.yml -> mcp-receipt)`,
         },
         {
             host: 'cursor',
@@ -107,6 +132,9 @@ const INSTALLABLE_HOST_LOCK_MAP = {
     'deepseek-harness': 'deepseek-harness',
     opencode: 'opencode',
 };
+export function getLockedHostForTarget(host) {
+    return INSTALLABLE_HOST_LOCK_MAP[host];
+}
 export function getServerSpecForHost(baseSpec, host) {
     const lockedHost = INSTALLABLE_HOST_LOCK_MAP[host];
     if (!lockedHost)
@@ -120,10 +148,38 @@ export function getServerSpecForHost(baseSpec, host) {
         args,
     };
 }
+function removeReceiptYamlBlocks(existingContent) {
+    if (!existingContent || !existingContent.trim())
+        return '';
+    const lines = existingContent.replace(/\r\n/g, '\n').split('\n');
+    const kept = [];
+    let i = 0;
+    while (i < lines.length) {
+        const line = lines[i] ?? '';
+        if (/^- insert:\s*(?:#.*)?$/.test(line)) {
+            let j = i + 1;
+            while (j < lines.length) {
+                const nextLine = lines[j] ?? '';
+                if (nextLine.trim() !== '' && !/^\s/.test(nextLine)) {
+                    break;
+                }
+                j++;
+            }
+            const blockText = lines.slice(i, j).join('\n');
+            const isReceiptBlock = /\bid\s*:\s*["']?mcp-receipt["']?/.test(blockText) ||
+                /\bserverName\s*:\s*["']?receipt["']?/.test(blockText);
+            if (isReceiptBlock) {
+                i = j;
+                continue;
+            }
+        }
+        kept.push(line);
+        i++;
+    }
+    return kept.join('\n').trimEnd();
+}
 function patchDeepSeekHarnessYaml(existingContent, action, serverSpec) {
-    const base = existingContent ?? '';
-    const blockRegex = /\r?\n?- insert:\r?\n\s+- id: mcp-receipt\r?\n\s+name: ["']@deepseek-ai\/dsh-mcp-client["']\r?\n\s+config:\r?\n\s+serverName: receipt\r?\n\s+transport: stdio\r?\n\s+command: [^\r\n]+\r?\n\s+args: \[[^\r\n]+\]\r?\n?/g;
-    const cleaned = base.replace(blockRegex, '\n').trimEnd();
+    const cleaned = removeReceiptYamlBlocks(existingContent);
     if (action === 'uninstall') {
         return cleaned ? `${cleaned}\n` : '';
     }
@@ -138,9 +194,6 @@ function patchDeepSeekHarnessYaml(existingContent, action, serverSpec) {
         `        command: ${serverSpec.command}`,
         `        args: [${argsYaml}]`,
     ].join('\n');
-    if (base.includes('id: mcp-receipt') && !blockRegex.test(base)) {
-        return base;
-    }
     return cleaned ? `${cleaned}\n${block}\n` : `${block}\n`;
 }
 export function patchHostConfigContent(host, existingContent, action, serverSpec) {
@@ -155,9 +208,15 @@ export function patchHostConfigContent(host, existingContent, action, serverSpec
             ? { ...parsed['mcp_servers'] }
             : {};
         if (action === 'install') {
+            const prevEntry = mcpServers['receipt'] && typeof mcpServers['receipt'] === 'object'
+                ? mcpServers['receipt']
+                : {};
             mcpServers['receipt'] = {
+                ...prevEntry,
                 command: serverSpec.command,
                 args: serverSpec.args,
+                startup_timeout_sec: 60,
+                tool_timeout_sec: 120,
             };
             parsed['mcp_servers'] = mcpServers;
         }

@@ -23,7 +23,7 @@ export interface PriceResolverOptions {
 }
 
 const SUFFIX_RE =
-  /(?:-\d{8}|-\d{4}-\d{2}-\d{2}|-tiered-(?:high|medium|low)|-(?:tiered|high|medium|low|minimal|preview|latest))$/;
+  /(?:-\d{8}|-\d{4}-\d{2}-\d{2}|-tiered-(?:xhigh|high|medium|low)|-(?:tiered|xhigh|high|medium|low|minimal|preview|latest))$/;
 
 export class PricingEngine {
   private readonly models: Record<string, PriceEntry> = {};

@@ -1,13 +1,55 @@
-import { copyFileSync, existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, realpathSync, unlinkSync, writeFileSync, } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { detectInstallableHosts, getServerSpecForHost, patchHostConfigContent, readExistingFileOrNull, } from './hosts.js';
 import { getSupportFilesForHost } from './templates.js';
+function resolvePermanentGlobalBin() {
+    const candidates = [];
+    const envPrefix = process.env['npm_config_prefix'];
+    if (envPrefix) {
+        candidates.push(join(envPrefix, 'node_modules', 'ai-receipt', 'bin', 'receipt.js'));
+        candidates.push(join(envPrefix, 'lib', 'node_modules', 'ai-receipt', 'bin', 'receipt.js'));
+    }
+    if (process.platform === 'win32') {
+        const appData = process.env['APPDATA'] ?? join(homedir(), 'AppData', 'Roaming');
+        candidates.push(join(appData, 'npm', 'node_modules', 'ai-receipt', 'bin', 'receipt.js'));
+    }
+    else {
+        const nodeBinDir = dirname(process.execPath);
+        candidates.push(join(nodeBinDir, '..', 'lib', 'node_modules', 'ai-receipt', 'bin', 'receipt.js'));
+        candidates.push('/usr/local/lib/node_modules/ai-receipt/bin/receipt.js');
+    }
+    return candidates.find((p) => {
+        if (!existsSync(p))
+            return false;
+        try {
+            const real = realpathSync(p);
+            return !/[\\/]_npx[\\/]/i.test(real);
+        }
+        catch {
+            return false;
+        }
+    });
+}
 export function getDefaultServerSpec() {
     const __dirname = dirname(fileURLToPath(import.meta.url));
     const binPath = resolve(__dirname, '..', '..', 'bin', 'receipt.js');
+    // Avoid baking an ephemeral `_npx` cache path into permanent host MCP configs.
+    if (/[\\/]_npx[\\/]/i.test(binPath)) {
+        const globalBin = resolvePermanentGlobalBin();
+        if (globalBin) {
+            return {
+                command: 'node',
+                args: [globalBin, 'mcp'],
+            };
+        }
+        return {
+            command: process.platform === 'win32' ? 'npx.cmd' : 'npx',
+            args: ['-y', 'github:anshulrpandhare/ai-receipt', 'mcp'],
+        };
+    }
     return {
         command: 'node',
         args: [binPath, 'mcp'],

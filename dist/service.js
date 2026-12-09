@@ -12,7 +12,7 @@ import { renderJsonReceipt } from './core/render/json.js';
 import { renderMarkdownReceipt } from './core/render/markdown.js';
 import { renderTerminalReceipt, } from './core/render/terminal.js';
 import { loadTheme } from './core/themes.js';
-import { detectInstallableHosts, readExistingFileOrNull } from './installer/hosts.js';
+import { detectInstallableHosts, getLockedHostForTarget, readExistingFileOrNull, } from './installer/hosts.js';
 function buildCurrency(config, opts) {
     return {
         code: opts.currencyCode ?? config.currency.code,
@@ -378,15 +378,22 @@ export function runReceiptDoctor(options = {}) {
             continue;
         const raw = readExistingFileOrNull(h.configPath);
         const hasReceipt = Boolean(raw && raw.includes('receipt'));
-        const hasHostLock = Boolean(raw && raw.includes(`--host`) && raw.includes(h.host));
+        const expectedLock = getLockedHostForTarget(h.host);
+        const hasHostLock = Boolean(!expectedLock || (raw && raw.includes('--host') && raw.includes(expectedLock)));
+        const stalePathMatch = raw?.match(/(?:[A-Za-z]:\\[^"'\r\n]+|\/[^"'\r\n]+)\bbin[\\/]receipt\.js/);
+        const referencedBin = stalePathMatch?.[0]?.replace(/\\\\/g, '\\');
+        const missingReferencedBin = Boolean(referencedBin && !existsSync(referencedBin));
+        const entryOk = hasReceipt && !missingReferencedBin;
         checks.push({
             name: `Host: ${h.displayName}`,
-            ok: hasReceipt,
+            ok: entryOk,
             detail: !hasReceipt
-                ? `Detected at ${h.configPath} — NOT registered (run \`receipt install --host ${h.host}\`)`
-                : hasHostLock
-                    ? `Registered with --host ${h.host} lock (${h.configPath})`
-                    : `Registered (${h.configPath}); tip: run \`receipt install --host ${h.host}\` to lock --host`,
+                ? `Detected at ${h.configPath} -- NOT registered (run \`receipt install --host ${h.host}\`)`
+                : missingReferencedBin
+                    ? `Broken MCP binary path (${referencedBin}); run \`receipt install --host ${h.host}\` to repair`
+                    : hasHostLock
+                        ? `Registered${expectedLock ? ` with --host ${expectedLock} lock` : ''} (${h.configPath})`
+                        : `Registered (${h.configPath}); tip: run \`receipt install --host ${h.host}\` to lock --host`,
         });
     }
     const ok = checks.every((c) => c.ok);

@@ -9,7 +9,7 @@ export function loadBundledPricingTable(customPath) {
     const raw = readFileSync(filePath, 'utf8');
     return JSON.parse(raw);
 }
-const SUFFIX_RE = /(?:-\d{8}|-\d{4}-\d{2}-\d{2}|-tiered-(?:high|medium|low)|-(?:tiered|high|medium|low|minimal|preview|latest))$/;
+const SUFFIX_RE = /(?:-\d{8}|-\d{4}-\d{2}-\d{2}|-tiered-(?:xhigh|high|medium|low)|-(?:tiered|xhigh|high|medium|low|minimal|preview|latest))$/;
 export class PricingEngine {
     models = {};
     aliasMap = new Map();

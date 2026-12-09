@@ -35,11 +35,25 @@ describe('Host Config Installer & Uninstaller', () => {
       join(home, '.gemini', 'config', 'mcp_config.json'),
       JSON.stringify({ mcpServers: {} })
     );
-    // Existing DeepSeek Harness cordis.patch.yml
+    // Existing DeepSeek Harness cordis.patch.yml with a stale multi-line mcp-receipt block to upgrade
     mkdirSync(join(home, '.dsh', 'profiles', 'desktop'), { recursive: true });
     writeFileSync(
       join(home, '.dsh', 'profiles', 'desktop', 'cordis.patch.yml'),
-      '- id: ui-chat\n  name: "@deepseek-ai/dsh-client-ui-chat"\n'
+      [
+        '- id: ui-chat',
+        '  name: "@deepseek-ai/dsh-client-ui-chat"',
+        '- insert:',
+        '    - id: mcp-receipt',
+        '      name: "@deepseek-ai/dsh-mcp-client"',
+        '      config:',
+        '        serverName: receipt',
+        '        transport: stdio',
+        '        command: npx.cmd',
+        '        args:',
+        '          - -y',
+        '          - github:anshulrpandhare/ai-receipt',
+        '',
+      ].join('\n')
     );
     // Existing Cursor mcp.json
     mkdirSync(join(home, '.cursor'), { recursive: true });
@@ -83,13 +97,14 @@ describe('Host Config Installer & Uninstaller', () => {
       expect(installRes.applied).toBe(true);
       expect(installRes.backups.length).toBeGreaterThanOrEqual(4);
 
-      // Verify Claude Code preserves existingServer and adds receipt + command
+      // Verify Claude Code preserves existingServer and adds receipt + command + skill
       const claude = JSON.parse(readFileSync(join(home, '.claude.json'), 'utf8')) as {
         mcpServers: Record<string, unknown>;
       };
       expect(claude.mcpServers['existingServer']).toBeDefined();
       expect(claude.mcpServers['receipt']).toBeDefined();
       expect(existsSync(join(home, '.claude', 'commands', 'receipt.md'))).toBe(true);
+      expect(existsSync(join(home, '.claude', 'skills', 'receipt', 'SKILL.md'))).toBe(true);
 
       // Verify Gemini CLI settings.json + command
       const gemini = JSON.parse(readFileSync(join(home, '.gemini', 'settings.json'), 'utf8')) as {
@@ -100,11 +115,17 @@ describe('Host Config Installer & Uninstaller', () => {
       expect(gemini.mcpServers['receipt']).toBeDefined();
       expect(existsSync(join(home, '.gemini', 'commands', 'receipt.toml'))).toBe(true);
 
-      // Verify Codex TOML + skill
+      // Verify Codex TOML (with timeouts) + both skill paths
       const codexToml = readFileSync(join(home, '.codex', 'config.toml'), 'utf8');
       expect(codexToml).toContain('model = "o4-mini"');
       expect(codexToml).toContain('[mcp_servers.receipt]');
+      expect(codexToml).toContain('startup_timeout_sec = 60');
+      expect(codexToml).toContain('tool_timeout_sec = 120');
       expect(existsSync(join(home, '.agents', 'skills', 'receipt', 'SKILL.md'))).toBe(true);
+      expect(existsSync(join(home, '.codex', 'skills', 'receipt', 'SKILL.md'))).toBe(true);
+      expect(
+        readFileSync(join(home, '.codex', 'skills', 'receipt', 'agents', 'openai.yaml'), 'utf8')
+      ).toContain('allow_implicit_invocation: true');
 
       // Verify Antigravity plugin bundle + mcp_config.json
       expect(existsSync(join(home, '.gemini', 'config', 'plugins', 'receipt', 'plugin.json'))).toBe(
@@ -117,9 +138,12 @@ describe('Host Config Installer & Uninstaller', () => {
         join(home, '.dsh', 'profiles', 'desktop', 'cordis.patch.yml'),
         'utf8'
       );
-      expect(dshYml).toContain('id: mcp-receipt');
+      expect(dshYml.match(/id: mcp-receipt/g)).toHaveLength(1);
+      expect(dshYml).not.toContain('npx.cmd');
+      expect(dshYml).toContain('command: node');
       expect(dshYml).toContain('--host');
       expect(dshYml).toContain('deepseek-harness');
+      expect(existsSync(join(home, '.dsh', 'skills', 'receipt', 'SKILL.md'))).toBe(true);
       const cursor = JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')) as {
         mcpServers: { receipt: { args: string[] } };
       };
@@ -140,6 +164,9 @@ describe('Host Config Installer & Uninstaller', () => {
       expect(claudeAfter.mcpServers['existingServer']).toBeDefined();
       expect(claudeAfter.mcpServers['receipt']).toBeUndefined();
       expect(existsSync(join(home, '.claude', 'commands', 'receipt.md'))).toBe(false);
+      expect(existsSync(join(home, '.claude', 'skills', 'receipt', 'SKILL.md'))).toBe(false);
+      expect(existsSync(join(home, '.codex', 'skills', 'receipt', 'SKILL.md'))).toBe(false);
+      expect(existsSync(join(home, '.dsh', 'skills', 'receipt', 'SKILL.md'))).toBe(false);
       expect(readFileSync(join(home, '.codex', 'config.toml'), 'utf8')).not.toContain(
         'mcp_servers.receipt'
       );

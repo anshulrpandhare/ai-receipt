@@ -40,46 +40,49 @@ const html = `<!DOCTYPE html>
       color-scheme: light dark;
       --backdrop: #e9e5dc;
       --paper: #fdfbf7;
-      --ink: #1c1917;
-      --muted: #625d56;
-      --accent: #b45309;
-      --accent-soft: rgba(180, 83, 9, 0.12);
-      --divider: #b8b2a6;
-      --badge-bg: #f1ece2;
+      --ink: #18181b;
+      --muted: #52525b;
+      --accent: #1f2937;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(31, 41, 55, 0.12);
+      --divider: #a1a1aa;
+      --badge-bg: #f4f0e8;
       --warn-bg: #fef3c7;
       --warn-ink: #92400e;
       --danger: #dc2626;
-      --shadow: rgba(28, 25, 23, 0.16);
+      --shadow: rgba(24, 24, 27, 0.16);
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --backdrop: #111114;
-        --paper: #19191e;
+        --backdrop: #0c0d10;
+        --paper: #17191f;
         --ink: #f4f4f5;
-        --muted: #a1a1aa;
-        --accent: #f59e0b;
-        --accent-soft: rgba(245, 158, 11, 0.16);
-        --divider: #383842;
-        --badge-bg: #27272f;
-        --warn-bg: rgba(245, 158, 11, 0.14);
-        --warn-ink: #fbbf24;
-        --shadow: rgba(0, 0, 0, 0.45);
+        --muted: #b4b4be;
+        --accent: #e4e4e7;
+        --accent-ink: #111827;
+        --accent-soft: rgba(228, 228, 231, 0.16);
+        --divider: #44444e;
+        --badge-bg: #252832;
+        --warn-bg: #3b2608;
+        --warn-ink: #fde68a;
+        --shadow: rgba(0, 0, 0, 0.55);
       }
     }
     :root[data-theme="dark"] {
-      --backdrop: #111114;
-      --paper: #19191e;
+      --backdrop: #0c0d10;
+      --paper: #17191f;
       --ink: #f4f4f5;
-      --muted: #a1a1aa;
-      --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.16);
-      --divider: #383842;
-      --badge-bg: #27272f;
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --warn-ink: #fbbf24;
-      --shadow: rgba(0, 0, 0, 0.45);
+      --muted: #b4b4be;
+      --accent: #e4e4e7;
+      --accent-ink: #111827;
+      --accent-soft: rgba(228, 228, 231, 0.16);
+      --divider: #44444e;
+      --badge-bg: #252832;
+      --warn-bg: #3b2608;
+      --warn-ink: #fde68a;
+      --shadow: rgba(0, 0, 0, 0.55);
     }
     * { box-sizing: border-box; }
     body {
@@ -127,8 +130,15 @@ const html = `<!DOCTYPE html>
     .tab.active, .pill.active, .btn.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #ffffff;
+      color: var(--accent-ink);
       font-weight: 700;
+    }
+    .btn.btn-block {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 11px;
+      border-radius: 7px;
+      text-align: center;
     }
     .receipt-wrap {
       width: 100%;
@@ -152,7 +162,7 @@ const html = `<!DOCTYPE html>
     .paper {
       background-color: var(--paper);
       background-image: var(--paper-grain);
-      padding: 24px 22px 20px;
+      padding: 22px 22px 20px;
     }
     .loading {
       padding: 18px;

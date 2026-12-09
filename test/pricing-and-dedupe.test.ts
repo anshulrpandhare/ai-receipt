@@ -43,6 +43,12 @@ describe('PricingEngine, online catalog sync, and deduplication', () => {
     expect(engine.resolveModel('gemini-4-hydrogen-tiered-high').canonicalModelId).toBe(
       'google/gemini-4-hydrogen'
     );
+    expect(engine.resolveModel('gemini-4-hydrogen-xhigh').canonicalModelId).toBe(
+      'google/gemini-4-hydrogen'
+    );
+    expect(engine.resolveModel('gemini-4-hydrogen-tiered-xhigh').canonicalModelId).toBe(
+      'google/gemini-4-hydrogen'
+    );
   });
 
   it('converts per-token USD strings to exact per-million decimals and parses catalogs', () => {

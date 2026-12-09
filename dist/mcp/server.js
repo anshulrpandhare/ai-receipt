@@ -48,6 +48,13 @@ function buildAppStructuredPayload(data, options = {}) {
     const markdownText = renderMarkdownReceipt(data);
     base['wordmark'] = theme.wordmark;
     base['tagline'] = theme.tagline;
+    base['themeId'] = theme.id;
+    base['theme'] = {
+        id: theme.id,
+        fontFamily: theme.fontFamily,
+        light: theme.light,
+        dark: theme.dark,
+    };
     base['billOnly'] = options.billOnly ?? false;
     if (options.filePath)
         base['filePath'] = options.filePath;
@@ -73,16 +80,26 @@ function detectImplicitHost(defaultHost) {
         if (parsed.success)
             return parsed.data;
     }
-    if (process.env['CODEX_HOME'] || process.env['CODEX_CI'])
+    if (process.env['CODEX_HOME'] ||
+        process.env['CODEX_CI'] ||
+        process.env['CODEX_THREAD_ID'] ||
+        process.env['CODEX_SANDBOX']) {
         return 'codex-cli';
-    if (process.env['CLAUDECODE'] || process.env['CLAUDE_CODE_ENTRYPOINT'])
+    }
+    if (process.env['CLAUDECODE'] ||
+        process.env['CLAUDE_CODE_ENTRYPOINT'] ||
+        process.env['CLAUDE_CODE_SESSION']) {
         return 'claude-code';
+    }
     if (process.env['GEMINI_CLI'])
         return 'gemini-cli';
     if (process.env['ANTIGRAVITY_AGENT'] || process.env['AGY_SESSION_ID'])
         return 'antigravity';
-    if (process.env['DSH_HOME'] || process.env['DSH_PROFILE'])
+    if (process.env['DSH_HOME'] || process.env['DSH_PROFILE'] || process.env['DSH_SESSION_ID']) {
         return 'deepseek-harness';
+    }
+    if (process.env['OPENCODE_HOME'])
+        return 'opencode';
     return undefined;
 }
 export function createReceiptMcpServer(options = {}) {

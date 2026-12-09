@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { TriggerPrefix } from '../core/types.js';
+import type { HostId, TriggerPrefix } from '../core/types.js';
 import type { InstallableHostId, McpServerCommandSpec } from './hosts.js';
 
 export interface GeneratedSupportFile {
@@ -11,6 +11,39 @@ export interface GeneratedSupportFile {
 function formatTriggerList(trigger: TriggerPrefix): string {
   const unique = Array.from(new Set<string>([trigger, '!receipt', '@receipt', '#receipt']));
   return unique.map((t) => `\`${t}\``).join(', ');
+}
+
+function buildAgentSkillContent(host: HostId, trigger: TriggerPrefix): string {
+  const triggers = Array.from(new Set<string>([trigger, '!receipt', '@receipt', '#receipt'])).join(
+    ', '
+  );
+  return [
+    '---',
+    'name: receipt',
+    'description: >-',
+    `  Bill local AI token usage when the user types ${triggers} (or asks for a receipt, token bill, session cost, or audit).`,
+    '---',
+    '',
+    '# Receipt Skill',
+    '',
+    `1. Always pass \`host: "${host}"\` by default so only this app is billed.`,
+    '2. If the user asks for `!receipt functions`, `!receipt help`, or enters an unrecognized short subcommand (like `!receipt full`), call the `functions` MCP tool. If combined with natural language (like `!receipt can you calculate...`), run `receipt` and answer normally.',
+    '3. If the user asks for `!receipt export` (or `ui` / `dashboard`), call the `export` MCP tool with `host: "' +
+      host +
+      '"` (and `sessionId` when known) to open the interactive receipt widget.',
+    '4. If the user asks for `!receipt projects` (or `projects all`), call `projects` (set `allHosts: true` only when `all` is requested).',
+    '5. If the user asks for `!receipt project <name>`, call `receipt` with `host: "' +
+      host +
+      '"` and `project: "<name>"`.',
+    '6. If the user asks for `!receipt audit <window>`, call `audit` with `host: "' +
+      host +
+      '"` and `window`. Set `allHosts: true` ONLY when the user writes `all` at the end (e.g. `!receipt audit week all`).',
+    '7. Otherwise call `receipt` with `host: "' +
+      host +
+      '"` and pass the current chat `sessionId` when available so ONLY this chat is billed.',
+    '8. Do NOT print an ASCII or ```text receipt block in chat (unless the user explicitly asked for `terminal` or `text` format) and do NOT render an inline image. Let the receipt UI open in the side panel and output only the `[Open ... Receipt](file:///...)` link returned by the tool, with zero intro/outro commentary.',
+    '',
+  ].join('\n');
 }
 
 export function getSupportFilesForHost(
@@ -42,6 +75,11 @@ export function getSupportFilesForHost(
             '',
           ].join('\n'),
         },
+        {
+          path: join(homeDir, '.claude', 'skills', 'receipt', 'SKILL.md'),
+          description: 'Claude Code automatic skill for !receipt / @receipt / #receipt triggers',
+          content: buildAgentSkillContent('claude-code', trigger),
+        },
       ];
 
     case 'gemini-cli':
@@ -71,26 +109,27 @@ export function getSupportFilesForHost(
       return [
         {
           path: join(homeDir, '.agents', 'skills', 'receipt', 'SKILL.md'),
-          description: 'Codex CLI / Agent Skills trigger skill',
-          content: [
-            '---',
-            'name: receipt',
-            'description: >-',
-            `  Generate a local AI usage receipt, project list, or audit report when the user types ${Array.from(new Set<string>([trigger, '!receipt', '@receipt', '#receipt'])).join(', ')}, or asks for token usage / session cost.`,
-            '---',
-            '',
-            '# Receipt Skill',
-            '',
-            '1. Always pass `host: "codex-cli"` by default so only Codex usage is billed.',
-            '2. If the user asks for `!receipt functions`, `!receipt help`, or enters an unrecognized short subcommand (like `!receipt full`), call the `functions` MCP tool. If combined with natural language (like `!receipt can you calculate...`), run `receipt` and answer normally.',
-            '3. If the user asks for `!receipt export` (or `ui` / `dashboard`), call the `export` MCP tool with `host: "codex-cli"` (and `sessionId` when known) to open the interactive receipt widget.',
-            '4. If the user asks for `!receipt projects` (or `projects all`), call `projects` (set `allHosts: true` only when `all` is requested).',
-            '5. If the user asks for `!receipt project <name>`, call `receipt` with `host: "codex-cli"` and `project: "<name>"`.',
-            '6. If the user asks for `!receipt audit <window>`, call `audit` with `host: "codex-cli"` and `window`. Set `allHosts: true` ONLY when the user writes `all` at the end (e.g. `!receipt audit week all`).',
-            '7. Otherwise call `receipt` with `host: "codex-cli"` and pass the current chat `sessionId` when available so ONLY this chat is billed.',
-            '8. Do NOT print an ASCII or ```text receipt block in chat (unless the user explicitly asked for `terminal` or `text` format) and do NOT render an inline image. Let the receipt UI open in the side panel and output only the `[Open ... Receipt](file:///...)` link returned by the tool, with zero intro/outro commentary.',
-            '',
-          ].join('\n'),
+          description: 'Codex / Agent Skills trigger skill',
+          content: buildAgentSkillContent('codex-cli', trigger),
+        },
+        {
+          path: join(homeDir, '.codex', 'skills', 'receipt', 'SKILL.md'),
+          description: 'Codex native skill (~/.codex/skills/receipt/SKILL.md)',
+          content: buildAgentSkillContent('codex-cli', trigger),
+        },
+        {
+          path: join(homeDir, '.codex', 'skills', 'receipt', 'agents', 'openai.yaml'),
+          description: 'Codex skill invocation policy',
+          content: 'policy:\n  allow_implicit_invocation: true\n',
+        },
+      ];
+
+    case 'deepseek-harness':
+      return [
+        {
+          path: join(homeDir, '.dsh', 'skills', 'receipt', 'SKILL.md'),
+          description: 'DeepSeek Harness skill for !receipt / @receipt / #receipt triggers',
+          content: buildAgentSkillContent('deepseek-harness', trigger),
         },
       ];
 
@@ -185,9 +224,16 @@ export function getSupportFilesForHost(
         },
       ];
 
-    case 'claude-desktop':
-    case 'deepseek-harness':
     case 'opencode':
+      return [
+        {
+          path: join(homeDir, '.config', 'opencode', 'skills', 'receipt', 'SKILL.md'),
+          description: 'OpenCode skill for !receipt / @receipt / #receipt triggers',
+          content: buildAgentSkillContent('opencode', trigger),
+        },
+      ];
+
+    case 'claude-desktop':
       return [];
   }
 }

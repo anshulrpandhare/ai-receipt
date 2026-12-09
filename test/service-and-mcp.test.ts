@@ -226,6 +226,33 @@ describe('Service, CLI, and MCP Server', () => {
     expect(receiptRes?.content[0]?.text).toMatch(/^\[Open HTML Receipt\]\(file:\/\/\//);
     expect(receiptRes?.content.some((c) => c.type === 'image')).toBe(false);
     expect(receiptRes?.structuredContent?.['billOnly']).toBe(true);
+    expect(receiptRes?.structuredContent?.['themeId']).toBe('claude-code');
+    expect(
+      (receiptRes?.structuredContent?.['theme'] as { light?: { accent?: string } } | undefined)
+        ?.light?.accent
+    ).toBe('#9a3412');
+
+    const codexThemeRes = await registeredTools?.['receipt']?.handler?.({
+      host: 'codex-cli',
+      filePath: resolve('fixtures', 'codex-cli-rollout.jsonl'),
+      offline: true,
+    });
+    expect(codexThemeRes?.structuredContent?.['themeId']).toBe('codex-cli');
+    expect(
+      (codexThemeRes?.structuredContent?.['theme'] as { light?: { accent?: string } } | undefined)
+        ?.light?.accent
+    ).toBe('#047857');
+
+    const dshThemeRes = await registeredTools?.['receipt']?.handler?.({
+      host: 'deepseek-harness',
+      filePath: resolve('fixtures', 'deepseek-harness-session.jsonl'),
+      offline: true,
+    });
+    expect(dshThemeRes?.structuredContent?.['themeId']).toBe('deepseek-harness');
+    expect(
+      (dshThemeRes?.structuredContent?.['theme'] as { light?: { accent?: string } } | undefined)
+        ?.light?.accent
+    ).toBe('#3730a3');
 
     const terminalRes = await registeredTools?.['receipt']?.handler?.({
       host: 'claude-code',
@@ -251,6 +278,8 @@ describe('Service, CLI, and MCP Server', () => {
     expect(html).toContain('Receipt Interactive Dashboard');
     expect(html).toContain('zigzag-top');
     expect(html).toContain('billOnly');
+    expect(html).toContain('Open HTML Receipt');
+    expect(html).toContain('--accent-ink');
     expect(html).not.toMatch(/<(?:script|link|img|iframe)[^>]+(?:src|href)\s*=\s*["']https?:\/\//i);
     expect(html).not.toMatch(/\bfetch\s*\(/);
   });

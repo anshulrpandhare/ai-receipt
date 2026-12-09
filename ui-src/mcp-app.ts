@@ -44,12 +44,34 @@ interface BudgetPayload {
   exceeded: boolean;
 }
 
+interface ThemePalettePayload {
+  backdrop: string;
+  paper: string;
+  ink: string;
+  muted: string;
+  accent: string;
+  divider: string;
+  badgeBg: string;
+  warningBg: string;
+  warningInk: string;
+  shadow: string;
+}
+
+interface ThemePayload {
+  id: string;
+  fontFamily: string;
+  light: ThemePalettePayload;
+  dark: ThemePalettePayload;
+}
+
 interface ReceiptPayload {
   kind: 'receipt' | 'audit';
   billOnly?: boolean;
   receiptNumber: string;
   generatedAt: string;
   host: string;
+  themeId?: string;
+  theme?: ThemePayload;
   wordmark?: string;
   tagline?: string;
   projectName?: string;
@@ -158,17 +180,62 @@ let currentAllHosts = false;
 let lastHostHint: string | undefined;
 let lastSessionIdHint: string | undefined;
 
-function currentThemeLabel(): string {
-  const root = document.documentElement;
-  const cur = root.getAttribute('data-theme');
-  if (cur === 'dark' || cur === 'light') {
-    return cur === 'dark' ? 'Light' : 'Dark';
-  }
-  const prefersDark =
+function isDarkModeActive(): boolean {
+  const cur = document.documentElement.getAttribute('data-theme');
+  if (cur === 'dark') return true;
+  if (cur === 'light') return false;
+  return Boolean(
     typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
-  return prefersDark ? 'Light' : 'Dark';
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) {
+    return `rgba(31, 41, 55, ${alpha})`;
+  }
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function pickContrastInk(hex: string): string {
+  const clean = hex.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#ffffff';
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.58 ? '#111827' : '#ffffff';
+}
+
+function applyReceiptThemePalette(theme?: ThemePayload): void {
+  if (!theme) return;
+  const dark = isDarkModeActive();
+  const palette = dark ? theme.dark : theme.light;
+  const style = document.documentElement.style;
+  style.setProperty('--backdrop', palette.backdrop);
+  style.setProperty('--paper', palette.paper);
+  style.setProperty('--ink', palette.ink);
+  style.setProperty('--muted', palette.muted);
+  style.setProperty('--accent', palette.accent);
+  style.setProperty('--accent-ink', pickContrastInk(palette.accent));
+  style.setProperty('--accent-soft', hexToRgba(palette.accent, dark ? 0.18 : 0.12));
+  style.setProperty('--divider', palette.divider);
+  style.setProperty('--badge-bg', palette.badgeBg);
+  style.setProperty('--warn-bg', palette.warningBg);
+  style.setProperty('--warn-ink', palette.warningInk);
+  style.setProperty('--shadow', palette.shadow);
+  if (theme.fontFamily) {
+    style.setProperty('--font-mono', theme.fontFamily);
+  }
+}
+
+function currentThemeLabel(): string {
+  return isDarkModeActive() ? 'Light' : 'Dark';
 }
 
 function renderLoading(message: string): void {
@@ -194,6 +261,7 @@ async function copyText(text: string, label: string): Promise<void> {
 
 function renderDashboard(data: ReceiptPayload): void {
   currentPayload = data;
+  applyReceiptThemePalette(data.theme);
   if (data.kind === 'receipt') {
     currentWindow = 'session';
   }
@@ -316,7 +384,13 @@ function renderDashboard(data: ReceiptPayload): void {
     </div>`;
 
   const actionsHtml = isBillOnly
-    ? ''
+    ? data.filePath
+      ? `
+        <div class="actions">
+          <button type="button" class="btn primary btn-block" id="btn-open">Open HTML Receipt</button>
+        </div>
+        <div class="toast" id="toast"></div>`
+      : '<div class="toast" id="toast"></div>'
     : `
         <div class="actions">
           ${data.markdownText ? '<button type="button" class="btn" id="btn-md">Copy MD</button>' : ''}
@@ -387,11 +461,8 @@ function renderDashboard(data: ReceiptPayload): void {
 
   document.getElementById('btn-theme')?.addEventListener('click', () => {
     const root = document.documentElement;
-    const cur = root.getAttribute('data-theme');
-    const prefersDark =
-      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = cur ? cur === 'dark' : prefersDark;
-    root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    root.setAttribute('data-theme', isDarkModeActive() ? 'light' : 'dark');
+    applyReceiptThemePalette(currentPayload?.theme);
     const btn = document.getElementById('btn-theme');
     if (btn) btn.textContent = currentThemeLabel();
   });
@@ -406,18 +477,49 @@ function renderDashboard(data: ReceiptPayload): void {
 
   document.getElementById('btn-open')?.addEventListener('click', async () => {
     if (!currentPayload?.filePath) return;
+    const fileUri = toFileUri(currentPayload.filePath);
+    const hostAgent = String(app.getHostContext()?.userAgent ?? '').toLowerCase();
+    const caps = app.getHostCapabilities();
+
+    if (hostAgent.includes('antigravity')) {
+      try {
+        const res = await app.request(
+          {
+            method: 'com.google.antigravity/toggle-aux-pane',
+            params: { tabType: 'fileView', uri: fileUri },
+          } as never,
+          undefined as never
+        );
+        if (!(res as { isError?: boolean })?.isError) return;
+      } catch {
+        // Fall through to standard MCP Apps openLink
+      }
+    }
+
+    if (caps?.openLinks) {
+      try {
+        const res = await app.openLink({ url: fileUri });
+        if (!res?.isError) return;
+      } catch {
+        // Fall through to Antigravity/window fallback
+      }
+    }
+
     try {
       const res = await app.request(
         {
           method: 'com.google.antigravity/toggle-aux-pane',
-          params: { tabType: 'fileView', uri: toFileUri(currentPayload.filePath) },
+          params: { tabType: 'fileView', uri: fileUri },
         } as never,
         undefined as never
       );
-      if ((res as { isError?: boolean })?.isError) {
-        showToast(`Saved at ${currentPayload.filePath}`);
-      }
+      if (!(res as { isError?: boolean })?.isError) return;
     } catch {
+      // Ignore if host is not Antigravity
+    }
+
+    const opened = window.open(fileUri, '_blank', 'noopener');
+    if (!opened) {
       showToast(`Saved at ${currentPayload.filePath}`);
     }
   });
@@ -488,7 +590,18 @@ app.ontoolresult = (result) => {
 app.onhostcontextchanged = (ctx) => {
   if (ctx.theme) applyDocumentTheme(ctx.theme);
   if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+  applyReceiptThemePalette(currentPayload?.theme);
+  const btn = document.getElementById('btn-theme');
+  if (btn) btn.textContent = currentThemeLabel();
 };
+
+if (typeof window !== 'undefined' && window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    applyReceiptThemePalette(currentPayload?.theme);
+    const btn = document.getElementById('btn-theme');
+    if (btn) btn.textContent = currentThemeLabel();
+  });
+}
 
 async function boot(): Promise<void> {
   renderLoading('Connecting to Receipt register...');

@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/2.0.0.
 - Prompt Cache Savings tracking (`cacheSavingsPico` / `Cache Saved`) in exact pico-dollars when cached read tokens cost less than standard input tokens.
 - Terminal commands and flags: `receipt models [query]`, `receipt estimate --in <N> --output <N> --cache <N>`, `receipt watch`, shorthand windows (`today`, `yesterday`, `week`, `month`, `all`), `receipt config set <key> <value>`, `--open`, `--width`, TTY auto-width, and `--json` support.
 - Smart `!receipt` trigger fallback: short unrecognized subcommands or flags (such as `!receipt full`) display the full functions reference, while conversational prompts (such as `!receipt can you calculate...`) continue billing normally.
-- Interactive `export` MCP tool vs clean `billOnly` HTML receipt mode, keeping in-chat replies focused on the receipt card and clickable HTML link.
+- Interactive `export` MCP tool vs clean `billOnly` HTML receipt mode with per-platform theme palettes (`themes/*.json` light/dark tokens), cross-host `Open HTML Receipt` launcher, OpenAI/Codex `thread` side-panel metadata, and zero duplicate ASCII text blocks in chat.
+- Hardened multi-host installer (`src/installer/`): `--install-links` guidance, automatic `_npx` cache avoidance, Codex `startup_timeout_sec = 60` + `~/.codex/skills/receipt/`, Claude Code auto-skill (`~/.claude/skills/receipt/`), OpenCode skill, DeepSeek Harness structural YAML patching + `~/.dsh/skills/receipt/`, stale-path checks in `receipt doctor`, and `-xhigh` pricing suffix support.
 - Automated npm release workflow (`.github/workflows/release.yml`), weekly `pricing/prices.json` refresh workflow (`.github/workflows/refresh-prices.yml`), and `scripts/refresh-bundled-prices.mjs`.
 - Project media showcase in `docs/assets/` (`receipt-demo.mp4`, `receipt-demo.gif`, `receipt-cards.jpg`, updated `sample-receipt.png`).
 
