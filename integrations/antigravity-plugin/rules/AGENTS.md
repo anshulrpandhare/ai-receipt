@@ -8,4 +8,4 @@ When the user invokes `!receipt`, `@receipt`, `#receipt`, or asks for a session/
 - For `project <name>`, call `receipt` with `host: "antigravity"` and `project: "<name>"`.
 - For `audit <window>` (`today`, `yesterday`, `week`, `month`, `all`, `last N days`, `YYYY-MM-DD..YYYY-MM-DD`), call `audit` with `host: "antigravity"`. Pass `allHosts: true` ONLY if the user adds `all` (e.g., `!receipt audit week all`).
 - For `!receipt`, call `receipt` with `host: "antigravity"` and pass the current conversation `sessionId` so only this chat is billed.
-- Output ONLY the receipt inside a ```text block plus the `[Open HTML Receipt](file:///...)` link returned by the tool, with zero intro/outro chatter and no redundant raw file-path lines.
+- Do NOT print an ASCII or ```text box of the receipt in chat (unless the user explicitly requested `terminal` or `text` format). Let the visual receipt panel show the bill and output only the `[Open HTML Receipt](file:///...)` link returned by the tool with zero intro/outro chatter.

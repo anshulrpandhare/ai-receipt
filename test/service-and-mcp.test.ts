@@ -205,7 +205,13 @@ describe('Service, CLI, and MCP Server', () => {
         >;
       }
     )._registeredTools;
-    expect(registeredTools?.['receipt']?._meta).toBeDefined();
+    expect(registeredTools?.['receipt']?._meta).toEqual(
+      expect.objectContaining({
+        ui: { resourceUri: 'ui://receipt/app.html' },
+        'com.google.antigravity/ui': { entrypoints: [{ type: 'aux_pane', title: 'Receipt' }] },
+        'openai/ui': { entrypoints: [{ type: 'thread' }] },
+      })
+    );
     expect(registeredTools?.['audit']?._meta).toBeDefined();
     expect(registeredTools?.['export']?._meta).toBeDefined();
 
@@ -215,9 +221,19 @@ describe('Service, CLI, and MCP Server', () => {
       offline: true,
     });
     expect(receiptRes?.content[0]?.text).not.toContain('File path:');
-    expect(receiptRes?.content[0]?.text).toContain('[Open HTML Receipt](file:///');
+    expect(receiptRes?.content[0]?.text).not.toContain('┌');
+    expect(receiptRes?.content[0]?.text).not.toContain('MODEL / TOKEN BREAKDOWN');
+    expect(receiptRes?.content[0]?.text).toMatch(/^\[Open HTML Receipt\]\(file:\/\/\//);
     expect(receiptRes?.content.some((c) => c.type === 'image')).toBe(false);
     expect(receiptRes?.structuredContent?.['billOnly']).toBe(true);
+
+    const terminalRes = await registeredTools?.['receipt']?.handler?.({
+      host: 'claude-code',
+      filePath: resolve('fixtures', 'claude-code-session.jsonl'),
+      format: 'terminal',
+      offline: true,
+    });
+    expect(terminalRes?.content[0]?.text).toContain('CLAUDE CODE // RECEIPT');
 
     const exportRes = await registeredTools?.['export']?.handler?.({
       window: 'week',
@@ -226,6 +242,7 @@ describe('Service, CLI, and MCP Server', () => {
       offline: true,
     });
     expect(exportRes?.content[0]?.text).not.toContain('File path:');
+    expect(exportRes?.content[0]?.text).not.toContain('┌');
     expect(exportRes?.structuredContent?.['billOnly']).toBe(false);
 
     const uiBundle = resolve('ui', 'receipt-app.html');

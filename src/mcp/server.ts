@@ -27,6 +27,9 @@ const APP_TOOL_META = {
   'com.google.antigravity/ui': {
     entrypoints: [{ type: 'aux_pane', title: 'Receipt' }],
   },
+  'openai/ui': {
+    entrypoints: [{ type: 'thread' }],
+  },
 } as const;
 
 const HOST_ENUM = z.enum([
@@ -81,7 +84,7 @@ function formatChatReceiptReply(
     return terminalText;
   }
   const fileUri = pathToFileURL(filePath).href;
-  return `${terminalText}\n\n[Open ${format.toUpperCase()} Receipt](${fileUri})`;
+  return `[Open ${format.toUpperCase()} Receipt](${fileUri})`;
 }
 
 function detectImplicitHost(defaultHost?: HostId): HostId | undefined {
@@ -127,9 +130,9 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
   server.registerTool(
     'receipt',
     {
-      title: 'Session Usage Receipt',
+      title: 'Receipt',
       description:
-        'Generate a local AI usage receipt (serrated thermal HTML bill + compact register text) for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends prompts or transcripts; use `export` for the interactive tabbed widget.',
+        'Generate a local AI usage receipt (serrated thermal HTML bill opened in the UI panel) for ONLY the current chat (pass host + sessionId when known) or a specific/old project (pass project). Never sends prompts or transcripts; do not repeat an ASCII text receipt block in chat unless format="terminal" is requested. Use `export` for the interactive tabbed widget.',
       _meta: APP_TOOL_META,
       inputSchema: {
         host: HOST_ENUM.optional().describe(
@@ -187,9 +190,9 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
   server.registerTool(
     'audit',
     {
-      title: 'AI Usage Audit',
+      title: 'Usage Audit',
       description:
-        'Bill AI usage across a time window ("today", "yesterday", "week", "month", "all", "last N days", or "YYYY-MM-DD..YYYY-MM-DD") returning a host-themed HTML receipt bill and compact register text. Scoped to ONLY the calling host by default; set allHosts=true ONLY when the user explicitly asks for "all".',
+        'Bill AI usage across a time window ("today", "yesterday", "week", "month", "all", "last N days", or "YYYY-MM-DD..YYYY-MM-DD") returning a host-themed HTML receipt bill opened in the UI panel. Scoped to ONLY the calling host by default; set allHosts=true ONLY when the user explicitly asks for "all". Do not repeat an ASCII text receipt block in chat unless format="terminal".',
       _meta: APP_TOOL_META,
       inputSchema: {
         window: z
@@ -259,9 +262,9 @@ export function createReceiptMcpServer(options: { defaultHost?: HostId } = {}): 
   server.registerTool(
     'export',
     {
-      title: 'Interactive Receipt Export Dashboard',
+      title: 'Receipt Export',
       description:
-        'Open the interactive thermal receipt widget (`!receipt export`, `!receipt ui`, or `!receipt dashboard`) with clickable Session/Today/Week/Month/All tabs, This App / All Apps toggle, Light/Dark thermal paper toggle, and Markdown/CSV/HTML export buttons.',
+        'Open the interactive thermal receipt widget (`!receipt export`, `!receipt ui`, or `!receipt dashboard`) with clickable Session/Today/Week/Month/All tabs, This App / All Apps toggle, Light/Dark thermal paper toggle, and Markdown/CSV/HTML export buttons. Do not repeat an ASCII text receipt block in chat.',
       _meta: APP_TOOL_META,
       inputSchema: {
         window: z

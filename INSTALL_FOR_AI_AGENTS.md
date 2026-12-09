@@ -95,7 +95,7 @@ Trigger behavior across all hosts:
 4. `!receipt projects` lists current and older projects; `!receipt project <name>` bills one project.
 5. `!receipt functions` (or any short unknown option like `!receipt full`) prints the command reference (`functions`).
 6. Natural-language questions after `!receipt` (like `!receipt can you calculate...`) still run `receipt` normally.
-7. Output only the ```text receipt block plus the clickable `[Open ... Receipt](file:///...)` link returned by the tool.
+7. Do NOT print an ASCII or ```text receipt block in chat (unless `terminal` or `text` format was requested); let the UI panel display the bill and output only the clickable `[Open ... Receipt](file:///...)` link returned by the tool.
 
 ---
 
